@@ -204,7 +204,7 @@ export function forgetRoom(): void {
     forget(ROOM_KEY);
 }
 
-/** Tests on a TV and on the office's bench (debug.ts memoryTry): appends to the video's buffer while it holds mb
+/** Tests on a TV and on a browser's bench (debug.ts memoryTry): appends to the video's buffer while it holds mb
  * megabytes or more (bufferedMb) are refused as a full buffer ('quota'), fail as the decoder's or Media Source's
  * failure ('media'), or are dropped without a word, as a TV making room by itself would ('evict'). mb 0: none */
 export var memoryTried = { mb: 0, how: '' };

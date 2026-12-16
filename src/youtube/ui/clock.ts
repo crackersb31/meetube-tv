@@ -9,7 +9,7 @@
 // first digit blank before 10), AM or PM written small beside the digits (by-clock-half; Normal's in its text, where
 // each language puts it); a clock whose format changed is built anew as for another style.
 
-import { h, setClass, setText } from '../core/dom.js';
+import { h, setClass, setText, standsBy } from '../core/dom.js';
 import { halfOfDay, hourText, pad2, timeOfDay, twelveHour } from '../core/time.js';
 
 /** A style's parts as built: the minute's writes */
@@ -227,6 +227,11 @@ export class Clock {
 
     constructor(private el: HTMLElement, private base: string) {
         this.cls = base;
+    }
+
+    /** Put away (by: true) or back, kept drawn (core/dom.ts standsBy; a style drawn anew keeps it: draw's others) */
+    standBy(by: boolean): void {
+        standsBy(this.el, by);
     }
 
     /** The time hours:minutes in style (not one of the styles: the normal one), its parts built first where it is

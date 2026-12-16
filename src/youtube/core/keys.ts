@@ -101,6 +101,34 @@ export function heldKey(): number {
     return released || holdOk && lastCode === KEY.OK && !okDown ? -1 : lastCode;
 }
 
+/** What the key being handled types on a plugged-in keyboard: one character; '' for a remote's key, for a key the
+ * Android app passes itself (meetubeKey: no key event), and while a real text field has the keys (it types there by
+ * itself). Worked out only where it is asked (the app's keyboards, for a key they did not take as the remote's): a
+ * remote's key pays for the event kept and let go, no more */
+var handled: KeyboardEvent | null = null;
+export function typedChar(): string {
+    return handled ? charOf(handled) : '';
+}
+
+/** The character a key down types: its key where the engine names it (Chrome 51 on: one character; Enter, the arrows
+ * and a remote's buttons have longer names), else a letter or Space by its code (webOS TV 1 to 3 name no key). None
+ * with Ctrl, Alt or Meta down (Ctrl and Alt together are AltGr, which types). Nothing is made per key: the engine's own
+ * string, or one character */
+function charOf(e: KeyboardEvent): string {
+    if (e.metaKey || e.ctrlKey !== e.altKey) {
+        return '';
+    }
+    var key = e.key;
+    if (key !== undefined) {
+        return key.length === 1 ? key : '';
+    }
+    var code = e.keyCode;
+    if (code >= 65 && code <= 90) {
+        return String.fromCharCode(e.shiftKey ? code : code + 32);
+    }
+    return code === 32 ? ' ' : '';
+}
+
 /** Whether a real text field has the keys (setTyping) */
 export function isTyping(): boolean {
     return !!typing;
@@ -117,7 +145,16 @@ export type MeeTubeKey = (code: number, isUp?: boolean, pressed?: boolean) => vo
 
 export function initKeys(): void {
     document.addEventListener('keydown', function (e: KeyboardEvent) {
-        if (typing ? typing(e.keyCode) : down(e.keyCode)) {
+        // (typedChar: for this key alone, so a key the Android app passes next types nothing of it; let go also
+        // where its handling throws)
+        handled = typing ? null : e;
+        var used = false;
+        try {
+            used = typing ? typing(e.keyCode) : down(e.keyCode);
+        } finally {
+            handled = null;
+        }
+        if (used) {
             e.preventDefault();
         }
     }, true);

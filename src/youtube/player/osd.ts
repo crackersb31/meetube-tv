@@ -21,28 +21,37 @@ import { clock, localClock } from '../core/time.js';
 var SHOW_MS = 5000;
 
 /** The time beside the bar for a video (not live) at `at` of `whole` (s; 0: its length not known yet), as Settings ›
- * Player › Time in the bar says (how, api/prefs.ts barTime): 'length' "1:23 / 10:45"; 'remaining' "1:23 / -9:22" (the
- * video's time still to play: with the time played, its length); 'left' "1:23 • 6:14 left" (how long it plays on at the
- * rate it plays at, 1.5x here); 'ends' "1:23 • ends 23:41" (the time of day it ends at that rate, from now: ms). The
- * bullet is the one the chapter's name follows it by (api/feed.ts DOT) */
+ * Screens › Time in the bar (under its Player heading) says (how, api/prefs.ts barTime): 'length' "1:23 / 10:45";
+ * 'remaining' "1:23 / -9:22" (the video's time still to play: with the time played, its length); 'left' "1:23 • 6:14
+ * left" (how long it plays on at the rate it plays at, 1.5x here); 'ends' "1:23 • ends 23:41" (the time of day it ends
+ * at that rate, from now: ms). The bullet is the one the chapter's name follows it by (api/feed.ts DOT) */
 export function timeText(at: number, whole: number, how: string, rate: number, now: number): string {
     var played = clock(at);
-    if (!whole) {
-        return played;
-    }
+    var by = how === 'left' || how === 'ends' ? DOT : ' / ';
+    return whole ? played + by + lengthText(at, whole, how, rate, now) : played;
+}
+
+/** What timeText puts after the time played (whole: the length, known), also the watch page's at the bar's other end
+ * (watch-page.ts update): "10:45", "-9:22", "6:14 left" or "ends 23:41" */
+export function lengthText(at: number, whole: number, how: string, rate: number, now: number): string {
     // (in whole seconds, as shown: the time played and the time still to play add up to the length shown)
     var rest = Math.max(0, Math.floor(whole) - Math.floor(at));
     if (how === 'remaining') {
-        return played + ' / -' + clock(rest);
+        return '-' + clock(rest);
     }
     if (how === 'left') {
-        return played + DOT + tr('{1} left', clock(rest / rate));
+        return tr('{1} left', clock(rest / rate));
     }
     if (how === 'ends') {
-        // (from the exact time still to play: the whole seconds' steps would move the end to and fro across a minute)
-        return played + DOT + tr('ends {1}', localClock(now + Math.max(0, whole - at) / rate * 1000));
+        return tr('ends {1}', localClock(endOf(at, whole, rate, now)));
     }
-    return played + ' / ' + clock(whole);
+    return clock(whole);
+}
+
+/** When a video at `at` of `whole` (s) ends at the rate it plays at, from now (ms): from the exact time still to play,
+ * the whole seconds' steps would move the end to and fro across a minute */
+export function endOf(at: number, whole: number, rate: number, now: number): number {
+    return now + Math.max(0, whole - at) / rate * 1000;
 }
 
 export class PlayerOsd {
@@ -80,8 +89,9 @@ export class PlayerOsd {
     /** The bar's time up: a look again (stay) or hidden */
     private later: () => void;
 
-    /** stay: asked when the time is up (true keeps the bar); onHide: called when it hides */
-    constructor(root: HTMLElement, private stay: () => boolean, private onHide?: () => void) {
+    /** stay: asked when the time is up (true keeps the bar); onHide: called when it hides; onShow: as it shows (not
+     * again while it stays) */
+    constructor(root: HTMLElement, private stay: () => boolean, private onHide?: () => void, private onShow?: () => void) {
         this.el = h('div', 'osd');
         var head = this.head = h('div', 'osd-head');
         this.logo = h('img', 'osd-logo') as HTMLImageElement;
@@ -148,6 +158,9 @@ export class PlayerOsd {
             } else {
                 this.kept = true;
                 toggleClass(this.el, 'osd--kept', true);
+            }
+            if (this.onShow) {
+                this.onShow();
             }
         }
         clearTimeout(this.timer);

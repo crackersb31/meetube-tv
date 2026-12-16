@@ -81,6 +81,10 @@ export interface Engine {
     /** The megabytes the video's buffer holds (none: not told), for a decoder failure with much held (own-player.ts
      * failed: tried again under a smaller room, room.ts) */
     heldMb?(): number;
+    /** webOS 1-2: the piece the old engine took as its buffer full (OLD_FULL) was refused again after the room made:
+     * the failure that followed ('media') is its buffer's, whatever heldMb counts (on webOS 1.x the draft Media Source
+     * cannot remove, old-mse.js: the room made there frees nothing; issue #19) */
+    fullAgain?: boolean;
     /** Every track has all its segments in its buffer, none on its way or waiting to go in (what ends the stream:
      * endOfStream), for a failure at the stream's very end on webOS 1-2 (own-player.ts endsEarly) */
     allIn?(): boolean;
@@ -552,16 +556,55 @@ export function appendRefused(video: boolean, e: Error, bytes: number): void {
 /** How an append a buffer refused is taken, by what it threw (e): FULL, the buffer full (QuotaExceededError, on any
  * device); OLD_FULL, full as webOS TV 1.x-2.x's old WebKit says it, by SyntaxError (DOM Exception 12; issue #19, the
  * reporter's webOS 1.4 TV, 2026-12-08: an audio segment refused right after a seek, its room about 25 MB). That is
- * taken so once: tried, the track refused so already and no append taken since, makes it the failure it is on every
- * other device (a SyntaxError may also be a parse error). 0: the engine's failure ('media', appendRefused first).
- * Only on a refusal: nothing on an append's way */
+ * taken so once (room is made, an engine's squeeze); tried, the track refused so already and no append taken since:
+ * OLD_WAITS while fewer than OLD_FULL_TRIES such tries were refused (again: how many; none given: not at all), the
+ * piece waiting on and tried again OLD_AGAIN_MS on, then the failure it is on every other device (a SyntaxError may
+ * also be a parse error). 0: the engine's failure ('media', appendRefused first). Only on a refusal: nothing on an
+ * append's way */
 export var FULL = 1;
 export var OLD_FULL = 2;
-export function fullBy(e: Error, tried: boolean): number {
+export var OLD_WAITS = 3;
+/** How many times a piece the old engine refuses again is tried again before it is the engine's failure, and how far
+ * apart at the least (ms; an engine looks each TICK_MS: eight to ten seconds of them). It is what that engine cannot
+ * take just then, and time cures it where the room made does not (its buffers cannot remove: old-mse.js). Issue #19's
+ * webOS 1.4 TV: the two refusals that stopped its videos were tried again once, 7 ms and 1.58 s after the first.
+ * Not measured on such a TV (none here): what a picture with media ahead plays on unseen, and what a real parse
+ * error costs before the ladder goes on. Counted, not timed: a page whose timers were held back has not tried */
+export var OLD_FULL_TRIES = 20;
+export var OLD_AGAIN_MS = 400;
+export function fullBy(e: Error, tried: boolean, again?: number): number {
     if (e.name === 'QuotaExceededError') {
         return FULL;
     }
-    return !tried && (e.name === 'SyntaxError' || (e as Error & { code?: number }).code === 12) && oldEngine() ? OLD_FULL : 0;
+    if (!(e.name === 'SyntaxError' || (e as Error & { code?: number }).code === 12) || !oldEngine()) {
+        return 0;
+    }
+    return !tried ? OLD_FULL : again !== undefined && again < OLD_FULL_TRIES ? OLD_WAITS : 0;
+}
+
+/** A piece the old engine refused again waits on (fullBy: OLD_WAITS), for an engine's track (oldTries: its tries
+ * refused so far, oldNext: when it is tried next; 0: not refused again yet; oldRests: its tries refused while
+ * paused): told once in the play log (what: the engine's word for a full buffer; which: the track, bytes: the
+ * piece), and tried again OLD_AGAIN_MS on. A try while the video is paused is not counted towards the failure:
+ * nothing plays out of the buffer then, and a video the viewer left paused is not the engine's failure. Nor is it
+ * tried for as long as the pause lasts: OLD_FULL_TRIES times (a jump made while paused: its flush is over by then),
+ * then the piece is left until the video plays (oldRested); each pause has its own tries. Returns whether it is tried
+ * again OLD_AGAIN_MS on */
+export function oldWaits(track: { oldTries: number; oldNext: number; oldRests: number }, paused: boolean, what: string, which: string, bytes: number): boolean {
+    if (!track.oldNext) {
+        note(what, which + ', ' + bytes + ' B: refused again with the room made, tried again up to ' + OLD_FULL_TRIES + ' times, ' + OLD_AGAIN_MS + ' ms or more apart');
+    }
+    track.oldNext = Date.now() + OLD_AGAIN_MS;
+    if (!paused) {
+        track.oldTries++;
+        track.oldRests = 0;
+        return true;
+    }
+    return ++track.oldRests <= OLD_FULL_TRIES;
+}
+/** Whether a piece that waits so (oldWaits) is left alone now: tried its times while paused, the video still paused */
+export function oldRested(track: { oldRests: number }, paused: boolean): boolean {
+    return track.oldRests > OLD_FULL_TRIES && paused;
 }
 /** Why a room is learned for the run where OLD_FULL was taken (room.ts learnRoomForRun: never kept, as a parse error
  * would lower every later video's loading on that TV for good) */

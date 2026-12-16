@@ -111,7 +111,7 @@ export class TextPage {
         if (code === KEY.BACK) {
             this.close();
         } else if (!this.keyboard.onKey(code)) {
-            this.keyboard.typeDigit(code);
+            this.keyboard.typeKey(code);
         }
         this.draw();
         return true;

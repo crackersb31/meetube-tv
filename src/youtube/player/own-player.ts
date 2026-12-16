@@ -46,7 +46,7 @@ import { holdScript, keepsScript } from '../api/player-script.js';
 import { Replays, replays } from '../api/replays.js';
 import { Segment, segmentAt, segmentName, segments, skippedText } from '../api/sponsorblock.js';
 import { WatchReport } from '../api/stats.js';
-import { aboutTheVideo, botRefused, refusal, onlyYouTubePlays, protectedOnly, askAnew, Drm, setLineDown, Asking, audioOf, AudioTrack, copyIn, boostFor, signedInFirst, soundFailed, SOUNDS, someoneSignedIn, soundSignedIn, soundName, soundOf, stereoSound, stableFor, linesFor, linesOf, reachOf, readAs, Caption, captionIn, captionList, codecName, hdrOf, learnMethod, forgetGuestStreams, forgetOtherStreams, forgetStreams, Format, guestCut, guestCutAt, guestCutPassed, guestCutSeen, kindOf, noneCanPlay, NoStreams, patient, pickFormat, playableStreams, preferred, shortsCodec, hdrFailed, keeps, reread, reasonInLanguage, Sabr, sabrStreams, shortList, shortOf, streamsNow, startTrack, Storyboard, storyboardFrame, streamsBy, Streams, streamsFailure, stuckFor, switchedToSabr, unanswered, Upcoming, RATE_DROPS, RATE_SURE, RATE_UNTRIED, rateDoubt, rateTried } from '../api/streams.js';
+import { aboutTheVideo, botRefused, refusal, onlyYouTubePlays, protectedOnly, askAnew, Drm, setLineDown, Asking, audioOf, AudioTrack, copyIn, boostFor, signedInFirst, soundFailed, SOUNDS, someoneSignedIn, soundSignedIn, soundName, soundOf, stereoSound, stableFor, linesFor, linesOf, reachOf, readAs, Caption, captionIn, captionList, codecName, hdrOf, learnMethod, forgetGuestStreams, forgetOtherStreams, forgetStreams, Format, guestCut, guestCutAt, guestCutPassed, guestCutSeen, kindOf, noneCanPlay, NoStreams, patient, pickFormat, playableStreams, preferred, hdrFailed, av1Told, onAv1Try, keeps, reread, reasonInLanguage, Sabr, sabrStreams, shortList, shortOf, streamsNow, startTrack, Storyboard, storyboardFrame, streamsBy, Streams, streamsFailure, stuckFor, switchedToSabr, unanswered, Upcoming, RATE_DROPS, RATE_SURE, RATE_UNTRIED, rateDoubt, rateTried, shortsCodec } from '../api/streams.js';
 import { watchLaterAdd } from '../api/menu.js';
 import { channelPicture, run, watchInfo, WatchInfo } from '../api/watch.js';
 import { FillLoader, GLIDE_EASE } from '../ui/fill-loader.js';
@@ -81,7 +81,7 @@ import { ReplayGraph } from './replay-graph.js';
 import { frameLight } from '../ui/picture-light.js';
 import { paintFrame, SeekPreview } from './seek-preview.js';
 import { SabrEngine } from './sabr-engine.js';
-import { dropRoom, keepRoom, smallTv, tryRoom } from './room.js';
+import { dropRoom, keepRoom, roomMb, smallTv, tryRoom } from './room.js';
 import { base64, base64Bytes } from '../api/sabr.js';
 import { bufferedOf, durationOf, fittingPace, pace, pacedVideos, paceFits, rateOf, rescales, seekVideo, setPace, strained, timeOf, toContent } from './pace.js';
 import { ShortsView, shortsBox } from './shorts.js';
@@ -156,6 +156,12 @@ var STEADY_MS = 60000;
  * rest of the run (room.ts keepRoom), never kept; failed again under it, the ladder as ever */
 var ROOM_MEDIA_MB = BEHIND_MB;
 var ROOM_PAST_S = 30;
+/** On webOS 1-2 the player about to give up for the decoder ('media') starts the video once more by itself this long
+ * after letting its pipeline go (againSoon), as the viewer's OK does after the stop. Issue #19, its reporter's webOS
+ * 1.4 TV: a start anew 0.24 s after the buffer was refused as full failed within 2.3 s, three times in the logs
+ * ("at 0.00 of -"), where OK after the stop "usually makes the video start again". The time is what a press
+ * takes at the least, not measured on such a TV (none here); only after a failure, never on a start's way */
+var OLD_RESTART_MS = 2000;
 /** A quality the viewer picks, Auto's step up and a preview taken over full screen come as soon as the TV allows
  * (dash.ts switchSoon: the new format's first part is fetched before the old one's data goes). That part not coming,
  * at least this far ahead (s), beyond what the TV's decoder already holds (removing buffer under the decoder fails):
@@ -611,6 +617,9 @@ export class OwnPlayer {
      * when it last began to (ms) */
     private played = false;
     private movedAt = 0;
+    /** Where the tick last saw the picture as it moved (s): the video's place once its element no longer tells it
+     * (position) */
+    private lastAt = 0;
     /** The video the TV was last asked about, whether its picture is in SDR under a format in HDR ('' none): once a
      * video (flatCheck) */
     private flatAsked = '';
@@ -805,6 +814,13 @@ export class OwnPlayer {
     private clockStyle = '';
     private clockAt = -1;
     private clockOn = false;
+    /** The clock shows only with the controls (prefs videoClockBar), while the player shows (view) */
+    private clockBar = false;
+    /** That clock put away now, its controls hidden (standing by as they do: kept drawn, back at the next frame) */
+    private clockAway = false;
+    /** An end that waits for what is read over the video to close (its comments, the side panel: endGoesOn): the
+     * video, where it stood, and whether its pipeline had gone (ended's anew); null: none */
+    private endHeld: { want: Want; t: number; anew: boolean } | null = null;
     /** A video loaded paused (Primed), released when the decoder is needed */
     private primed: Primed | null = null;
     /** The video whose load ahead is on its way (ready; '' none), and a count that drops a load given up meanwhile */
@@ -879,6 +895,9 @@ export class OwnPlayer {
             toggleClass(self.subtitleBox, 'vod-subtitles--up', false);
             self.chat.lift();
             self.closeChapters(false);
+            self.clockWith(false);
+        }, function () {
+            self.clockWith(true);
         });
         // The watch page's place among the layers (built on first use, or ahead: prepare), over the playlist's panel
         this.watchAt = this.el.appendChild(document.createComment('watch page'));
@@ -1146,6 +1165,7 @@ export class OwnPlayer {
             toggleClass(self.el, 'by-player--watch', shown);
             self.holdChat();
         };
+        made.onReadDone = function () { self.endGoesOn(); };
         made.setVolume(this.volumeLevel, this.volumeMuted);
         this.bars(made.bar);
         return made;
@@ -1211,7 +1231,7 @@ export class OwnPlayer {
         // (Android: not while it is hidden, drawn as it shows; nothing drawn anew beside the video's frames)
         this.clockStyle = style;
         this.clockAt = hours * 60 + minutes;
-        if (this.clockOn || !android()) {
+        if (this.clockOn && !this.clockAway || !android()) {
             this.clock.draw(style, hours, minutes);
         }
     }
@@ -1232,6 +1252,7 @@ export class OwnPlayer {
         this.shortsFrom = this.want && !this.want.shorts ? { want: this.want, queue: this.queue, before: this.before } : null;
         this.queue = null;
         this.before = [];
+        this.endHeld = null;
         if (this.watchPage) {
             this.watchPage.hide();
         }
@@ -2382,7 +2403,9 @@ export class OwnPlayer {
     private openComments(): void {
         var info = this.watch.details;
         if (this.watch.commentsOpen) {
+            // (the viewer done reading: an end held for them goes on, once the page is hidden)
             this.watch.hide();
+            this.endGoesOn();
         } else if (!info || !info.comments) {
             this.noDetails();
         } else {
@@ -3005,6 +3028,16 @@ export class OwnPlayer {
             }
             replay = true;
         }
+        // Its comments or the side panel open (the description, Save...): the video waits on its last frame until they
+        // close, then the end goes on as set (endGoesOn), not taken from under the viewer reading them (a viewer's wish)
+        if (!replay && this.want && this.watchPage && this.watchPage.reading) {
+            // (paused there: one found stuck at its end still plays, and its stall watch would load it anew meanwhile)
+            if (!this.video.paused) {
+                this.video.pause();
+            }
+            this.endHeld = { want: this.want, t: timeOf(this.video), anew: !!anew };
+            return;
+        }
         this.endLength = this.windowLength() || lengthOf(this.video);
         // (Up next's card shows, not under the playlist)
         this.listPanel.close();
@@ -3040,6 +3073,19 @@ export class OwnPlayer {
         }
     }
 
+    /** What was read over the video closed (its comments, the side panel): an end that waited for it goes on as set
+     * (ended), where the video still stands at that end (not played on or moved back meanwhile, not another video) */
+    private endGoesOn(): void {
+        var held = this.endHeld;
+        if (held && !(this.watchPage as WatchPage).reading) {
+            this.endHeld = null;
+            var v = this.video;
+            if (held.want === this.want && (v.paused || v.ended) && timeOf(v) >= held.t - 1) {
+                this.ended(held.anew);
+            }
+        }
+    }
+
     /** Play the next video: the queue's moves the queue on (Previous walks it back), YouTube's is remembered for
      * Previous */
     private playNext(video: Video): void {
@@ -3057,6 +3103,8 @@ export class OwnPlayer {
      * details kept (not for queue moves, which Previous walks itself); standIn: in place of an ended live stream. Hides
      * the watch page. */
     private switchTo(video: Video, remember: boolean, standIn?: boolean): void {
+        // (an end held for the comments is this one's: not to go on as the page hides for the next)
+        this.endHeld = null;
         var was = this.want;
         if (was && remember) {
             this.before.push({ id: was.id, title: (this.streams && this.streams.title) || was.title, channel: was.channel, t: 0, picture: was.picture, info: this.detailsNow() });
@@ -4247,26 +4295,37 @@ export class OwnPlayer {
             tries.mediaFailed = true;
         }
         // A sound the decoder would not take (Dolby, or the one Settings chose): the same format again with the track's
-        // next (stereo AAC in the end), before other codecs or methods, where it is likely the sound's (soundSuspect)
+        // next (stereo AAC in the end), before other codecs or methods, where it is likely the sound's (soundSuspect).
+        // Not where the picture is AV1 still to show that it plays here (api/streams.ts onAv1Try) and another codec is
+        // left: that is the likelier cause, and its codec step tells (on the 2017 TV taken as webOS 5, 2026-12-12,
+        // Dolby was blamed first and lost for the run, though it plays there). Where the sound is blamed after all, AV1
+        // that showed no picture earlier in this start, under the same sound, is not told as failing (av1Told)
         var track = this.audioTrack;
         var sounding = this.audioFormat();
-        if (why === 'media' && want && this.format && track && sounding && this.soundSuspect() && soundFailed(track, sounding)) {
+        if (why === 'media' && want && this.format && track && sounding && this.soundSuspect() &&
+            !(onAv1Try(kindOf(this.format.mime)) && s && this.otherCodec(s)) && soundFailed(track, sounding)) {
+            for (var unsure in tries.unstarted) {
+                if (onAv1Try(unsure)) {
+                    delete tries.unstarted[unsure];
+                }
+            }
             note('codec', why + ': ' + kindOf(sounding.mime) + ' -> ' + kindOf(audioOf(track).mime));
             want.t = this.position();
             this.playFormat(this.format, want.t);
             return;
         }
+        var now = Date.now();
+        // (the picture having played on a good while since: its tries anew are counted from none, YouTube has not
+        // been failing it, and a try by itself before giving up is open again: againSoon)
+        if (this.moving && now - this.movedAt >= STEADY_MS) {
+            tries.retries = 0;
+            tries.youtubeAt = 0;
+            tries.again = false;
+        }
         if (why === 'media' && want && this.format && this.roomAnew(want)) {
             return;
         }
         var other = s && this.format ? this.otherCodec(s) : null;
-        var now = Date.now();
-        // (the picture having played on a good while since: its tries anew are counted from none, and YouTube has not
-        // been failing it)
-        if (this.moving && now - this.movedAt >= STEADY_MS) {
-            tries.retries = 0;
-            tries.youtubeAt = 0;
-        }
         var due = renewal(tries, now, lastLost(), RENEW_AGAIN_MS);
         var line = this.line();
         // The guest's media refused (HTTP 403): where it began, whether that is this TV's known refusal past a point
@@ -4323,7 +4382,11 @@ export class OwnPlayer {
         // Every step down is told (the Error log): what failed and what the player does about it. Not the wait for
         // a renewal under way, nor giving up, which says itself what the viewer met (stopHere, cannotPlay)
         if (STEPS[step]) {
-            problem('warn', 'player', (want ? want.id + ': ' : '') + why + ': ' + STEPS[step], 'why ' + why + ' · step ' + step + ' · line ' + lineText(line) + ' · ' + this.standing());
+            // (AV1 on webOS 5, still to show that it plays there, showing no picture: what its starts are watched for,
+            // told as information; api/streams.ts av1Told notes the outcome)
+            var failing = step === 'codec' && this.format ? kindOf(this.format.mime) : '';
+            var tried = !!failing && onAv1Try(failing) && this.showedNone(failing, why);
+            problem(tried ? 'info' : 'warn', 'player', (want ? want.id + ': ' : '') + why + ': ' + STEPS[step], 'why ' + why + ' · step ' + step + ' · line ' + lineText(line) + ' · ' + this.standing());
         }
         took(tries, step, due, now);
         // The method that played, asked anew (SABR: with the token of a reload its server asked for)
@@ -4394,8 +4457,12 @@ export class OwnPlayer {
     }
 
     /** A decoder failure ('media') with more than ROOM_MEDIA_MB in the video's buffer: the same way and format again
-     * where it was, under half of what was held (room.ts tryRoom), once a start; a second failure under it was not
-     * the buffer (the room let go, the ladder as ever). True: started anew so */
+     * where it was (a fresh pipeline: all that was held let go), under half of what was held (room.ts tryRoom), once a
+     * start; a second failure under it was not the buffer (the room let go, the ladder as ever). On webOS 1-2, after a
+     * piece refused as full again (Engine.fullAgain: the buffer, whatever is counted in it), whatever is counted, under
+     * half of the room in force (what is counted understates that buffer: the draft Media Source of webOS 1.x cannot
+     * remove, old-mse.js), and again each time the last such start played on ROOM_PAST_S (roomPassed: it may fill again
+     * later in a long video), down to LEAST_MB; failed within those seconds, the ladder as ever. True: started anew so */
     private roomAnew(want: Want): boolean {
         var tries = this.tries;
         if (tries.roomAt >= 0) {
@@ -4404,16 +4471,22 @@ export class OwnPlayer {
             note('room', 'failed again under a smaller room: not the buffer');
             return false;
         }
-        var held = this.engine && this.engine.heldMb ? this.engine.heldMb() : 0;
-        if (tries.roomTried || held <= ROOM_MEDIA_MB) {
+        var e = this.engine;
+        var held = e && e.heldMb ? e.heldMb() : 0;
+        // (issue #19, the reporter's webOS 1.4 TV, 2026-12-12: an 18:30 video stopped at 1103.93, its piece refused again
+        // 7 ms after the room made, not started anew here; that video had been started anew at 937.58 before)
+        var full = !!(e && e.fullAgain);
+        if (!full && (tries.roomTried || held <= ROOM_MEDIA_MB)) {
             return false;
         }
+        var room = roomMb();
         tries.roomTried = true;
         want.t = this.position();
         tries.roomAt = want.t;
         tries.roomPlayed = 0;
-        tryRoom(held / 2);
-        problem('warn', 'player', want.id + ': media with ' + Math.round(held) + ' MB in the video\'s buffer: the same again under ' + Math.round(held / 2) + ' MB',
+        tryRoom((full && room > 0 ? room : held) / 2);
+        problem('warn', 'player', want.id + ': media with ' + Math.round(held) + ' MB in the video\'s buffer' + (full ? ', a piece refused as full again' : '') +
+            ': the same again under ' + roomMb() + ' MB',
             'why media · step room · ' + this.standing());
         this.playFormat(this.format as Format, want.t);
         return true;
@@ -4475,7 +4548,12 @@ export class OwnPlayer {
     private standing(): string {
         var v = this.video;
         var f = this.format;
-        return 'at ' + timeOf(v).toFixed(2) + ' of ' + ranges(bufferedOf(v)) + ' · ready ' + v.readyState + (v.seeking ? ' seeking' : '') + (v.paused ? ' paused' : '') +
+        var at = timeOf(v);
+        var place = this.want ? this.position() : at;
+        // (the element's own error where it has one, and the video's place where the element at 0 does not tell it:
+        // one that failed tells 0 on webOS 1.x, a start anew stands at 0 until its jump. Issue #19: "at 0.00 of -" alone)
+        return 'at ' + at.toFixed(2) + ' of ' + ranges(bufferedOf(v)) + (!(at > 0) && place > 1 ? ' · the video at ' + place.toFixed(2) : '') +
+            ' · ready ' + v.readyState + (v.seeking ? ' seeking' : '') + (v.paused ? ' paused' : '') + (v.error ? ' · element error ' + v.error.code : '') +
             ' · frames ' + framesDecoded(v) + (f ? ' · ' + kindOf(f.mime) + ' ' + f.height + (this.bySabr() ? ' SABR' : '') : '');
     }
 
@@ -4886,9 +4964,36 @@ export class OwnPlayer {
             this.offerYouTube(why, e);
         } else if (want && refusal && aboutTheVideo(refusal) && refusal.status !== 'NO_SABR') {
             this.cannotPlay(want.id, refusal);
-        } else {
+        } else if (!this.againSoon(why)) {
             this.stopHere(why, e);
         }
+    }
+
+    /** On webOS 1-2, the player about to give up for the decoder (why 'media', also where the other way's streams
+     * were refused after it): the pipeline is let go now, and OLD_RESTART_MS on the video starts once more where it was,
+     * by itself, as the viewer's OK does after the stop (tryAgain: every way open to it again); the picture where it
+     * stood shows meanwhile (coverAnew). Once: it fails again before the picture has played on a good while (failed:
+     * STEADY_MS), the player stops as ever. Back ends the wait, as any start. True: it does so */
+    private againSoon(why: string): boolean {
+        var want = this.want;
+        if (!want || this.tries.again || !oldEngine() || !/^media\b/.test(why)) {
+            return false;
+        }
+        var self = this;
+        var id = want.id;
+        problem('warn', 'player', id + ': ' + why + ': once more by itself in ' + OLD_RESTART_MS / 1000 + ' s, its pipeline let go', 'why ' + why + ' · step again · ' + this.standing());
+        want.t = this.position();
+        this.coverAnew(this.streams, want);
+        this.halt();
+        releasePipeline(this.video);
+        var gen = this.gen;
+        note('again', id + ' at ' + want.t.toFixed(1) + ': ' + why + ', by itself in ' + OLD_RESTART_MS / 1000 + ' s');
+        this.later(function () {
+            if (gen === self.gen) {
+                self.tryAgain(true);
+            }
+        }, OLD_RESTART_MS);
+        return true;
     }
 
     /** A video only YouTube's player may play (why, e as giveUp: paid, members-only, rented, copy-protected where this
@@ -4976,20 +5081,28 @@ export class OwnPlayer {
      * kind that has played in this start (a renewal's or a retry's start anew in it leaves `moving` false: an HDR video
      * that had played for minutes took HDR away for the run so), nor the server's or the line's */
     private kindFailed(was: string, why: string): void {
-        if (!this.moving && !this.showed[was] && (why === 'it did not start' || why === 'media')) {
+        if (this.showedNone(was, why)) {
             this.tries.unstarted[was] = true;
         }
     }
 
+    /** Whether a failure (why) of kind was in this start is the kind's: no picture in it, by the start's or the
+     * decoder's own word (kindFailed) */
+    private showedNone(was: string, why: string): boolean {
+        return !this.moving && !this.showed[was] && (why === 'it did not start' || why === 'media');
+    }
+
     /** A picture moves in kind: the kinds the ladder went on from without one are told (an HDR one is left alone for
-     * the rest of this run: api/streams.ts hdrFailed) */
+     * the rest of this run: api/streams.ts hdrFailed; AV1 on webOS 5 is kept for the TV either way: av1Told) */
     private kindMoves(kind: string): void {
         this.showed[kind] = true;
+        av1Told(kind, true);
         var unstarted = this.tries.unstarted;
         delete unstarted[kind];
         var told = false;
         for (var failedKind in unstarted) {
             hdrFailed(failedKind);
+            av1Told(failedKind, false);
             told = true;
         }
         this.tries.unstarted = {};
@@ -5328,8 +5441,8 @@ export class OwnPlayer {
     }
 
     /** OK on a video the player gave up on: started again where it was, as a first start (every
-     * way open to it again) */
-    private tryAgain(): void {
+     * way open to it again). byItself: the player's own try before giving up (againSoon), told so in its tries */
+    private tryAgain(byItself?: boolean): void {
         var want = this.want;
         if (!want) {
             return;
@@ -5338,6 +5451,7 @@ export class OwnPlayer {
         this.stopped = false;
         this.osd.setMessage('');
         this.tries = noTries();
+        this.tries.again = !!byItself;
         dropRoom();
         forgetStreams(want.id);
         this.load();
@@ -5352,6 +5466,7 @@ export class OwnPlayer {
         this.upcoming = null;
         this.liveWait.hide();
         clearTimeout(this.endTimer);
+        this.endHeld = null;
         // (a sound choice still resting, or its answer on its way, was the video before's)
         clearTimeout(this.soundTimer);
         this.soundWas = null;
@@ -5528,14 +5643,40 @@ export class OwnPlayer {
         return false;
     }
 
+    /** The controls showed (bar: true) or hid: a clock shown only with them comes or goes with them, put away as
+     * they are (a transform, kept drawn: nothing laid out anew); on Android written as it comes, at the minute it was
+     * last told (setClock writes none while it is away) */
+    private clockWith(bar: boolean): void {
+        if (this.clockBar && bar === this.clockAway) {
+            this.clockAway = !bar;
+            this.clock.standBy(!bar);
+            if (bar) {
+                this.drawKeptClock();
+            }
+        }
+    }
+
+    /** Android: the clock written as it comes into sight, at the minute it was last told (setClock writes none while it
+     * is hidden or away); webOS has it written already */
+    private drawKeptClock(): void {
+        if (android() && this.clockAt >= 0) {
+            this.clock.draw(this.clockStyle, Math.floor(this.clockAt / 60), this.clockAt % 60);
+        }
+    }
+
     private view(shown: boolean): void {
         if (shown !== this.shown) {
             this.shown = shown;
             // The clock in its corner, if on (none while hidden, so a preview in a tile has none)
             var corner = shown ? prefs().videoClock : 'off';
             this.clockOn = corner === 'left' || corner === 'right';
-            if (this.clockOn && android() && this.clockAt >= 0) {
-                this.clock.draw(this.clockStyle, Math.floor(this.clockAt / 60), this.clockAt % 60);
+            // (with the controls only, as Settings say: put away while they are hidden)
+            this.clockBar = this.clockOn && prefs().videoClockBar;
+            toggleClass(this.el, 'by-player--clock-bar', this.clockBar);
+            this.clockAway = this.clockBar && !this.osd.shown;
+            this.clock.standBy(this.clockAway);
+            if (this.clockOn && !this.clockAway) {
+                this.drawKeptClock();
             }
             toggleClass(this.el, 'by-player--clock-left', corner === 'left');
             toggleClass(this.el, 'by-player--clock-right', corner === 'right');
@@ -5592,8 +5733,22 @@ export class OwnPlayer {
             return this.want.t;
         }
         var to = this.engine && this.engine.seekTarget ? this.engine.seekTarget() : -1;
+        if (to >= 0) {
+            return to;
+        }
         // (paced: by the video's fitted clock, sound.ts shownTime)
-        return to >= 0 ? to : shownTime(this.video);
+        var t = shownTime(this.video);
+        // (an element whose media failed has let its time go on webOS 1.x and tells 0: where the tick last saw the
+        // picture. Issue #19's webOS 1.4 TV: three stops told "at 0.0", the bar at 0:01, OK starting from the beginning)
+        return t > 0 || !this.timeLost() ? t : this.lastAt;
+    }
+
+    /** The element at 0 no longer tells the video's place: its media failed, or nothing is in it with no jump on its
+     * way (issue #19's webOS 1.4 TV after a failure: "at 0.00 of -", no error on the element at some of them). Asked
+     * only where the element tells 0 */
+    private timeLost(): boolean {
+        var v = this.video;
+        return !v.seeking && (!!v.error || !bufferedOf(v).length);
     }
 
     private showOsd(withText: boolean): void {
@@ -6802,7 +6957,7 @@ export class OwnPlayer {
         return drm ? keySystemOf(drm.system).label : this.bySabr() ? 'SABR' : '';
     }
 
-    /** The bar's time for a video (not live; its element's length: tick), as Settings › Player › Time in the bar says
+    /** The bar's time for a video (not live; its element's length: tick), as Settings › Screens › Time in the bar says
      * (osd.ts timeText), with the name of the chapter row's selected chapter, and its start for the time where it is
      * another than the one playing (the row opens on that one: its start standing there while the video played on read
      * as a time that had stuck); else where a pending jump lands, else where it plays (still starting: where it starts,
@@ -6934,6 +7089,12 @@ export class OwnPlayer {
         } else if (this.report && !v.paused) {
             this.report.at(timeOf(v));
         }
+        // (where the picture is: read once for the looks at the end below, and kept for once its element no longer
+        // tells it, position)
+        var playhead = this.moving ? timeOf(v) : 0;
+        if (this.moving && (playhead > 0 || !this.timeLost())) {
+            this.lastAt = playhead;
+        }
         // The video's length: the element's, but while its engine tells the TV a jump's window (engine.ts WINDOW_S) the
         // engine's, as the window's end must not pass for the video's below (a part to skip that runs past it would
         // end the video)
@@ -6946,9 +7107,9 @@ export class OwnPlayer {
             this.shorts.progress(want.id, shownTime(v) / length);
         }
         // Stuck at the very end (the time stands): ended here
-        if (this.moving && length > 0 && length - timeOf(v) < END_STUCK_S && !v.paused) {
+        if (this.moving && length > 0 && length - playhead < END_STUCK_S && !v.paused) {
             clearTimeout(this.endTimer);
-            var stood = timeOf(v);
+            var stood = playhead;
             this.endTimer = setTimeout(function () {
                 if (self.want === want && !v.ended && !v.paused && Math.abs(timeOf(v) - stood) < 0.05) {
                     note('end', 'stood at ' + stood.toFixed(2) + ' of ' + length.toFixed(2));
@@ -6959,7 +7120,7 @@ export class OwnPlayer {
         // (a live stream has no end; a video's own length: a start's window may still be told)
         var whole = this.liveSpan() ? 0 : this.length();
         // (a Short's next is the Shorts screen's: shorts.ts moved)
-        if (this.moving && !this.aheadTold && !want.shorts && whole > 0 && whole - timeOf(v) < NEXT_AHEAD_S) {
+        if (this.moving && !this.aheadTold && !want.shorts && whole > 0 && whole - playhead < NEXT_AHEAD_S) {
             this.aheadTold = true;
             var coming = this.loop ? null : this.atEnd();
             if (coming) {

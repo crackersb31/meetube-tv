@@ -47,10 +47,13 @@ export interface Tries {
     handedOver: boolean;
     /** The decoder or the pipeline failed in it ('media'): its pipeline is not handed over (handsOverInPlace) */
     mediaFailed: boolean;
+    /** It is the player's own try once more before giving up for the decoder on webOS 1-2 (own-player.ts againSoon):
+     * none again until the picture has played on a good while */
+    again: boolean;
 }
 
 export function noTries(): Tries {
-    return { renewedAt: 0, inPlaceAt: 0, lostRenewals: 0, lostTriedAt: 0, retries: 0, youtubeAt: 0, quickAgain: false, refusedAt: -1, refusedUrls: 0, jumped: false, from: -1, handedOver: false, mediaFailed: false, renewing: false, switched: false, kinds: {}, unstarted: {}, roomAt: -1, roomTried: false, roomPlayed: 0 };
+    return { renewedAt: 0, inPlaceAt: 0, lostRenewals: 0, lostTriedAt: 0, retries: 0, youtubeAt: 0, quickAgain: false, refusedAt: -1, refusedUrls: 0, jumped: false, from: -1, handedOver: false, mediaFailed: false, again: false, renewing: false, switched: false, kinds: {}, unstarted: {}, roomAt: -1, roomTried: false, roomPlayed: 0 };
 }
 
 /** Tries a start may take for a lost line alone (within againMs of the last renewal): beyond them a line that keeps

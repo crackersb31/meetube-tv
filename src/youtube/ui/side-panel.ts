@@ -79,6 +79,8 @@ export function paragraphs(text: string): PanelLine[] {
 
 export class SidePanel {
     shown = false;
+    /** Called as it closes (the watch page: the player's end that waits for it, player/own-player.ts endGoesOn) */
+    onClose: () => void = function () { return undefined; };
     private el: HTMLElement;
     private title: HTMLElement;
     private list: HTMLElement;
@@ -232,6 +234,7 @@ export class SidePanel {
             this.shown = false;
             this.leaveAll();
             setShown(this.el, false);
+            this.onClose();
         }
     }
 

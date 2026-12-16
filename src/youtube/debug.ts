@@ -7,7 +7,7 @@ import { Page, Video } from './api/feed.js';
 import { offThreadStats } from './api/off-thread.js';
 import { tryLook } from './ui/theme.js';
 import { prefs, reloadPrefs, setPref } from './api/prefs.js';
-import { forgetStreams, onRawFormats, sabrStreams, streams, Streams, takeLiveAsOver, takeRangesAs, takeSized } from './api/streams.js';
+import { forgetStreams, onRawFormats, sabrStreams, streams, Streams, takeLiveAsOver, takeRangesAs, takeSized, av1Trial } from './api/streams.js';
 import { identities, innertube, innertubeAs } from './api/youtube.js';
 import { keySources } from './api/onesie.js';
 import { sabrPolicies, sabrTried } from './api/sabr.js';
@@ -63,6 +63,9 @@ export function debugHooks(app: DebugApp): void {
     debug.liveAsOver = takeLiveAsOver;
     // asTv(on): in LG's simulator, this browser's Media Source taken at its word as a TV's (AV1 where it says yes)
     debug.asTv = takeSized;
+    // av1Trial(on): this TV taken as webOS 5, whose starts in AV1 tell, its outcome forgotten: shown on a TV whose
+    // engine says no to AV1 (it fails there: the player goes on to VP9, Settings say AV1 does not play in this run)
+    debug.av1Trial = av1Trial;
     // hdrAs(types, decodes?): on Android, for a check in the emulator (its screen shows no HDR), the screen taken to
     // show these HDR ranges ('hdr10,hlg'; '' none) and, given, the decoders to say decodes (true, false) of every HDR
     // format; hdrAs(null): the shell's word again. The formats are asked about anew (api/streams.ts takeRangesAs)

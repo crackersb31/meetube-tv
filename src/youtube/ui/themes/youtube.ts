@@ -39,8 +39,8 @@ registerTheme({
         // Matched to YouTube's screens for rows without a line under the title
         searchRowsTop: 131,
         // (22 under the pills' foot, at 248, as the pills are under the channels' names: themes/youtube.css by-subs-head,
-        // by-subs-pills; the owner, 2026-12-09: "The margin between the channel icons and the buttons should be the same
-        // as the margin between the first row and the buttons")
+        // by-subs-pills; since 2026-12-09 the margin between the channel icons and the buttons is the same as the one
+        // between the first row and the buttons)
         subscriptionsTop: 270,
         subscriptionsStep: 112,
         // YouTube's Subscriptions at 1920: lines 591 apart, the focused one's tiles at 192 (a channel's: 222), "Most

@@ -85,7 +85,7 @@ var LATE_MS = 300;
  * stream's pace (a wait of 1.25 s: one for segments of 2 s, two for segments of 1 s: asked one per wait, they came
  * every 1.34 s and the stream stood 12 times in 90 s, quality on Auto down to 144p, 2026-12-05 on the bench), two at
  * most: with the track's own request, the picture's and the sound's six, a browser's connections to one server. The
- * server holds one not made yet until it is (seen from the office: four past the head asked at once came as made,
+ * server holds one not made yet until it is (seen 2026-12-05: four past the head asked at once came as made,
  * a second apart) */
 var AHEAD_MAX = 2;
 
@@ -1133,7 +1133,7 @@ function fetchSegment(url: string, sq: number, started?: (xhr: XMLHttpRequest) =
             // (an answer without data is no segment)
             if (xhr.status === 200 && xhr.response && (xhr.response as ArrayBuffer).byteLength) {
                 // (a segment that came is made: the head is at least it, whatever the reply tells. One asked before it
-                // was made is often told the head from before it, one below (seen from the office, 2026-12-05: 4 of 6
+                // was made is often told the head from before it, one below (seen 2026-12-05: 4 of 6
                 // on a stream of 1 s pieces), or none: issue #7, the head left behind it and nothing asked again)
                 resolve({ data: xhr.response as ArrayBuffer, head: Math.max(+(xhr.getResponseHeader('X-Head-Seqnum') || -1), sq) });
             } else {

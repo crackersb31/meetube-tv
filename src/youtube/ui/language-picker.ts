@@ -101,7 +101,7 @@ export class LanguagePicker {
         if (this.at === 'keys') {
             if (code === KEY.LEFT && this.keyboard.atLeftEdge && this.found.length) {
                 this.at = 'list';
-            } else if (!this.keyboard.onKey(code) && !this.keyboard.typeDigit(code)) {
+            } else if (!this.keyboard.onKey(code) && !this.keyboard.typeKey(code)) {
                 return true;
             }
         } else {

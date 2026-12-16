@@ -38,7 +38,8 @@ import { PanelLine, paragraphs, SidePanel } from '../ui/side-panel.js';
 import { metrics, scaledShape, ScreenTiles, screenTiles, themed } from '../ui/theme.js';
 import { copied, gridLines, sizeClasses, VideoTiles } from '../views/tiles.js';
 import { bufferedEnd } from './engine.js';
-import { bufferedOf } from './pace.js';
+import { endOf, lengthText } from './osd.js';
+import { bufferedOf, rateOf } from './pace.js';
 import { shownTime } from './sound.js';
 import { liveShare, LiveSpan, liveTime } from './live-engine.js';
 import { BarMarks } from './bar-marks.js';
@@ -128,6 +129,11 @@ export class WatchPage {
     shown = false;
     /** Called when shown or hidden (also when it hides itself) */
     onShown: (shown: boolean) => void = function () { return undefined; };
+    /** The comments or the side panel closed by the viewer (the player's end waits for them: own-player.ts endGoesOn);
+     * not as the page hides, which the player may do to open something else over the video */
+    onReadDone: () => void = function () { return undefined; };
+    /** Closing them as it hides (not told) */
+    private closing = false;
     /** Side panel for lists over the page (the zone is kept) */
     panel: SidePanel;
     private el: HTMLElement;
@@ -210,6 +216,11 @@ export class WatchPage {
     private gen = 0;
     private hideTimer = 0;
     private restTimer = 0;
+    /** A paused video's end as a time of day told anew as its minute changes (update: Time in the bar, Ends at) */
+    private endTimer = 0;
+    /** When it fires (ms, Date.now's; 0: none armed) */
+    private endDue = 0;
+    private endMoved: () => void;
     /** YouTube's "Includes paid promotion" and its AI label under the title (hidden: none) */
     private paid: HTMLElement;
     private ai: HTMLElement;
@@ -352,10 +363,17 @@ export class WatchPage {
         this.body.appendChild(this.status);
         this.panel = new SidePanel(this.el);
         this.comments = new CommentsView(this.el);
+        // (what was read closed by the viewer; not closed with the page: hide)
+        var readDone = this.panel.onClose = function () {
+            if (!self.closing) {
+                self.onReadDone();
+            }
+        };
         this.comments.onClose = function () {
             toggleClass(self.el, 'by-watch--comments', false);
             self.actions.comments(null);
             self.arm();
+            readDone();
         };
         // (put away by a transform, not hidden: hidden, each Down in the player drew it whole again, its full-screen
         // shade and shadowed texts; standing by, its layer is kept. On the TV 1138 -> 752 ms of frames lost a walk)
@@ -385,12 +403,15 @@ export class WatchPage {
             self.actions.toggle();
             return { key: 0 };
         });
-        ['play', 'pause', 'timeupdate', 'progress'].forEach(function (type) {
-            video.addEventListener(type, function () {
-                if (self.shown) {
-                    self.update();
-                }
-            });
+        // (one function for the video's events and the paused end's timer; a rate changed: the time left at speed, the
+        // end, also while paused, when no time update comes)
+        var redraw = this.endMoved = function () {
+            if (self.shown) {
+                self.update();
+            }
+        };
+        ['play', 'pause', 'timeupdate', 'progress', 'ratechange'].forEach(function (type) {
+            video.addEventListener(type, redraw);
         });
         video.addEventListener('play', function () { self.arm(); });
     }
@@ -760,8 +781,15 @@ export class WatchPage {
             return;
         }
         clearTimeout(this.hideTimer);
+        clearTimeout(this.endTimer);
+        this.endDue = 0;
+        // (what was read closed with it, not told: the player hides the page also to open another layer over the video,
+        // Live chat settings, the playlist, under which an end it holds must not go on; the comments shortcut that
+        // closes them with the page tells it itself, own-player.ts openComments)
+        this.closing = true;
         this.panel.close();
         this.comments.close();
+        this.closing = false;
         this.openSound(false);
         this.zone = 'buttons';
         this.place();
@@ -1026,6 +1054,11 @@ export class WatchPage {
         return this.comments.shown;
     }
 
+    /** Something to read open over the video: its comments, or the side panel (the description, Save...) */
+    get reading(): boolean {
+        return this.comments.shown || this.panel.shown;
+    }
+
     /** Likes or dislikes; pressing the active one again clears it */
     private like(status: string): void {
         var self = this;
@@ -1174,7 +1207,27 @@ export class WatchPage {
         // The segment's or chapter's name after the time, as on YouTube; live: LIVE or how far behind, over the
         // stream's window
         setText(this.time, span ? liveTime(t, span) : dots([clock(t), this.marks.nameAt(t)]));
-        setText(this.length, d && !span ? clock(d) : '');
+        // At the bar's other end its length, or what Settings › Screens › Time in the bar puts after the time in the
+        // player's bar (osd.ts lengthText): the time still to play, the time left at its speed, when it ends
+        // (none for a live stream, nor while its length is not known)
+        var whole = span ? 0 : d;
+        var how = prefs().barTime;
+        var rate = rateOf(v);
+        var now = Date.now();
+        setText(this.length, whole ? lengthText(t, whole, how, rate, now) : '');
+        // (a paused video's end as a time of day moves on with the clock: told anew as its minute changes, a moment
+        // past it as the clock's, main.ts tickClock; no timer while it plays, its time updates tell it, nor once the
+        // page hides: hide, also as the app goes out of sight, the player closing)
+        // Armed anew only where its moment moved (a jump, a speed, a pause, the minute passed), not at each progress
+        // event while the buffer fills after a pause, ~3 a second
+        var due = how === 'ends' && v.paused && whole ? now + 60050 - endOf(t, whole, rate, now) % 60000 : 0;
+        if (Math.abs(due - this.endDue) >= 1) {
+            clearTimeout(this.endTimer);
+            this.endDue = due;
+            if (due) {
+                this.endTimer = setTimeout(this.endMoved, due - now) as unknown as number;
+            }
+        }
         var share = function (at: number): string {
             return (span ? liveShare(at, span) : d ? Math.min(1, at / d) : 0).toFixed(3);
         };

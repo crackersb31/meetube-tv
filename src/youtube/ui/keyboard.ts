@@ -8,9 +8,11 @@
 // an empty label is a gap no focus lands on, keys can run actions (actions)
 // and what a key types can be worked out from the text (typer). A click (the
 // Magic Remote's pointer) moves the focus to the key under it and types it.
+// A plugged-in keyboard types by itself (typeKey: its letters, Backspace; issue
+// #32), and its Enter then hands the text over as the enter key does.
 
 import { h, setClass } from '../core/dom.js';
-import { digit, KEY } from '../core/keys.js';
+import { digit, KEY, typedChar } from '../core/keys.js';
 import { takesPointer } from '../core/pointer.js';
 
 export interface KeyboardLabels {
@@ -22,6 +24,9 @@ export interface KeyboardLabels {
     /** Key widths Space spans (default 3) */
     spaceUnits?: number;
 }
+
+/** A plugged-in keyboard's Backspace */
+var BACKSPACE = 8;
 
 interface Key {
     label: string;
@@ -39,6 +44,10 @@ export class Keyboard {
     private col = 0;
     private focused = false;
     private marked: Key | null = null;
+    /** The text was last changed by a plugged-in keyboard (typeKey), no arrow, OK or click on the keys since and the
+     * focus not gone from them (setFocused): its Enter (OK's code) is then the enter key, not the key the focus happens
+     * to stand on. A key that is none of the remote's (Shift held on after a sign, its repeats) leaves it */
+    byKeys = false;
     /** Called when the enter key is pressed */
     onEnter: () => void = function () { return undefined; };
     /** Keys that run something instead of typing, by label */
@@ -134,12 +143,17 @@ export class Keyboard {
     }
 
     setFocused(focused: boolean): void {
+        // (the focus gone elsewhere, by the remote or the pointer: back on the keys, OK is the focused key's)
+        if (!focused) {
+            this.byKeys = false;
+        }
         this.focused = focused;
         this.mark();
     }
 
     onKey(code: number): boolean {
         var keys = this.keys[this.line];
+        var byKeys = this.byKeys;
         switch (code) {
             case KEY.LEFT:
                 this.col = (this.col + keys.length - 1) % keys.length;
@@ -149,22 +163,32 @@ export class Keyboard {
                 break;
             case KEY.UP:
                 if (this.line === 0) {
+                    this.byKeys = false;
                     return false;
                 }
                 this.toLine(this.line - 1);
                 break;
             case KEY.DOWN:
                 if (this.line === this.keys.length - 1) {
+                    this.byKeys = false;
                     return false;
                 }
                 this.toLine(this.line + 1);
                 break;
             case KEY.OK:
-                this.press(keys[this.col].label);
+                // (a plugged-in keyboard's Enter after its typing: the enter key, where there is one; never the key
+                // the focus stands on, which it did not choose)
+                if (!byKeys) {
+                    this.press(keys[this.col].label);
+                } else if (this.labels.enter) {
+                    this.press(this.labels.enter);
+                }
                 break;
             default:
                 return false;
         }
+        // (an arrow or OK, also an arrow at the keys' edge that moved nothing here)
+        this.byKeys = false;
         this.mark();
         return true;
     }
@@ -178,13 +202,37 @@ export class Keyboard {
         return n >= 0;
     }
 
+    /** Types what a key types by itself: a plugged-in keyboard's character (core/keys.ts typedChar: through typer, as
+     * the key of that label) or its Backspace (eraser), else a remote's number key; returns whether it was one. A
+     * digit says nothing of a keyboard (the remote has number keys too): typed as a number key's, byKeys left as it is */
+    typeKey(code: number): boolean {
+        var char = typedChar();
+        if (code === BACKSPACE) {
+            this.byKeys = true;
+            this.setText(this.eraser(this.text));
+            return true;
+        }
+        if (char >= '0' && char <= '9') {
+            this.type(char);
+            return true;
+        }
+        if (char) {
+            this.byKeys = true;
+            this.setText(this.typer(this.text, char));
+            return true;
+        }
+        return this.typeDigit(code);
+    }
+
     type(chars: string): void {
         this.setText(this.text + chars);
     }
 
-    /** Sets the starting text (e.g. a saved address) without calling onChange */
+    /** Sets the starting text (e.g. a saved address) without calling onChange; nothing of it typed here (byKeys: a
+     * page opened again starts with OK the focused key's) */
     setValue(text: string): void {
         this.text = text;
+        this.byKeys = false;
     }
 
     private press(label: string): void {
@@ -225,6 +273,7 @@ export class Keyboard {
     private pointTo(el: HTMLElement, line: number, col: number): void {
         var self = this;
         takesPointer(el, function () {
+            self.byKeys = false;
             self.line = line;
             self.col = col;
             self.mark();

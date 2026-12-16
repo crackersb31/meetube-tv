@@ -100,6 +100,11 @@ export interface AndroidShell {
     /** What a card or a row's name on the home screen was opened with, "watch <id> <seconds>" or "page <key>", once
      * ('' none). Missing in shells built before it */
     homeLink?(): string;
+    /** Fetches the APK at url, refuses it unless its sha256 is that (hex), and gives it to Android's installer (quiet:
+     * only where it asks nothing of the viewer, else 'waiting'); its steps told to window.meetubeUpdate (api/update.ts
+     * shellSays). False: not taken (an address that is not https, a sha256 that is not one, an install already on its
+     * way). Missing in shells built before it */
+    installUpdate?(url: string, sha256: string, quiet: boolean): boolean;
 }
 
 /** webOS TV 1.x-2.x's old engine: promise.js stood in for its Promise and marked it (never where the engine names its

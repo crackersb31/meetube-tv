@@ -9,5 +9,6 @@
     "largeIcon": "icon-1-130.png",
     "iconColor": "#0d0d12",
     "disableBackHistoryAPI": true,
-    "dialAppName": "youtube"
+    "dialAppName": "youtube",
+    "mediaExtension": { "mse": { "enableAV1": true } }
 }

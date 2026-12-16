@@ -1,5 +1,5 @@
-// MeeTube's own rows on the TV's home screen asked for anew while the app is not in front (the owner, 2026-12-10: "maybe
-// it should update every X hour. Even though you're not inside the app"): a job Android runs once in every six hours
+// MeeTube's own rows on the TV's home screen asked for anew while the app is not in front (wanted 2026-12-10: the rows
+// brought up to date every few hours, also while nobody is in the app): a job Android runs once in every six hours
 // while the home screen shows a row of the app's (plan: HomeCards jobAsRows, as the app leaves the front), also after
 // a restart of the device. It loads a page of the app's own with no screen (home-job.html, src/youtube/home-job.ts),
 // which asks YouTube as the app does for each row that has grown old, one request a row, and hands the shell the

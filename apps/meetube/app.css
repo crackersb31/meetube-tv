@@ -45,6 +45,8 @@
 /* The clock in a top corner while a video plays (Settings › Clock in videos), under the side panels */
 .by-video-clock { position: absolute; z-index: 1; display: none; white-space: nowrap; }
 .by-player--clock-left .by-video-clock, .by-player--clock-right .by-video-clock { display: block; }
+/* Shown only with the controls: a layer of its own, put away by by-standby with them as theirs is (nothing drawn anew) */
+.by-player--clock-bar .by-video-clock { will-change: transform; }
 
 /* Toasts (ui/toast.ts), over everything (YouTube's TV app too): they fade in and out */
 .by-toast { position: absolute; z-index: 60; white-space: nowrap; visibility: hidden; opacity: 0;

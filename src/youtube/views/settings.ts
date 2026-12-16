@@ -14,9 +14,9 @@
 // focused row centred once they scroll. The categories: the app's own
 // settings (api/prefs.ts, saved at once), Account & phone (History, phone
 // linking, and the account's History & data settings that have an effect
-// here, fetched when Settings shows), then About (the version, a newer one
-// that is out, the device; under it Check for new versions, in a build that
-// checks). Clearing a history asks first, with YouTube's question.
+// here, fetched when Settings shows), then About (the version, the device;
+// under it Update, which looks for a newer version and installs it, and Check
+// for new versions, in a build that checks). Clearing a history asks first, with YouTube's question.
 
 import { Centring, fitImg, h, keepCentredIn, measureCentring, setShown, setSrc, setText, toggleClass, translate } from '../core/dom.js';
 import { language, LANGUAGES, setLanguage, tr } from '../core/i18n.js';
@@ -44,7 +44,7 @@ import { forgetSpeeds, keptCount, KeptSpeed, keptSpeeds, setKeptSpeed, speedChan
 import { CAPTION_SIZES, Choice, CLOCK_STYLES, Choices, ChoiceSetting, HIGHEST, HomeRow, MARGINS, prefDefault, prefs, Prefs, setNames, setPref, Value, VOLUMES } from '../api/prefs.js';
 import { keyName, shortcutOf, shortcuts } from '../api/shortcuts.js';
 import { PARTS } from '../api/sponsorblock.js';
-import { codecPlays, hdrBlocked, hdrState, routeState, smallScreen, soundName, soundPlays, SOUNDS } from '../api/streams.js';
+import { codecPlays, codecUntried, hdrBlocked, hdrState, routeState, smallScreen, soundName, soundPlays, SOUNDS } from '../api/streams.js';
 import { appVersion, checkAgain, hasVersionCheck, newerVersion, updateNow } from '../api/update.js';
 import { account } from '../api/youtube.js';
 import { apply, askToClear } from '../ui/account.js';
@@ -343,8 +343,8 @@ function clockSetting(draw: (style: string | null) => void): Setting {
 }
 
 /** Settings › Screens › Auto-hide: the sidebar, the search bar with the clock, Subscriptions' channels, each out of sight
- * until the viewer goes to it, and under its part each margin (the owner, 2026-12-09: "when you choose the sidebar, the
- * margin setting shows up inside the same area ... They could even be there grayed out"): Left margin under the sidebar,
+ * until the viewer goes to it, and under its part each margin (wanted 2026-12-09: with the sidebar chosen, its margin's
+ * setting in the same area, greyed out where it does not apply): Left margin under the sidebar,
  * Top margin under the search bar and clock, each with how it is set, greyed while its part is not ticked; OK on one
  * shows its choices in its place (Setting.opens: tried on the app as the focus moves), Left or Back come back here.
  * Live: each part is taken by the running app (apply: main.ts autoHide, after the key's own frame), the sidebar sliding
@@ -364,8 +364,8 @@ function autoHideSetting(apply: () => void, tryIt: (side: string, px: number | n
         pic('location'), 'autoHide', function () {
             var on = prefs().autoHide;
             var side = subsLayout() === 'side';
-            // (Subscriptions' channels right under the part they hide with, once that is ticked: the owner, 2026-12-09, of
-            // them coming at the list's end, "It's confusing")
+            // (Subscriptions' channels right under the part they hide with, once that is ticked: at the list's end, as
+            // they came until 2026-12-09, they confused)
             var channels: Choice | null = on.indexOf(side ? 'sidebar' : 'top') < 0 ? null : { value: 'channels', name: tr('Subscriptions\' channels'),
                 note: side ? tr('they slide in as you press Left') : tr('they slide down as you go up') };
             var list: Choice[] = [{ value: 'sidebar', name: tr('Sidebar'), note: tr('it slides in as you press Left') }];
@@ -1092,7 +1092,8 @@ function listPage(): Setting[] {
 }
 
 /** Video codec's choices: Auto, then every codec YouTube has; one this device does not play (api/streams.ts
- * codecPlays) says so in its note (chosen, its videos play as with Auto: none of its formats is offered here) */
+ * codecPlays) says so in its note (chosen, its videos play as with Auto: none of its formats is offered here), and
+ * one still to show here that it plays (codecUntried: AV1 on webOS 5) that the next video tries it */
 export function codecChoices(): Choice[] {
     var without = tr('a video without it plays as with Auto');
     return ([{ value: 'auto', name: tr('Auto'), note: smallScreen() ? tr('H.264, as this screen is 1080p or less; pick VP9 or AV1 to use them instead') :
@@ -1101,7 +1102,8 @@ export function codecChoices(): Choice[] {
         { value: 'av1', name: 'AV1', note: without },
         { value: 'h264', name: 'H.264', note: tr('up to 1080p only, also when the video has more; a video without it plays as with Auto') }
     ].map(function (c) {
-        return codecPlays(c.value) ? c : { value: c.value, name: c.name, note: tr('this TV cannot play it'), off: true };
+        return codecPlays(c.value) ? c : codecUntried(c.value) ? { value: c.value, name: c.name, note: tr('not confirmed on this TV yet: the next video tries it') } :
+            { value: c.value, name: c.name, note: tr('this TV cannot play it'), off: true };
     }));
 }
 
@@ -1616,13 +1618,20 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
             tr('Player'),
             pref(tr('Clock in videos'), tr('The time of day in a corner of the picture while a video plays in MeeTube\'s player'), 'clock.png',
                 'videoClock', function () {
+                    var shows = prefs().videoClockBar ? tr('only while the player\'s controls show') : tr('always there, also when the controls are hidden');
                     return [
                         // (said only where the screens' own is on)
                         { value: 'off', name: tr('Off'), note: prefs().clock !== 'off' ? tr('the clock shows only on the app\'s screens') : '' },
-                        { value: 'left', name: tr('Top left'), note: tr('always there, also when the controls are hidden') },
-                        { value: 'right', name: tr('Top right'), note: tr('always there, also when the controls are hidden') }
+                        { value: 'left', name: tr('Top left'), note: shows },
+                        { value: 'right', name: tr('Top right'), note: shows }
                     ];
                 }),
+            // (a viewer's wish, issue #26: the clock away with the controls; the player takes it as it shows next)
+            pref(tr('When the clock shows'), tr('Whether the clock over a video stays there all the time, or shows only with the player\'s controls'), 'clock.png',
+                'videoClockBar', [
+                    { value: false, name: tr('Always'), note: tr('always there, also when the controls are hidden') },
+                    { value: true, name: tr('With the controls'), note: tr('only while the player\'s controls show') }
+                ]),
             // (a viewer's wish, 2026-12-09: the time still to play; the bar takes it at its next time)
             pref(tr('Time in the bar'), tr('What the time beside the progress bar in MeeTube\'s player shows, after where the video is'), 'clock.png',
                 'barTime', [
@@ -2164,7 +2173,8 @@ export class SettingsView implements View {
         // (History first: the account's own come and go after it)
         this.accountOwn = ([historySetting(), tr('Link TV & phone')] as (Setting | string)[]).concat(foundOnNetwork() ? LINK : LINK.filter(function (way) { return !way.wifi; }));
         this.account = this.addCategory({ title: tr('Account & phone'), settings: this.accountOwn });
-        // About; under it Check for new versions, in a build that has the service's address, and Latest problems
+        // About; under it Update and Check for new versions, in a build that has the service's address, and Latest
+        // problems
         var problemsRow = problemsSetting(function () { self.openProblems(); });
         this.addCategory({ title: tr('About'), settings: hasVersionCheck() ? [about(), updateSetting(), versionCheck(), problemsRow] : [about(), problemsRow] });
         this.drawFocus();

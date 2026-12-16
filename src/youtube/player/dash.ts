@@ -19,7 +19,7 @@
 import { fakedCut, fakedRequest } from '../core/fake-net.js';
 import { Format } from '../api/streams.js';
 import { framesFrom, parseCues, parseSidx, Segment, trackScale } from './containers.js';
-import { AHEAD_MB, aheadPace, anyUpdating, appendRefused, endTogether, BEHIND_S, fullBy, OLD_FULL, OLD_FULL_WHY, SQUEEZE_ROUNDS, bufferedEnd, decodeLoad, Engine, HandedPiece, Handover, hopStalled, jumpTarget, KEYFRAME_IN, LET_GO_S, medianSpeed, SWAP_S, SWITCH_MIN_S, LIFT_END_S, LIFT_MS, LIFT_S, MB, QUICK_MIN_S, QUICK_SPEED, QUICK_WAIT_MS, resetParser, RETRIES, roomAhead, seekTold, Skip, skipLanding, SPEED_BYTES, STILL_AHEAD, TICK_MS, TIMEOUT_MS, wholeIn, WINDOW_S, windowFrom } from './engine.js';
+import { AHEAD_MB, aheadPace, anyUpdating, appendRefused, endTogether, BEHIND_S, fullBy, OLD_AGAIN_MS, OLD_FULL, OLD_FULL_WHY, OLD_WAITS, oldWaits, SQUEEZE_ROUNDS, bufferedEnd, decodeLoad, Engine, HandedPiece, Handover, hopStalled, jumpTarget, KEYFRAME_IN, LET_GO_S, medianSpeed, SWAP_S, SWITCH_MIN_S, LIFT_END_S, LIFT_MS, LIFT_S, MB, QUICK_MIN_S, QUICK_SPEED, QUICK_WAIT_MS, resetParser, RETRIES, roomAhead, seekTold, Skip, skipLanding, SPEED_BYTES, STILL_AHEAD, TICK_MS, TIMEOUT_MS, wholeIn, WINDOW_S, windowFrom } from './engine.js';
 import { bufferedOf, durationOf, pace, rateOf, timeOf, toContent } from './pace.js';
 import { onLost, onNetwork } from './networks.js';
 import { keepPipeline, openPipeline, Pipeline, setLength, setLengthSoon, spoilingFail } from './pipeline.js';
@@ -200,6 +200,11 @@ class Track {
     /** Taken as full by the old engine's SyntaxError (engine.ts fullBy, OLD_FULL) and no append taken since: refused
      * so again, the engine's failure */
     oldFull = false;
+    /** The tries of the piece refused again that were refused so far, and when it is tried next (ms; 0: not refused
+     * again: engine.ts oldWaits) */
+    oldTries = 0;
+    oldNext = 0;
+    oldRests = 0;
     /** What lay behind it halved for the piece refused so (DashEngine.squeeze) */
     squeezed = false;
     /** The segment whose piece is in hand where that piece does not begin it (its earlier part appended, the parser
@@ -473,6 +478,8 @@ export class DashEngine implements Engine {
     /** The megabytes the video's buffer held at that refusal: the run's room, learned once the piece goes in after
      * the room made (proven; a SyntaxError may also be a parse error: then nothing is learned) */
     private oldMb = 0;
+    /** Engine.fullAgain */
+    fullAgain = false;
     /** A start's seek on a kept pipeline is still to come: the video's length is told right after it (open, settle) */
     private lengthDue = false;
     /** Where a start that seeks begins, until its seek is asked (s; -1: none, or asked) */
@@ -2129,8 +2136,10 @@ export class DashEngine implements Engine {
         } catch (e) {
             // (no append under way to write after)
             track.tracing = false;
-            var how = fullBy(e as Error, track.oldFull);
+            var how = fullBy(e as Error, track.oldFull, track.oldTries);
             if (!how) {
+                // (refused again after the room made: Engine.fullAgain)
+                this.fullAgain = track.oldFull;
                 appendRefused(video, e as Error, data.byteLength);
                 this.onFail('media');
                 return;
@@ -2143,10 +2152,28 @@ export class DashEngine implements Engine {
                 this.oldMb = this.heldMb();
                 note('dash full', (video ? 'video' : 'audio') + ', ' + data.byteLength + ' B: SyntaxError taken as full, room made at ' + timeOf(this.video).toFixed(2));
                 track.oldFull = true;
+                track.oldTries = 0;
+                track.oldNext = 0;
+                track.oldRests = 0;
                 this.tight = true;
                 this.squeezes = 0;
                 for (var i = 0; i < this.tracks.length; i++) {
                     this.tracks[i].squeezed = false;
+                }
+            } else if (how === OLD_WAITS) {
+                // (tried again by the track's own timer, as a request that failed is: no look at it meanwhile (pump),
+                // and one also while the video is paused, the engine's tick resting then. Paused, only its first
+                // while: then the piece is left until Play, no timer going through a pause for it)
+                var self = this;
+                if (oldWaits(track, this.video.paused, 'dash full', video ? 'video' : 'audio', data.byteLength)) {
+                    track.retryTimer = setTimeout(function () {
+                        track.retryTimer = 0;
+                        self.pump(track);
+                    }, OLD_AGAIN_MS) as unknown as number;
+                } else if (!this.listeners.play) {
+                    // ('playing' arms the tick only once the picture moves, which it may wait for this very piece
+                    // to do; heard on such a TV alone, from the first piece left so)
+                    this.on('play', function () { self.pumpAll(); });
                 }
             } else if (video && !track.full) {
                 learnRoom(this.heldMb(), 'the buffer refused more');

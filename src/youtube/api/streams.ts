@@ -27,7 +27,7 @@ import { forget, load, save } from '../core/store.js';
 import { clock24, dayMonth } from '../core/time.js';
 import { Ended, first, paramBytes, picture, text } from './feed.js';
 import { chineseScript, languageOrder, subtitleLanguages, trackName } from './languages.js';
-import { prefs } from './prefs.js';
+import { accountInUse, prefs } from './prefs.js';
 import { forgetScript, PlayerScript, playerScript, playerSts, scriptAtHand } from './player-script.js';
 import { SabrClient } from './sabr.js';
 import { pace, pacedVideos } from '../player/pace.js';
@@ -401,6 +401,10 @@ export function streamsBy(id: string, sabr: boolean, token: string, fresh?: bool
  * then the Settings choice again (0: nothing learned). A refusal by the bot check ends it (botRefusedNow) */
 var learnedUntil = 0;
 var LEARNED_MS = 30 * 60 * 1000;
+/** The account's way failed for a reason not the video's (nobody signed in any more, a sign-in that cannot be
+ * renewed, its script) and has not answered since: a guest's refusal met with an account in use is not learned for
+ * it (ask), or every tile's rest would pay the account's failed request and learn the check and forget it again */
+var signedFailed = false;
 /** The account's streams played where the guest's had failed (the player's ladder switched methods and started the
  * video anew by them): the last such video and when. A second video so within SWITCHED_MS makes the account's first
  * for every video for LEARNED_MS (sabrUntil; 0: not), on a TV where a guest's playback keeps failing; one passing
@@ -1039,6 +1043,7 @@ export function playableStreams(id: string, sabrFirst: boolean, asking?: Asking)
         // that came copy-protected: the account's way answered, and the check is as known as before)
         if (sabr && !aboutTheVideo(e) && !kept) {
             botGone();
+            signedFailed = true;
         }
         return by(!sabr).then(function (s) {
             // (the iOS client's, as a video VISIONOS refused and the iOS client played lately is asked of it at once:
@@ -1055,6 +1060,12 @@ export function playableStreams(id: string, sabrFirst: boolean, asking?: Asking)
             learnMethod(!sabr, e, id);
             return onlyBy(s);
         }, function (other: NoStreams) {
+            // (the account's way, asked second, failed for a reason not the video's: as where it went first, above;
+            // else a check this start's guest refusal taught would send the next tile to it first, to fail again)
+            if (!sabr && !aboutTheVideo(other) && !protectedOnly(other)) {
+                botGone();
+                signedFailed = true;
+            }
             // (made for kids: refused to the guest's client, and the account's way failed too, its key or its sign-in:
             // the iOS client's, patiently as each way, fresh: not a guest's ask on its way, a preload's, which VISIONOS
             // refuses alike; not once the viewer has gone)
@@ -1168,13 +1179,14 @@ function keptOf(id: string, sabr: boolean, now: number): typeof kept[0] | undefi
 }
 
 /** The settings that decide what is kept of a video's formats, as they are now: HDR (and on Android whether a player
- * that shows it is on: hdrHere), and YouTube's upscaled copies; the HDR kinds left alone for this run (hdrFailed); and
- * on Android the screen's ranges where they changed in this run (screenChanges: streams held from before, the
- * player's or a video's loaded ahead, are made again, else they kept HDR formats for a screen that shows none now) */
+ * that shows it is on: hdrHere), and YouTube's upscaled copies; the HDR kinds left alone for this run (hdrFailed); AV1
+ * where it showed no picture (av1Out); and on Android the screen's ranges where they changed in this run
+ * (screenChanges: streams held from before, the player's or a video's loaded ahead, are made again, else they kept HDR
+ * formats for a screen that shows none now) */
 function readUnder(): string {
     var p = prefs();
     return (p.hdr ? 'hdr' : '') + (hdrHere(p) ? '' : ' sdr') + (p.upscaled ? ' upscaled' : '') + failedHdr +
-        (screenChanges ? ' screen' + screenChanges : '');
+        (av1Out() ? ' -av1' : '') + (screenChanges ? ' screen' + screenChanges : '');
 }
 
 /** Whether HDR formats may play here as Settings are: everywhere but on Android, where only Android's own player shows
@@ -1206,8 +1218,10 @@ export function hdrFailed(kind: string): void {
 function chosen(every: Format[]): Format[] {
     var p = prefs();
     var hdr = p.hdr && hdrHere(p);
-    return hdr && p.upscaled && !failedHdr && !screenChanges ? every : every.filter(function (f) {
-        return (!hdrOf(f.mime) || hdr && notFailed(f) && stillShown(f)) && (p.upscaled || !f.upscaled);
+    var out = av1Out();
+    return hdr && p.upscaled && !failedHdr && !screenChanges && !out ? every : every.filter(function (f) {
+        return (!hdrOf(f.mime) || hdr && notFailed(f) && stillShown(f)) && (p.upscaled || !f.upscaled) &&
+            !(out && codecKind(f.mime) === CODECS.av1.kind);
     });
 }
 
@@ -1619,6 +1633,7 @@ function askSigned(id: string, reloadToken: string, restarted?: boolean): Promis
                     throw failed;
                 });
             }
+            signedFailed = false;
             if (signed.sign && reply.playbackTracking) {
                 tracked = [{ id: id, at: Date.now(), token: signed.sign.token, tracking: reply.playbackTracking, cpn: signed.cpn }]
                     .concat(tracked.filter(function (one) { return one.id !== id; })).slice(0, TRACKING_MAX);
@@ -1756,10 +1771,11 @@ function ask(id: string, again: boolean, ios?: boolean, lookup?: boolean): Promi
         if (!again && botRefused(playable)) {
             return ask(id, true, ios, lookup);
         }
-        // (a check that is known, found still on once its wait was over: its next wait begins here, whoever asked, a
-        // tile's rest or a tile's length too: what is asked after it goes by SABR, not each to this refusal until a
-        // start comes. A first refusal is learned only where SABR then plays: learnMethod)
-        if (botRefused(playable) && botKnown()) {
+        // (a check that is known and still on, or met with an account in use whose way works: its next wait begins
+        // here, whoever asked, a tile's rest or a tile's length too: what is asked after it goes by SABR, the tile's
+        // preview that met it too (firstStreams). With nobody signed in a first refusal is learned only where SABR
+        // then plays: learnMethod)
+        if (botRefused(playable) && (botKnown() || accountInUse() && !signedFailed)) {
             botRefusedNow();
         }
         var details = reply && reply.videoDetails || {};
@@ -2448,7 +2464,8 @@ function androidHdr(shell: AndroidShell, f: any, codec: string, eotf: string): b
 
 /** Whether this device plays the format: its codec, and its size and frame rate where Media Source checks them (webOS)
  * or, on Android, as its decoders say; so 8K, 60 fps or AV1 formats are used only where the device plays them. AV1
- * not where nothing tells (a Media Source may say yes to AV1 it would decode in software). An HDR format on Android as
+ * not where nothing tells (a Media Source may say yes to AV1 it would decode in software); on webOS 5 until it showed
+ * no picture here (av1Out: that engine's yes does not ask the chip). An HDR format on Android as
  * Android's own player would play it (androidHdr); on a TV where its screen shows HDR and its Media Source takes the
  * format under one of its names (hdrName), whether or not it checks sizes */
 function supported(f: any): boolean {
@@ -2484,9 +2501,113 @@ function supported(f: any): boolean {
             NAMED[rateKey(rated)] = false;
             decoders = rateDoubt(rated) !== RATE_DROPS;
         }
-        SUPPORTED[key] = asked && (decoders !== null ? decoders : sized || !/av01/.test(f.mimeType));
+        SUPPORTED[key] = (asked && (decoders !== null ? decoders : sized || !/av01/.test(f.mimeType)) || trialAsked && onTrial(f, eotf)) &&
+            !(av1Out() && /av01/.test(f.mimeType));
     }
     return SUPPORTED[key];
+}
+
+/** AV1 on LG's webOS 5 (issue #28, an LG CX: "AV1 8-bit: no, 10-bit: no"). Its engine (Chrome 68) has AV1 in, shut
+ * for every app that does not ask for it in its appinfo.json ("mediaExtension": {"mse": {"enableAV1": true}}, read so
+ * by /usr/lib/libcbe.so in LG's webOS 5 emulator, 2026-12-12). MeeTube TV asks, and its Media Source then says yes
+ * to AV1 in SDR, at the sizes it takes VP9 at, played by the TV's chip as VP9 is. But that yes does not ask the chip
+ * (the emulator, which has no AV1 decoder, says it too), and not every TV of 2020 has AV1 in its chip: so there AV1's
+ * starts tell, kept for the TV (AV1_KEY; the same for every account, as the buffer's room in player/room.ts) as
+ * frame rates are on Android (rateTried): a picture moves in AV1 ('yes'), or it shows none and the player's ladder
+ * goes on to another codec, after which AV1 is not offered in this run ('once'), nor again after that in a second
+ * run ('no'). Settings and the Error log say which. LG's later engines ask the TV's own list of its codecs
+ * (/etc/umediaserver/device_codec_capability_config.json, its model's; no such switch in webOS 6's engine): their yes
+ * is taken at its word */
+var AV1_KEY = 'youtube.av1Tried';
+/** AV1's outcome here (AV1_KEY: 'yes', 'once', 'no'; '' none yet; null not read yet) */
+var av1Tried: string | null = null;
+/** Whether AV1 showed no picture in this run (not offered again in it) */
+var av1NoNow = false;
+/** AV1's standing as the Error log says it (hdrState; '' not started yet) */
+var AV1_SAID: { [here: string]: string } = { yes: 'it played', once: 'no picture in an earlier run', now: 'no picture in this run', no: 'no picture in two runs' };
+/** The test hook's av1Trial: this TV taken as webOS 5, AV1 in SDR up to 4K60 taken as its engine takes it (the 2017
+ * TV, whose engine says no: a start that fails, shown) */
+var trialAsked = false;
+/** The engine's Chrome (0: none named; -1: not read yet) */
+var chromeSeen = -1;
+
+function chromeOf(): number {
+    if (chromeSeen < 0) {
+        var m = /Chrome\/(\d+)/.exec(typeof navigator === 'undefined' ? '' : navigator.userAgent);
+        chromeSeen = m ? +m[1] : 0;
+    }
+    return chromeSeen;
+}
+
+/** AV1's standing here: 'n/a' where the engine's word stands (not webOS 5); else 'now' (no picture in this run) or
+ * the kept outcome (AV1_KEY; '' none yet) */
+function av1Here(): string {
+    if (!trialAsked && (chromeOf() !== 68 || typeof window === 'undefined' || !(window as unknown as { PalmSystem?: unknown }).PalmSystem)) {
+        return 'n/a';
+    }
+    if (av1Tried === null) {
+        av1Tried = load<string>(AV1_KEY) || '';
+    }
+    return av1NoNow ? 'now' : av1Tried;
+}
+
+/** Whether AV1 is out here: no picture in it in this run, or in two (a video's list made before drops it when made
+ * again: readUnder, chosen) */
+function av1Out(): boolean {
+    var here = av1Here();
+    return here === 'now' || here === 'no';
+}
+
+/** Whether AV1 is still to show here that it plays: none yet, or no picture in an earlier run only */
+function av1Unsure(): boolean {
+    var here = av1Here();
+    return here === '' || here === 'once';
+}
+
+/** On the test hook's TV, whether f (eotf its range) plays as on webOS 5: AV1 in SDR up to 4K60 */
+function onTrial(f: any, eotf: string): boolean {
+    return !eotf && /av01/.test(f.mimeType) && (f.height || 0) <= 2160 && (f.fps || 0) <= 60;
+}
+
+/** Whether codec is one still to show here that it plays (Settings: it can be chosen, the next video tries it): AV1
+ * on webOS 5, its engine saying yes */
+export function codecUntried(codec: string): boolean {
+    return codec === 'av1' && av1Unsure() && supported({ mimeType: CODECS.av1.sample, width: 1920, height: 1080, fps: 30 });
+}
+
+/** Whether a start in a format of kind is one whose outcome is still to tell (the player's ladder tells one that shows
+ * no picture as information, not as a fault) */
+export function onAv1Try(kind: string): boolean {
+    return kind === CODECS.av1.kind && av1Unsure();
+}
+
+/** The player's word on kind: a picture moved in it (plays), or it showed none in a start that then played in another
+ * kind (!plays). Where it was AV1 on webOS 5, the outcome is kept for the TV and noted where it changed (after a no, a
+ * video's list made again leaves AV1 out: readUnder) */
+export function av1Told(kind: string, plays: boolean): void {
+    var here = kind === CODECS.av1.kind ? av1Here() : 'n/a';
+    if (here === 'n/a' || here === 'now' || here === 'no' || plays && here === 'yes') {
+        return;
+    }
+    av1Tried = plays ? 'yes' : here === 'once' ? 'no' : 'once';
+    save(AV1_KEY, av1Tried);
+    if (!plays) {
+        av1NoNow = true;
+        SUPPORTED = {};
+    }
+    problem('info', 'player', 'AV1 on this TV (webOS 5, whose engine says yes to AV1 without asking the chip): ' +
+        (plays ? 'a picture moved in it, so it is offered from now on' : av1Tried === 'no' ?
+            'no picture in it in a second run, so VP9 and H.264 from now on' : 'no picture in it, so VP9 and H.264 in this run; AV1 is tried again in the next'));
+}
+
+/** Takes this TV as webOS 5, AV1's outcome forgotten (the test hook: a start that fails, shown on the 2017 TV; on a
+ * webOS 5 TV its next AV1 start tells anew) */
+export function av1Trial(on: boolean): void {
+    trialAsked = on;
+    av1Tried = '';
+    av1NoNow = false;
+    forget(AV1_KEY);
+    forgetAnswers();
 }
 
 /** A format's codec as viewers name it ("VP9", "AV1", "H.264"; '' one not known) */
@@ -2552,15 +2673,15 @@ export function hdrState(): string[] {
     }
     if (!said) {
         var takes = function (type: string): boolean { return MediaSource.isTypeSupported(type); };
-        var chrome = /Chrome\/(\d+)/.exec(typeof navigator === 'undefined' ? '' : navigator.userAgent);
         said = ['sizes checked: ' + reads(SIZE_PAIR) + ' · eotf validated: ' + reads(RANGE_PAIR) +
             ' · vp9.2 with eotf: ' + yes(takes(HDR_VP9.mimeType + '; eotf=smpte2084')) + ' · long VP9 name strict: ' + reads(LONG_PAIR) +
             ' · AV1 8-bit: ' + yes(takes(CODECS.av1.sample)) + ', 10-bit: ' + yes(takes(HDR_AV1.mimeType)),
-            'dynamic-range query: ' + yes(wideScreen()) + ' · ' + (chrome ? 'Chrome ' + chrome[1] : 'no Chrome named')];
+            'dynamic-range query: ' + yes(wideScreen()) + ' · ' + (chromeOf() ? 'Chrome ' + chromeOf() : 'no Chrome named')];
     }
     return ['HDR played here: VP9 ' + yes(supported(HDR_VP9)) + ', AV1 ' + yes(supported(HDR_AV1)) + ' (' + settings + ')' +
         (failedHdr ? ' · no picture in this run, left alone: ' + failedHdr.split(' -').slice(1).join(', ') : '') + ' · ' + said[0] +
-        ' · TV\'s own word: ' + (screenHdr === null ? 'none yet' : String(screenHdr)) + ' · ' + said[1]];
+        ' · TV\'s own word: ' + (screenHdr === null ? 'none yet' : String(screenHdr)) + ' · ' + said[1] +
+        (av1Here() !== 'n/a' ? ' · AV1 here: ' + (AV1_SAID[av1Here()] || 'not started yet') : '')];
 }
 
 /** Android's screen's HDR ranges as Stats for nerds names them ("HDR10, HLG", "none"), where they were asked ('' not
@@ -2586,7 +2707,7 @@ var CODECS: { [codec: string]: { kind: string, name: string, sample: string } } 
  * on one it does not play (chosen all the same, videos play as with Auto: preferred) */
 export function codecPlays(codec: string): boolean {
     var mime = CODECS[codec] ? CODECS[codec].sample : '';
-    return !!mime && supported({ mimeType: mime, width: 1920, height: 1080, fps: 30 });
+    return !!mime && supported({ mimeType: mime, width: 1920, height: 1080, fps: 30 }) && !(codec === 'av1' && av1Unsure());
 }
 
 /** Whether the device plays f's size and frame rate in any codec (in SDR, asked as its formats are: supported): a list

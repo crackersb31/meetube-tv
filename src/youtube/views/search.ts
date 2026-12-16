@@ -310,6 +310,9 @@ export class SearchView implements View {
         }
         this.tv.leave();
         this.panel.close();
+        // (left with Back from the keys, nothing tells the keyboard its focus is gone: shown again, OK is the
+        // focused key's, not a plugged-in keyboard's Enter of before)
+        this.keyboard.byKeys = false;
         setShown(this.el, false);
         this.stack.setShown(false);
     }
@@ -384,7 +387,12 @@ export class SearchView implements View {
             }
             return true;
         }
-        if (this.at !== 'rows' && this.keyboard.typeDigit(code)) {
+        if (this.at !== 'rows' && this.keyboard.typeKey(code)) {
+            // (a plugged-in keyboard typed with the focus on a suggestion or the back arrow: onto the keys, where its
+            // Enter searches for what it typed)
+            if (this.keyboard.byKeys && this.at !== 'keys') {
+                this.go('keys');
+            }
             return true;
         }
         switch (this.at) {

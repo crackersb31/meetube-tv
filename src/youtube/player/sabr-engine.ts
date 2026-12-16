@@ -47,7 +47,7 @@ import { base64Bytes, BufferedRange, FormatId, SabrAnswer, sabrFault, SabrKept, 
 import { streamRequest } from '../api/sabr-stream.js';
 import { Format, Sabr } from '../api/streams.js';
 import { youtubePage } from '../api/youtube.js';
-import { aheadPace, anyUpdating, appendRefused, endTogether, BEHIND_S, fullBy, OLD_FULL, OLD_FULL_WHY, SQUEEZE_ROUNDS, bufferedEnd, decodeLoad, Engine, HandedPiece, Handover, hopStalled, jumpTarget, sameFormat, KEYFRAME_IN, landingBetween, LET_GO_S, LIFT_END_S, LIFT_MS, LIFT_S, MB, medianSpeed, QUICK_MIN_S, QUICK_SPEED, QUICK_WAIT_MS, resetParser, RETRIES, roomAhead, seekTold, SPEED_BYTES, STILL_AHEAD, SWITCH_MIN_S, TICK_MS, TIMEOUT_MS, windowFrom } from './engine.js';
+import { aheadPace, anyUpdating, appendRefused, endTogether, BEHIND_S, fullBy, OLD_FULL, OLD_FULL_WHY, OLD_WAITS, oldRested, oldWaits, SQUEEZE_ROUNDS, bufferedEnd, decodeLoad, Engine, HandedPiece, Handover, hopStalled, jumpTarget, sameFormat, KEYFRAME_IN, landingBetween, LET_GO_S, LIFT_END_S, LIFT_MS, LIFT_S, MB, medianSpeed, QUICK_MIN_S, QUICK_SPEED, QUICK_WAIT_MS, resetParser, RETRIES, roomAhead, seekTold, SPEED_BYTES, STILL_AHEAD, SWITCH_MIN_S, TICK_MS, TIMEOUT_MS, windowFrom } from './engine.js';
 import { bufferedOf, durationOf, pace, timeOf, toContent } from './pace.js';
 import { framesFrom, trackScale, wholeFrames } from './containers.js';
 import { lineAnswered, networkFailed, onNetwork, stallWatch } from './networks.js';
@@ -235,6 +235,11 @@ class Track {
     /** Taken as full by the old engine's SyntaxError (engine.ts fullBy, OLD_FULL) and no append taken since: refused
      * so again, the engine's failure */
     oldFull = false;
+    /** The tries of the piece refused again that were refused so far, and when it is tried next (ms; 0: not refused
+     * again: engine.ts oldWaits) */
+    oldTries = 0;
+    oldNext = 0;
+    oldRests = 0;
     /** What lay behind it halved for the piece refused so (SabrEngine.squeeze) */
     squeezed = false;
     /** Answers in a row that only sent it to another address */
@@ -701,6 +706,8 @@ export class SabrEngine implements Engine {
     /** The megabytes the video's buffer held at that refusal: the run's room, learned once the piece goes in after
      * the room made (proven; a SyntaxError may also be a parse error: then nothing is learned) */
     private oldMb = 0;
+    /** Engine.fullAgain */
+    fullAgain = false;
     /** An answer's bytes are being read (read): no append meanwhile */
     private reading = false;
     /** The seek on its way was asked before its media was in (a start's own, a jump's into a segment coming in) */
@@ -2045,6 +2052,11 @@ export class SabrEngine implements Engine {
         if (this.stopped || !sb || sb.updating || this.reading || this.tight) {
             return;
         }
+        // (a piece the old engine refused again waits: tried again OLD_AGAIN_MS on, not at every update meanwhile, and
+        // through a pause only its first while: oldRested)
+        if (track.oldFull && track.oldNext && (Date.now() < track.oldNext || oldRested(track, this.video.paused))) {
+            return;
+        }
         // (a start's own seek goes first where the element takes one, a kept pipeline: settle, at its keyframe's
         // header; a jump's into a segment coming in by its parts before the first of them: its window's removals)
         if (this.video.readyState >= 1 && (this.startSeek() || track.kind === PICTURE && this.jumpAhead())) {
@@ -2182,16 +2194,21 @@ export class SabrEngine implements Engine {
     /** An append to track's buffer failed (put, resume; bytes: its size): full (track.full: again once more is
      * trimmed), else the engine's failure ('media'), what was thrown told first (appendRefused) */
     private refused(track: Track, e: Error, bytes: number): void {
-        var how = fullBy(e, track.oldFull);
+        var how = fullBy(e, track.oldFull, track.oldTries);
         if (how === OLD_FULL) {
             // (issue #19, webOS 1-2: full by SyntaxError, once; made before the piece is tried again, squeeze; the
             // room for this run only, once that piece goes in: proven)
             this.oldMb = this.heldMb();
             note('sabr full', (track.kind === PICTURE ? 'video' : 'audio') + ', ' + bytes + ' B: SyntaxError taken as full, room made at ' + this.playhead.toFixed(2));
             track.oldFull = true;
+            track.oldTries = 0;
+            track.oldNext = 0;
+            track.oldRests = 0;
             this.tight = true;
             this.squeezes = 0;
             this.tracks.forEach(function (k) { k.squeezed = false; });
+        } else if (how === OLD_WAITS) {
+            oldWaits(track, this.video.paused, 'sabr full', track.kind === PICTURE ? 'video' : 'audio', bytes);
         } else if (how && track.kind === PICTURE && !track.full) {
             // (what the video's held then is the TV's room: room.ts)
             learnRoom(this.heldMb(), 'the buffer refused more');
@@ -2199,6 +2216,8 @@ export class SabrEngine implements Engine {
         if (how) {
             track.full = true;
         } else {
+            // (refused again after the room made: Engine.fullAgain)
+            this.fullAgain = track.oldFull;
             appendRefused(track.kind === PICTURE, e, bytes);
             this.onFail('media');
         }
