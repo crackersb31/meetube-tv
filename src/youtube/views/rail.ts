@@ -47,6 +47,7 @@ var PILLS = -4;
 
 /** Edit mode's hints: with an entry focused, and with one carried */
 var HINT_FOCUS = [tr('OK: pick up'), tr('Left/Right: show or hide'), tr('Back: done')].join(KEYS_GAP);
+var HINT_PIN = [tr('OK: pick up'), tr('Left/Right: show or hide'), tr('Hold OK: delete'), tr('Back: done')].join(KEYS_GAP);
 var HINT_CARRY = [tr('Up/Down: move'), tr('OK: put down'), tr('Back: put back')].join(KEYS_GAP);
 /** ... with Edit top pills or Reset to defaults focused (nothing to pick up or hide) */
 var HINT_OPEN = [tr('OK: open'), tr('Back: done')].join(KEYS_GAP);
@@ -121,6 +122,8 @@ export class Rail implements KeyHandler {
     private stayed = false;
     /** OK on the entry of the section already shown (as 1.x, Home pressed again: its feed fetched anew; main.ts) */
     onAgain: ((id: string) => void) | null = null;
+    /** One's own entry id deleted in edit mode (OK held on it, or its bin clicked; main.ts takes it from Prefs.railPins) */
+    onUnpin: ((id: string) => void) | null = null;
     /** Focus position: -1 the logo, else an item index */
     private at = 0;
     private focused = false;
@@ -143,7 +146,7 @@ export class Rail implements KeyHandler {
     private fitOwed = false;
     /** Edit mode (null: not in it), and its parts (made on its first use) */
     private editing: Editing | null = null;
-    private editParts: { dim: HTMLElement; title: HTMLElement; hint: HTMLElement; line: HTMLElement; reset: HTMLElement; pills: HTMLElement; marks: HTMLElement[] } | null = null;
+    private editParts: { dim: HTMLElement; title: HTMLElement; hint: HTMLElement; line: HTMLElement; reset: HTMLElement; pills: HTMLElement; marks: HTMLElement[]; bins: HTMLElement[] } | null = null;
     /** Opens Edit top pills' rows (the edit's own), and those open (they have every key; Back there returns to these rows) */
     private makePills: ((parent: HTMLElement, back: () => void) => PillsEdit) | null = null;
     private sub: PillsEdit | null = null;
@@ -235,7 +238,14 @@ export class Rail implements KeyHandler {
         if (this.editParts) {
             this.makeMarks();
         }
+        var editing = this.editing;
         this.arrange(order, hidden);
+        // (in edit mode, an entry of one's own deleted there: edit mode stays, its row's neighbour focused)
+        if (editing) {
+            this.editing = editing;
+            this.place();
+            editing.at = Math.min(editing.at, this.rows.length - 1);
+        }
         this.selected = Math.max(0, this.indexOf(selected));
         if (at) {
             this.at = this.indexOf(at) >= 0 ? this.indexOf(at) : this.home();
@@ -776,6 +786,36 @@ export class Rail implements KeyHandler {
         }
     }
 
+    private binClick(bin: HTMLElement, id: string): void {
+        var self = this;
+        takesPointer(bin, function () {
+            if (self.editing && !self.editing.before && self.onUnpin) {
+                self.onUnpin(id);
+            }
+            return { key: 0 };
+        });
+    }
+
+    /** Whether entry n is one's own (setPins) */
+    private isPin(n: number): boolean {
+        return n >= this.fixed && n < this.items.length;
+    }
+
+    /** Whether OK held means something here: one's own entry focused (its menu; in edit mode, deleted) */
+    get holdsPin(): boolean {
+        var e = this.editing;
+        return this.isPin(!e ? this.at : !e.before && !this.sub ? this.rows[e.at] : -1);
+    }
+
+    /** OK held in edit mode: one's own entry focused is deleted (onUnpin); false: nothing done (OK then) */
+    editHold(): boolean {
+        if (!this.editing || !this.holdsPin || !this.onUnpin) {
+            return false;
+        }
+        this.onUnpin(this.items[this.rows[this.editing.at]].id);
+        return true;
+    }
+
     /** Edit mode's parts: the screen dimmed behind it, its title, the keys' hints, the line's row, Reset's row and an
      * eye on every entry */
     private makeEditParts(): void {
@@ -798,7 +838,7 @@ export class Rail implements KeyHandler {
         this.pointTo(line, DIVIDER);
         this.pointTo(reset, RESET);
         this.pointTo(pills, PILLS);
-        this.editParts = { dim: dim, title: title, hint: hint, line: line, reset: reset, pills: pills, marks: [] };
+        this.editParts = { dim: dim, title: title, hint: hint, line: line, reset: reset, pills: pills, marks: [], bins: [] };
         this.makeMarks();
     }
 
@@ -806,7 +846,15 @@ export class Rail implements KeyHandler {
     private makeMarks(): void {
         var self = this;
         var p = this.editParts!;
-        p.marks.forEach(function (one) { one.parentNode!.removeChild(one); });
+        p.marks.concat(p.bins).forEach(function (one) { one.parentNode!.removeChild(one); });
+        // (one's own entries: a bin beside the eye, a click on it deleting the entry)
+        p.bins = [];
+        for (var n = this.fixed; n < this.els.length; n++) {
+            var bin = this.els[n].appendChild(h('div', 'by-rail-mark by-rail-mark--delete')) as HTMLElement;
+            setIcon(bin, 'delete');
+            p.bins.push(bin);
+            this.binClick(bin, this.items[n].id);
+        }
         var marks: HTMLElement[] = [];
         var mark = function (row: HTMLElement, at: number): HTMLElement {
             var one = row.appendChild(h('div', 'by-rail-mark')) as HTMLElement;
@@ -978,7 +1026,7 @@ export class Rail implements KeyHandler {
                 setIcon(p.marks[j], n === carried ? 'reorder' : this.hidden[n] ? 'eyeoff' : 'eye');
             }
             var on = this.rows[e.at];
-            setText(p.hint, e.before ? HINT_CARRY : on === PILLS ? HINT_OPEN : on === RESET ? HINT_RESET : HINT_FOCUS);
+            setText(p.hint, e.before ? HINT_CARRY : on === PILLS ? HINT_OPEN : on === RESET ? HINT_RESET : this.isPin(on) ? HINT_PIN : HINT_FOCUS);
         }
         var open = this.dropIndex >= 0;
         setClass(this.drop, open ? 'bd-menu-drop bd-menu-drop--open by-rail-drop' : 'bd-menu-drop by-rail-drop');

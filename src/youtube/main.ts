@@ -145,6 +145,12 @@ var RAIL: RailItem[] = [
 ];
 // A section shown by resting on its entry waits a moment before asking YouTube (the focus may move on); Right or OK: at once
 var menu = new Rail(RAIL, switchSection, leaveMenu, logoEntries, standsReady);
+// (one's own entry deleted in Edit sidebar)
+menu.onUnpin = function (id) {
+    setPref('railPins', prefs().railPins.filter(function (p) { return 'pin:' + p.browseId !== id; }));
+    menu.setPins(pinItems());
+    toast(tr('Removed from the sidebar'), 'check');
+};
 // (OK on the sidebar's entry of the screen shown, Home's as 1.x: its feed fetched anew, as the Refresh shortcut)
 menu.onAgain = function (id) {
     var view = sections[id];
@@ -2727,8 +2733,11 @@ function route(code: number): boolean {
             return true;
         }
         // ... on a playlist's or a channel's tile, or on one's own entry in the sidebar: Add to sidebar, Remove from there
+        if (menu.editingNow && menu.editHold()) {
+            return true;
+        }
         var paged = focusedTile();
-        var pinned = menuFocused && menu.focusedId.indexOf('pin:') === 0 ? prefs().railPins.filter(function (p) { return 'pin:' + p.browseId === menu.focusedId; })[0] : null;
+        var pinned = menuFocused && !menu.editingNow && menu.focusedId.indexOf('pin:') === 0 ? prefs().railPins.filter(function (p) { return 'pin:' + p.browseId === menu.focusedId; })[0] : null;
         var line = paged && paged.page ? pinLine(paged.page, paged.title) : pinned ? pinLine({ browseId: pinned.browseId }, pinned.title) : null;
         if (line) {
             tileMenu.open(paged ? paged.title : pinned!.title, [line]);
@@ -3466,7 +3475,8 @@ function okFirst(code: number, isUp: boolean): boolean {
     okAt = now;
     okRepeated = false;
     var tile = holdTile();
-    if (tile || screenHolds()) {
+    // (one's own entry in the sidebar: its menu, or deleted in Edit sidebar)
+    if (tile || screenHolds() || menuFocused && !asking() && !own.busy && menu.holdsPin) {
         okTaken = 'hold';
         if (tile) {
             pressTile(tile);

@@ -1340,5 +1340,6 @@
   "Add channel to the sidebar": "Kanalı kenar çubuğuna ekle",
   "Remove from the sidebar": "Kenar çubuğundan kaldır",
   "Added to the sidebar": "Kenar çubuğuna eklendi",
-  "Removed from the sidebar": "Kenar çubuğundan kaldırıldı"
+  "Removed from the sidebar": "Kenar çubuğundan kaldırıldı",
+  "Hold OK: delete": "OK basılı tut: sil"
 }

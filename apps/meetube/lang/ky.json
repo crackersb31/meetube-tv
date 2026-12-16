@@ -1340,5 +1340,6 @@
   "Add channel to the sidebar": "Каналды каптал тилкеге кошуу",
   "Remove from the sidebar": "Каптал тилкеден алып салуу",
   "Added to the sidebar": "Каптал тилкеге кошулду",
-  "Removed from the sidebar": "Каптал тилкеден алынды"
+  "Removed from the sidebar": "Каптал тилкеден алынды",
+  "Hold OK: delete": "OK басып туруу — өчүрүү"
 }

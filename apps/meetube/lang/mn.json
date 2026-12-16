@@ -1340,5 +1340,6 @@
   "Add channel to the sidebar": "Сувгийг хажуугийн самбарт нэмэх",
   "Remove from the sidebar": "Хажуугийн самбараас хасах",
   "Added to the sidebar": "Хажуугийн самбарт нэмлээ",
-  "Removed from the sidebar": "Хажуугийн самбараас хаслаа"
+  "Removed from the sidebar": "Хажуугийн самбараас хаслаа",
+  "Hold OK: delete": "OK дарж барих — устгах"
 }

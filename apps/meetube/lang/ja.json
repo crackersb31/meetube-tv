@@ -1340,5 +1340,6 @@
   "Add channel to the sidebar": "チャンネルをサイドバーに追加",
   "Remove from the sidebar": "サイドバーから削除",
   "Added to the sidebar": "サイドバーに追加しました",
-  "Removed from the sidebar": "サイドバーから削除しました"
+  "Removed from the sidebar": "サイドバーから削除しました",
+  "Hold OK: delete": "OK 長押し：削除"
 }

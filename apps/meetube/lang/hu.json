@@ -1340,5 +1340,6 @@
   "Add channel to the sidebar": "Csatorna hozzáadása az oldalsávhoz",
   "Remove from the sidebar": "Eltávolítás az oldalsávról",
   "Added to the sidebar": "Hozzáadva az oldalsávhoz",
-  "Removed from the sidebar": "Eltávolítva az oldalsávról"
+  "Removed from the sidebar": "Eltávolítva az oldalsávról",
+  "Hold OK: delete": "OK nyomva tartása: törlés"
 }

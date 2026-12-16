@@ -90,6 +90,7 @@ html, body { background: #0f0f0f; }
 .by-rail-mark { right: 12px; top: 9px; width: 24px; height: 24px; color: #aaa; visibility: hidden; }
 .by-rail--edit .by-rail-mark { visibility: inherit; }
 .by-rail-item--focused .by-rail-mark { color: #0f0f0f; }
+.by-rail-mark--delete { right: 48px; }
 .by-rail--open .by-rail-item--carried { -webkit-transform: translateX(10px); }
 .by-rail-item--hidden .by-rail-icon, .by-rail-item--hidden .by-rail-label, .by-rail-item--hidden .by-rail-rule { opacity: .4; }
 .by-rail-rule { left: 18px; top: 20px; width: 24px; height: 2px; background-color: currentColor; }
