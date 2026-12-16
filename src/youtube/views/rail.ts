@@ -126,6 +126,9 @@ export class Rail implements KeyHandler {
     private focused = false;
     /** Shown open without the focus (Settings › Theme › Text size's Sidebar tab: its names at the size tried) */
     private shownOpen = false;
+    /** What the entries are drawn in, and how many of them are the app's (one's own come after: setPins) */
+    private slide: HTMLElement;
+    private fixed = 0;
     /** The logo's menu is open with this entry focused (-1: closed) */
     private dropIndex = -1;
     /** Shows the focused section once the focus rests there */
@@ -161,16 +164,13 @@ export class Rail implements KeyHandler {
         this.logo = h('div', 'by-rail-logo');
         slide.appendChild(this.logo);
         this.line = slide.appendChild(h('div', 'by-rail-divider')) as HTMLElement;
+        this.slide = slide;
+        this.fixed = items.length;
         for (var i = 0; i < items.length; i++) {
-            var item = h('div', 'by-rail-item');
-            this.tops.push(false);
             if (items[i].bottom) {
                 this.bottoms.push(i);
             }
-            item.appendChild(railIcon(items[i].icon, items[i].label, i + 1, 'by-rail-icon'));
-            item.appendChild(h('div', 'by-rail-label', items[i].label));
-            this.els.push(slide.appendChild(item) as HTMLElement);
-            this.pointTo(item, i);
+            this.makeItem(i, null);
         }
         this.order = this.defaultOrder();
         this.hideLater([]);
@@ -200,6 +200,45 @@ export class Rail implements KeyHandler {
             }
         });
         onFontsLoaded(function () { self.fitSoon(); });
+    }
+
+    /** An entry's element for item i, before `before` (null: at the end) */
+    private makeItem(i: number, before: HTMLElement | null): void {
+        var item = h('div', 'by-rail-item');
+        this.tops.push(false);
+        item.appendChild(railIcon(this.items[i].icon, this.items[i].label, i + 1, 'by-rail-icon'));
+        item.appendChild(h('div', 'by-rail-label', this.items[i].label));
+        this.els.push(this.slide.insertBefore(item, before) as HTMLElement);
+        this.pointTo(item, i);
+    }
+
+    /** One's own entries (Add to sidebar: playlists and channels, main.ts pins) after the app's, in place of those
+     * before; the viewer's order and hidden entries kept, a new one at the end */
+    setPins(pins: RailItem[]): void {
+        var self = this;
+        var order = this.order.map(function (n) { return self.idOf(n); });
+        var hidden = Object.keys(this.hidden).map(Number).filter(function (n) { return self.hidden[n]; }).map(function (n) { return self.idOf(n); });
+        var at = this.at >= 0 ? this.items[this.at].id : '';
+        var selected = this.items[this.selected] ? this.items[this.selected].id : '';
+        while (this.items.length > this.fixed) {
+            this.items.pop();
+            this.tops.pop();
+            var el = this.els.pop()!;
+            el.parentNode!.removeChild(el);
+        }
+        for (var i = 0; i < pins.length; i++) {
+            this.items.push(pins[i]);
+            this.makeItem(this.items.length - 1, this.drop);
+        }
+        if (this.editParts) {
+            this.makeMarks();
+        }
+        this.arrange(order, hidden);
+        this.selected = Math.max(0, this.indexOf(selected));
+        if (at) {
+            this.at = this.indexOf(at) >= 0 ? this.indexOf(at) : this.home();
+        }
+        this.mark();
     }
 
     /** The entries in the viewer's order (ids, 'divider' the line; empty: the app's; one no longer known left out, one
@@ -725,7 +764,6 @@ export class Rail implements KeyHandler {
         if (this.editParts) {
             return;
         }
-        var self = this;
         var dim = h('div', 'by-rail-dim');
         this.el.insertBefore(dim, this.el.firstChild);
         var title = this.el.appendChild(h('div', 'by-rail-title', tr('Edit sidebar'))) as HTMLElement;
@@ -742,6 +780,15 @@ export class Rail implements KeyHandler {
         this.pointTo(line, DIVIDER);
         this.pointTo(reset, RESET);
         this.pointTo(pills, PILLS);
+        this.editParts = { dim: dim, title: title, hint: hint, line: line, reset: reset, pills: pills, marks: [] };
+        this.makeMarks();
+    }
+
+    /** An eye on every entry and the line (made anew where one's own entries changed: setPins) */
+    private makeMarks(): void {
+        var self = this;
+        var p = this.editParts!;
+        p.marks.forEach(function (one) { one.parentNode!.removeChild(one); });
         var marks: HTMLElement[] = [];
         var mark = function (row: HTMLElement, at: number): HTMLElement {
             var one = row.appendChild(h('div', 'by-rail-mark')) as HTMLElement;
@@ -759,8 +806,8 @@ export class Rail implements KeyHandler {
         for (var i = 0; i < this.els.length; i++) {
             marks.push(mark(this.els[i], i));
         }
-        marks.push(mark(line, DIVIDER));
-        this.editParts = { dim: dim, title: title, hint: hint, line: line, reset: reset, pills: pills, marks: marks };
+        marks.push(mark(p.line, DIVIDER));
+        p.marks = marks;
     }
 
     /** A key in edit mode (every key is its: Back leaves it) */

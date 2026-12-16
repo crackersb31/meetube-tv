@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Besig om weergawe {1} af te laai: {2}%",
   "Search channels": "Soek kanale",
   "No channel of your subscriptions has that name.": "Geen kanaal van jou intekeninge het daardie naam nie.",
-  "Play all from here": "Speel alles van hier af"
+  "Play all from here": "Speel alles van hier af",
+  "Add playlist to the sidebar": "Voeg snitlys by die kantbalk",
+  "Add channel to the sidebar": "Voeg kanaal by die kantbalk",
+  "Remove from the sidebar": "Verwyder uit die kantbalk",
+  "Added to the sidebar": "By die kantbalk gevoeg",
+  "Removed from the sidebar": "Uit die kantbalk verwyder"
 }

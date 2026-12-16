@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "{1} versiyasi yuklab olinmoqda: {2}%",
   "Search channels": "Kanallarni qidirish",
   "No channel of your subscriptions has that name.": "Obunalaringizda bunday nomli kanal yoʻq.",
-  "Play all from here": "Shu yerdan hammasini ijro etish"
+  "Play all from here": "Shu yerdan hammasini ijro etish",
+  "Add playlist to the sidebar": "Pleylistni yon panelga qoʻshish",
+  "Add channel to the sidebar": "Kanalni yon panelga qoʻshish",
+  "Remove from the sidebar": "Yon paneldan olib tashlash",
+  "Added to the sidebar": "Yon panelga qoʻshildi",
+  "Removed from the sidebar": "Yon paneldan olib tashlandi"
 }

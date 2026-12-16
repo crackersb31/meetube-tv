@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Pobieranie wersji {1}: {2}%",
   "Search channels": "Szukaj kanałów",
   "No channel of your subscriptions has that name.": "Żaden kanał z Twoich subskrypcji nie ma takiej nazwy.",
-  "Play all from here": "Odtwórz wszystko od tego miejsca"
+  "Play all from here": "Odtwórz wszystko od tego miejsca",
+  "Add playlist to the sidebar": "Dodaj playlistę do paska bocznego",
+  "Add channel to the sidebar": "Dodaj kanał do paska bocznego",
+  "Remove from the sidebar": "Usuń z paska bocznego",
+  "Added to the sidebar": "Dodano do paska bocznego",
+  "Removed from the sidebar": "Usunięto z paska bocznego"
 }

@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Ladataan versiota {1}: {2} %",
   "Search channels": "Hae kanavia",
   "No channel of your subscriptions has that name.": "Millään tilaamallasi kanavalla ei ole tätä nimeä.",
-  "Play all from here": "Toista kaikki tästä alkaen"
+  "Play all from here": "Toista kaikki tästä alkaen",
+  "Add playlist to the sidebar": "Lisää soittolista sivupalkkiin",
+  "Add channel to the sidebar": "Lisää kanava sivupalkkiin",
+  "Remove from the sidebar": "Poista sivupalkista",
+  "Added to the sidebar": "Lisätty sivupalkkiin",
+  "Removed from the sidebar": "Poistettu sivupalkista"
 }

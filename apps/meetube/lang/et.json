@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Versiooni {1} allalaadimine: {2}%",
   "Search channels": "Otsi kanaleid",
   "No channel of your subscriptions has that name.": "Ühelgi teie tellitud kanalil pole sellist nime.",
-  "Play all from here": "Esita kõik siit alates"
+  "Play all from here": "Esita kõik siit alates",
+  "Add playlist to the sidebar": "Lisa esitusloend külgribale",
+  "Add channel to the sidebar": "Lisa kanal külgribale",
+  "Remove from the sidebar": "Eemalda külgribalt",
+  "Added to the sidebar": "Lisatud külgribale",
+  "Removed from the sidebar": "Külgribalt eemaldatud"
 }

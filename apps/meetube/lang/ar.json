@@ -1421,5 +1421,10 @@
   "a channel's or a playlist's Shortcut button makes one": "زر \"اختصار\" في قناة أو قائمة تشغيل ينشئ واحدًا",
   "Search channels": "البحث في القنوات",
   "No channel of your subscriptions has that name.": "لا توجد قناة في اشتراكاتك بهذا الاسم.",
-  "Play all from here": "تشغيل الكل من هنا"
+  "Play all from here": "تشغيل الكل من هنا",
+  "Add playlist to the sidebar": "إضافة قائمة التشغيل إلى الشريط الجانبي",
+  "Add channel to the sidebar": "إضافة القناة إلى الشريط الجانبي",
+  "Remove from the sidebar": "إزالة من الشريط الجانبي",
+  "Added to the sidebar": "تمت الإضافة إلى الشريط الجانبي",
+  "Removed from the sidebar": "تمت الإزالة من الشريط الجانبي"
 }

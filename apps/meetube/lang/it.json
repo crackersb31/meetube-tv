@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Download della versione {1}: {2}%",
   "Search channels": "Cerca canali",
   "No channel of your subscriptions has that name.": "Nessun canale delle tue iscrizioni ha questo nome.",
-  "Play all from here": "Riproduci tutto da qui"
+  "Play all from here": "Riproduci tutto da qui",
+  "Add playlist to the sidebar": "Aggiungi la playlist alla barra laterale",
+  "Add channel to the sidebar": "Aggiungi il canale alla barra laterale",
+  "Remove from the sidebar": "Rimuovi dalla barra laterale",
+  "Added to the sidebar": "Aggiunto alla barra laterale",
+  "Removed from the sidebar": "Rimosso dalla barra laterale"
 }

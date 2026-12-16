@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "S'està baixant la versió {1}: {2} %",
   "Search channels": "Cerca canals",
   "No channel of your subscriptions has that name.": "Cap canal de les teves subscripcions no té aquest nom.",
-  "Play all from here": "Reprodueix-ho tot des d'aquí"
+  "Play all from here": "Reprodueix-ho tot des d'aquí",
+  "Add playlist to the sidebar": "Afegeix la llista a la barra lateral",
+  "Add channel to the sidebar": "Afegeix el canal a la barra lateral",
+  "Remove from the sidebar": "Treu de la barra lateral",
+  "Added to the sidebar": "S'ha afegit a la barra lateral",
+  "Removed from the sidebar": "S'ha tret de la barra lateral"
 }

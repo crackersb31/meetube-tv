@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Преузима се верзија {1}: {2}%",
   "Search channels": "Претражи канале",
   "No channel of your subscriptions has that name.": "Ниједан канал у вашим претплатама нема тај назив.",
-  "Play all from here": "Пусти све одавде"
+  "Play all from here": "Пусти све одавде",
+  "Add playlist to the sidebar": "Додај плејлисту на бочну траку",
+  "Add channel to the sidebar": "Додај канал на бочну траку",
+  "Remove from the sidebar": "Уклони са бочне траке",
+  "Added to the sidebar": "Додато на бочну траку",
+  "Removed from the sidebar": "Уклоњено са бочне траке"
 }

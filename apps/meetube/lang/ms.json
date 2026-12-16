@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Memuat turun versi {1}: {2}%",
   "Search channels": "Cari saluran",
   "No channel of your subscriptions has that name.": "Tiada saluran dalam langganan anda dengan nama itu.",
-  "Play all from here": "Main semua dari sini"
+  "Play all from here": "Main semua dari sini",
+  "Add playlist to the sidebar": "Tambah senarai main ke bar sisi",
+  "Add channel to the sidebar": "Tambah saluran ke bar sisi",
+  "Remove from the sidebar": "Alih keluar dari bar sisi",
+  "Added to the sidebar": "Ditambah ke bar sisi",
+  "Removed from the sidebar": "Dialih keluar dari bar sisi"
 }

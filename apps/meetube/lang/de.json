@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Version {1} wird heruntergeladen: {2} %",
   "Search channels": "Kanäle suchen",
   "No channel of your subscriptions has that name.": "Keiner deiner abonnierten Kanäle hat diesen Namen.",
-  "Play all from here": "Alle ab hier abspielen"
+  "Play all from here": "Alle ab hier abspielen",
+  "Add playlist to the sidebar": "Playlist zur Seitenleiste hinzufügen",
+  "Add channel to the sidebar": "Kanal zur Seitenleiste hinzufügen",
+  "Remove from the sidebar": "Aus der Seitenleiste entfernen",
+  "Added to the sidebar": "Zur Seitenleiste hinzugefügt",
+  "Removed from the sidebar": "Aus der Seitenleiste entfernt"
 }

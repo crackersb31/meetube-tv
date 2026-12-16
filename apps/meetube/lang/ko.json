@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "버전 {1} 다운로드 중: {2}%",
   "Search channels": "채널 검색",
   "No channel of your subscriptions has that name.": "구독 중인 채널 중 해당 이름의 채널이 없습니다.",
-  "Play all from here": "여기서부터 모두 재생"
+  "Play all from here": "여기서부터 모두 재생",
+  "Add playlist to the sidebar": "재생목록을 사이드바에 추가",
+  "Add channel to the sidebar": "채널을 사이드바에 추가",
+  "Remove from the sidebar": "사이드바에서 삭제",
+  "Added to the sidebar": "사이드바에 추가됨",
+  "Removed from the sidebar": "사이드바에서 삭제됨"
 }

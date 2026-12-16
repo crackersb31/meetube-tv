@@ -1334,5 +1334,10 @@
   "Downloading version {1}: {2}%": "正在下載版本 {1}：{2}%",
   "Search channels": "搜尋頻道",
   "No channel of your subscriptions has that name.": "你訂閱的頻道中沒有這個名稱。",
-  "Play all from here": "從這裡開始全部播放"
+  "Play all from here": "從這裡開始全部播放",
+  "Add playlist to the sidebar": "將播放清單加入側邊欄",
+  "Add channel to the sidebar": "將頻道加入側邊欄",
+  "Remove from the sidebar": "從側邊欄移除",
+  "Added to the sidebar": "已加入側邊欄",
+  "Removed from the sidebar": "已從側邊欄移除"
 }

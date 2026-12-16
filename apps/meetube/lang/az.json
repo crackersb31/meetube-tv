@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "{1} versiyası endirilir: {2}%",
   "Search channels": "Kanalları axtar",
   "No channel of your subscriptions has that name.": "Abunəliklərinizdə bu adda kanal yoxdur.",
-  "Play all from here": "Buradan hamısını oynat"
+  "Play all from here": "Buradan hamısını oynat",
+  "Add playlist to the sidebar": "Pleylisti yan panelə əlavə et",
+  "Add channel to the sidebar": "Kanalı yan panelə əlavə et",
+  "Remove from the sidebar": "Yan paneldən sil",
+  "Added to the sidebar": "Yan panelə əlavə edildi",
+  "Removed from the sidebar": "Yan paneldən silindi"
 }

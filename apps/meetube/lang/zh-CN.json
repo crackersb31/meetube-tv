@@ -1421,5 +1421,10 @@
   "Pink": "粉色",
   "Search channels": "搜索频道",
   "No channel of your subscriptions has that name.": "你订阅的频道中没有这个名称。",
-  "Play all from here": "从这里开始全部播放"
+  "Play all from here": "从这里开始全部播放",
+  "Add playlist to the sidebar": "将播放列表添加到侧边栏",
+  "Add channel to the sidebar": "将频道添加到侧边栏",
+  "Remove from the sidebar": "从侧边栏移除",
+  "Added to the sidebar": "已添加到侧边栏",
+  "Removed from the sidebar": "已从侧边栏移除"
 }

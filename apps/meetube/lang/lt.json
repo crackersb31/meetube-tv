@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Atsisiunčiama versija {1}: {2} %",
   "Search channels": "Ieškoti kanalų",
   "No channel of your subscriptions has that name.": "Nė vienas jūsų prenumeruojamas kanalas neturi tokio pavadinimo.",
-  "Play all from here": "Leisti viską nuo čia"
+  "Play all from here": "Leisti viską nuo čia",
+  "Add playlist to the sidebar": "Pridėti grojaraštį į šoninę juostą",
+  "Add channel to the sidebar": "Pridėti kanalą į šoninę juostą",
+  "Remove from the sidebar": "Pašalinti iš šoninės juostos",
+  "Added to the sidebar": "Pridėta į šoninę juostą",
+  "Removed from the sidebar": "Pašalinta iš šoninės juostos"
 }

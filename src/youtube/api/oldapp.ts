@@ -5,6 +5,7 @@
 // here (api/signin.ts keepAccount). Done once: a token Google no longer accepts is skipped, never asked again.
 
 import { android } from '../core/platform.js';
+import { RailPin } from './prefs.js';
 import { problemOf } from '../core/problems.js';
 import { load, save } from '../core/store.js';
 import { keepAccount } from './signin.js';
@@ -75,4 +76,44 @@ export function takeOldSignIn(): Promise<Identity | null> {
         save(DONE_KEY, true);
         return used;
     });
+}
+
+// 1.x's sidebar: app_prefs/<profile>_sidebar_data, its entries, the first screen and Settings shown split by %OB%; the
+// entries by %AR%, each one's fields by &vi; (id, category, title, videoId, -, playlistId, channelId, ...). A playlist or a
+// channel added there comes over as one's own entry in the sidebar (Prefs.railPins), once.
+
+var PINS_KEY = 'youtube.oldSidebar';
+
+/** The playlists and channels in 1.x's sidebar files (each profile's), each once */
+export function oldPinsOf(text: string): RailPin[] {
+    var list: RailPin[] = [];
+    var seen: { [id: string]: boolean } = {};
+    var field = function (fields: string[], n: number): string {
+        return fields[n] && fields[n] !== 'null' ? fields[n] : '';
+    };
+    (text || '').split('%FILE%').forEach(function (file) {
+        file.split('%OB%')[0].split('%AR%').forEach(function (spec) {
+            var fields = spec.split('&vi;');
+            var title = field(fields, 2);
+            var playlist = field(fields, 5);
+            var channel = field(fields, 6);
+            var id = playlist ? 'VL' + playlist : channel.indexOf('UC') === 0 ? channel : '';
+            if (id && title && !seen[id]) {
+                seen[id] = true;
+                list.push({ browseId: id, title: title });
+            }
+        });
+    });
+    return list;
+}
+
+/** 1.x's playlists and channels in its sidebar not taken yet ([] none, or taken before): taken now, once */
+export function takeOldPins(): RailPin[] {
+    var shell = android();
+    if (!shell || !shell.oldSidebar || load<boolean>(PINS_KEY)) {
+        return [];
+    }
+    var list = oldPinsOf(shell.oldSidebar());
+    save(PINS_KEY, true);
+    return list;
 }

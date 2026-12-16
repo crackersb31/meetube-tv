@@ -28,6 +28,9 @@ export interface TileMenuActions {
     hideRow?: { name: string; hide: () => void };
     /** The tile's row from it on, to play as a queue: its menu begins with Play all from here */
     playAll?: () => void;
+    /** The line adding the tile's channel (its page, from YouTube's Go to channel) to the sidebar, or removing it (null:
+     * none) */
+    pin?: (channel: Page | null) => PanelLine | null;
     /** The tile's channel (its name) on a filtered screen but its own page: its menu ends with Hide videos from it */
     hideChannel?: { name: string; hide: () => void };
     /** The tile's channel (its name) while Settings › Add-ons › AiSList is on: its menu ends with Mark as an AI channel,
@@ -49,6 +52,10 @@ export function openTileMenu(panel: SidePanel, video: Video, actions: TileMenuAc
         if (actions.playAll) {
             lines.unshift({ label: tr('Play all from here'), action: actions.playAll });
         }
+        var pin = actions.pin ? actions.pin(channelIn(items)) : null;
+        if (pin) {
+            lines.push(pin);
+        }
         if (hide) {
             lines.push({ label: tr('Hide rows named "{1}"', hide.name), action: hide.hide });
         }
@@ -60,6 +67,20 @@ export function openTileMenu(panel: SidePanel, video: Video, actions: TileMenuAc
         }
         return lines;
     }, tr('the menu'));
+}
+
+/** The channel's page an item of the menu opens (Go to channel; null: none) */
+function channelIn(items: MenuItem[]): Page | null {
+    for (var i = 0; i < items.length; i++) {
+        var all = commandsOf(items[i].command);
+        for (var j = 0; j < all.length; j++) {
+            var page = pageOf(all[j]);
+            if (page && page.browseId.indexOf('UC') === 0) {
+                return { browseId: page.browseId };
+            }
+        }
+    }
+    return null;
 }
 
 /** The video id a command opens Save to for, or '': a tile menu's addToPlaylistEndpoint, or the context

@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Изтегля се версия {1}: {2}%",
   "Search channels": "Търсене на канали",
   "No channel of your subscriptions has that name.": "Няма канал с това име сред абонаментите ви.",
-  "Play all from here": "Пускане на всички оттук"
+  "Play all from here": "Пускане на всички оттук",
+  "Add playlist to the sidebar": "Добавяне на плейлиста в страничната лента",
+  "Add channel to the sidebar": "Добавяне на канала в страничната лента",
+  "Remove from the sidebar": "Премахване от страничната лента",
+  "Added to the sidebar": "Добавено в страничната лента",
+  "Removed from the sidebar": "Премахнато от страничната лента"
 }

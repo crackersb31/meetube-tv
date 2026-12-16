@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "{1} хувилбарыг татаж байна: {2}%",
   "Search channels": "Суваг хайх",
   "No channel of your subscriptions has that name.": "Таны захиалгад ийм нэртэй суваг алга.",
-  "Play all from here": "Эндээс бүгдийг тоглуулах"
+  "Play all from here": "Эндээс бүгдийг тоглуулах",
+  "Add playlist to the sidebar": "Тоглуулах жагсаалтыг хажуугийн самбарт нэмэх",
+  "Add channel to the sidebar": "Сувгийг хажуугийн самбарт нэмэх",
+  "Remove from the sidebar": "Хажуугийн самбараас хасах",
+  "Added to the sidebar": "Хажуугийн самбарт нэмлээ",
+  "Removed from the sidebar": "Хажуугийн самбараас хаслаа"
 }

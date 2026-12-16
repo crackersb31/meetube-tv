@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Stahuje se verze {1}: {2} %",
   "Search channels": "Hledat kanály",
   "No channel of your subscriptions has that name.": "Žádný kanál z vašich odběrů nemá tento název.",
-  "Play all from here": "Přehrát vše odsud"
+  "Play all from here": "Přehrát vše odsud",
+  "Add playlist to the sidebar": "Přidat playlist na postranní panel",
+  "Add channel to the sidebar": "Přidat kanál na postranní panel",
+  "Remove from the sidebar": "Odebrat z postranního panelu",
+  "Added to the sidebar": "Přidáno na postranní panel",
+  "Removed from the sidebar": "Odebráno z postranního panelu"
 }

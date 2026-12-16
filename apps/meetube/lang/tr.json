@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "{1} sürümü indiriliyor: %{2}",
   "Search channels": "Kanallarda ara",
   "No channel of your subscriptions has that name.": "Aboneliklerinizde bu ada sahip bir kanal yok.",
-  "Play all from here": "Buradan itibaren tümünü oynat"
+  "Play all from here": "Buradan itibaren tümünü oynat",
+  "Add playlist to the sidebar": "Oynatma listesini kenar çubuğuna ekle",
+  "Add channel to the sidebar": "Kanalı kenar çubuğuna ekle",
+  "Remove from the sidebar": "Kenar çubuğundan kaldır",
+  "Added to the sidebar": "Kenar çubuğuna eklendi",
+  "Removed from the sidebar": "Kenar çubuğundan kaldırıldı"
 }

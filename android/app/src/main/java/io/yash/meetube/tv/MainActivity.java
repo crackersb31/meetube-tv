@@ -1171,6 +1171,33 @@ public class MainActivity extends Activity {
             return Build.SUPPORTED_ABIS[0];
         }
 
+        /** What MeeTube TV 1.x kept of its sidebar in this app's files, every profile's (app_prefs/<profile>_sidebar_data),
+         * joined by %FILE% ('' none); read only: api/oldapp.ts brings its playlists and channels over once */
+        @JavascriptInterface
+        public String oldSidebar() {
+            File[] files = new File(getFilesDir(), "app_prefs").listFiles();
+            StringBuilder all = new StringBuilder();
+            for (File file : files != null ? files : new File[0]) {
+                if (file.isFile() && file.getName().endsWith("sidebar_data") && file.length() < 200000) {
+                    all.append(all.length() > 0 ? "%FILE%" : "").append(fileText(file));
+                }
+            }
+            return all.toString();
+        }
+
+        private String fileText(File file) {
+            try (InputStream in = new FileInputStream(file)) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buffer = new byte[8192];
+                for (int n; (n = in.read(buffer)) > 0; ) {
+                    out.write(buffer, 0, n);
+                }
+                return out.toString("UTF-8");
+            } catch (Exception e) {
+                return "";
+            }
+        }
+
         /** What MeeTube TV 1.x kept of its signed-in accounts in this app's files ('' none: a new install, or nothing
          * there); read only: api/oldapp.ts takes the sign-in from it once */
         @JavascriptInterface

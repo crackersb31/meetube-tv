@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Sækir útgáfu {1}: {2}%",
   "Search channels": "Leita að rásum",
   "No channel of your subscriptions has that name.": "Engin rás í áskriftunum þínum ber þetta nafn.",
-  "Play all from here": "Spila allt héðan"
+  "Play all from here": "Spila allt héðan",
+  "Add playlist to the sidebar": "Bæta spilunarlista við hliðarstikuna",
+  "Add channel to the sidebar": "Bæta rás við hliðarstikuna",
+  "Remove from the sidebar": "Fjarlægja af hliðarstikunni",
+  "Added to the sidebar": "Bætt við hliðarstikuna",
+  "Removed from the sidebar": "Fjarlægt af hliðarstikunni"
 }

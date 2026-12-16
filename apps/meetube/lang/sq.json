@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Po shkarkohet versioni {1}: {2}%",
   "Search channels": "Kërko kanale",
   "No channel of your subscriptions has that name.": "Asnjë kanal nga abonimet tuaja nuk ka këtë emër.",
-  "Play all from here": "Luaj të gjitha që nga këtu"
+  "Play all from here": "Luaj të gjitha që nga këtu",
+  "Add playlist to the sidebar": "Shto listën në shiritin anësor",
+  "Add channel to the sidebar": "Shto kanalin në shiritin anësor",
+  "Remove from the sidebar": "Hiq nga shiriti anësor",
+  "Added to the sidebar": "U shtua në shiritin anësor",
+  "Removed from the sidebar": "U hoq nga shiriti anësor"
 }

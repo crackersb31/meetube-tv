@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "バージョン {1} をダウンロード中: {2}%",
   "Search channels": "チャンネルを検索",
   "No channel of your subscriptions has that name.": "登録チャンネルにその名前のチャンネルはありません。",
-  "Play all from here": "ここからすべて再生"
+  "Play all from here": "ここからすべて再生",
+  "Add playlist to the sidebar": "再生リストをサイドバーに追加",
+  "Add channel to the sidebar": "チャンネルをサイドバーに追加",
+  "Remove from the sidebar": "サイドバーから削除",
+  "Added to the sidebar": "サイドバーに追加しました",
+  "Removed from the sidebar": "サイドバーから削除しました"
 }

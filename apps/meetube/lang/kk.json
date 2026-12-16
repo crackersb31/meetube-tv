@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "{1} нұсқасы жүктелуде: {2}%",
   "Search channels": "Арналарды іздеу",
   "No channel of your subscriptions has that name.": "Жазылымдарыңызда мұндай атаумен арна жоқ.",
-  "Play all from here": "Осы жерден бәрін ойнату"
+  "Play all from here": "Осы жерден бәрін ойнату",
+  "Add playlist to the sidebar": "Ойнату тізімін бүйірлік панельге қосу",
+  "Add channel to the sidebar": "Арнаны бүйірлік панельге қосу",
+  "Remove from the sidebar": "Бүйірлік панельден алып тастау",
+  "Added to the sidebar": "Бүйірлік панельге қосылды",
+  "Removed from the sidebar": "Бүйірлік панельден алынды"
 }

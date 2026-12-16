@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "{1} verzió letöltése: {2}%",
   "Search channels": "Csatornák keresése",
   "No channel of your subscriptions has that name.": "Egyik feliratkozott csatornádnak sincs ilyen neve.",
-  "Play all from here": "Összes lejátszása innentől"
+  "Play all from here": "Összes lejátszása innentől",
+  "Add playlist to the sidebar": "Lejátszási lista hozzáadása az oldalsávhoz",
+  "Add channel to the sidebar": "Csatorna hozzáadása az oldalsávhoz",
+  "Remove from the sidebar": "Eltávolítás az oldalsávról",
+  "Added to the sidebar": "Hozzáadva az oldalsávhoz",
+  "Removed from the sidebar": "Eltávolítva az oldalsávról"
 }

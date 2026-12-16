@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Завантаження версії {1}: {2}%",
   "Search channels": "Пошук каналів",
   "No channel of your subscriptions has that name.": "Серед ваших підписок немає каналу з такою назвою.",
-  "Play all from here": "Відтворити все звідси"
+  "Play all from here": "Відтворити все звідси",
+  "Add playlist to the sidebar": "Додати плейлист на бічну панель",
+  "Add channel to the sidebar": "Додати канал на бічну панель",
+  "Remove from the sidebar": "Прибрати з бічної панелі",
+  "Added to the sidebar": "Додано на бічну панель",
+  "Removed from the sidebar": "Прибрано з бічної панелі"
 }

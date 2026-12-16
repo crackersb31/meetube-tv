@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Dina-download ang bersyon {1}: {2}%",
   "Search channels": "Maghanap ng channel",
   "No channel of your subscriptions has that name.": "Walang channel sa iyong mga subscription na may ganoong pangalan.",
-  "Play all from here": "I-play lahat mula rito"
+  "Play all from here": "I-play lahat mula rito",
+  "Add playlist to the sidebar": "Idagdag ang playlist sa sidebar",
+  "Add channel to the sidebar": "Idagdag ang channel sa sidebar",
+  "Remove from the sidebar": "Alisin sa sidebar",
+  "Added to the sidebar": "Naidagdag sa sidebar",
+  "Removed from the sidebar": "Naalis sa sidebar"
 }

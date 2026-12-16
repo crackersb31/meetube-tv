@@ -45,7 +45,7 @@ import { forgetKept, pruneKept } from './api/kept-pages.js';
 import { prepareNames } from './api/languages.js';
 import { ownerIs, ownKey, prefs, setPref, Shortcut, ShortcutTarget } from './api/prefs.js';
 import { forgetRecentSearches } from './api/suggest.js';
-import { takeOldSignIn } from './api/oldapp.js';
+import { takeOldPins, takeOldSignIn } from './api/oldapp.js';
 import { checkAgain, checkVersion } from './api/update.js';
 import { bindable, passShortcutKeys, PLAYER, releaseKeys, runsOver, SCREENS, shortcutAt } from './api/shortcuts.js';
 import { forgetSaves, run, Subscribe, watchInfo } from './api/watch.js';
@@ -64,7 +64,7 @@ import { TilePreview } from './player/preview.js';
 import { TvApp } from './player/tv-app.js';
 import { apply, askToClear, flipSubscription } from './ui/account.js';
 import { Question } from './ui/question.js';
-import { SidePanel } from './ui/side-panel.js';
+import { PanelLine, SidePanel } from './ui/side-panel.js';
 import { applyTheme, hideKey, homeScreen, isTinting, onTinting, layBehindSoon, marginTried, screenTiles, lookOf, metrics, MINE, onTextSize, onTrying, plainLook, prepareSheets, setAutoHide,
     setSpaceKey, showHides, sideHidden, sidePad, sizesTrying, spaceKey, tilesTrying, topHidden, TOPICS, tryMargin, useWhoDark } from './ui/theme.js';
 import { TileScreen } from './ui/tile-sizes.js';
@@ -152,7 +152,13 @@ menu.onAgain = function (id) {
         toast(tr('Refreshing…'));
     }
 };
-// (the account's own order and hidden entries: Settings › Screens › Edit sidebar)
+// (the account's own entries, order and hidden ones: Add to sidebar, Settings › Screens › Edit sidebar; an update of
+// MeeTube TV 1.x brings the playlists and channels of its sidebar along, once: api/oldapp.ts)
+var oldPins = takeOldPins().filter(function (pin) { return !prefs().railPins.some(function (p) { return p.browseId === pin.browseId; }); });
+if (oldPins.length) {
+    setPref('railPins', prefs().railPins.concat(oldPins));
+}
+menu.setPins(pinItems());
 menu.arrange(prefs().railOrder, prefs().railHidden);
 root.appendChild(stage);
 root.appendChild(menu.el);
@@ -1838,6 +1844,7 @@ function ownSettings(account: string): boolean {
     // (the look: the logo with it, drawn anew where theirs is another (ui/logo.ts showLogo); their picture as the logo:
     // logoAccount, once the account is told)
     applyTheme(prefs().theme);
+    menu.setPins(pinItems());
     menu.arrange(prefs().railOrder, prefs().railHidden);
     // (the screens' clock in their style, or off as theirs: not at the next minute)
     tickClock();
@@ -2652,6 +2659,32 @@ function aiItem(video: Video, on: Screen): { name: string; listed: boolean; act:
     } };
 }
 
+/** The sidebar's own entries (Add to sidebar, from a tile's menu), each opening its playlist's or channel's page */
+function pinItems(): RailItem[] {
+    return prefs().railPins.map(function (pin) {
+        return { id: 'pin:' + pin.browseId, label: pin.title, icon: pin.browseId.indexOf('VL') === 0 ? 'playlist' : 'person',
+            opens: function () { openPage({ browseId: pin.browseId }); } };
+    });
+}
+
+/** A menu's line adding page (a playlist's or a channel's, named title) to the sidebar, or removing it from there
+ * (null: neither a playlist nor a channel) */
+function pinLine(page: Page | null, title: string): PanelLine | null {
+    var id = page && !page.params ? page.browseId : '';
+    var list = id.indexOf('VL') === 0;
+    if (!title || !list && id.indexOf('UC') !== 0) {
+        return null;
+    }
+    var pins = prefs().railPins;
+    var had = pins.some(function (p) { return p.browseId === id; });
+    return { label: had ? tr('Remove from the sidebar') : list ? tr('Add playlist to the sidebar') : tr('Add channel to the sidebar'),
+        action: function () {
+            setPref('railPins', had ? pins.filter(function (p) { return p.browseId !== id; }) : pins.concat([{ browseId: id, title: title }]));
+            menu.setPins(pinItems());
+            toast(had ? tr('Removed from the sidebar') : tr('Added to the sidebar'), 'check');
+        } };
+}
+
 function route(code: number): boolean {
     // (OK held on a question's button presses it: the pointer's long press too)
     if (question.onKey(code === KEY.HOLD ? KEY.OK : code)) {
@@ -2681,7 +2714,7 @@ function route(code: number): boolean {
                 play(copied(tile, { list: rest.map(function (v) { return v.id; }),
                     playlist: { title: tr('Queue'), count: rest.length, videos: rest, id: '' } }));
             } : undefined;
-            openTileMenu(tileMenu, video, { play: play, open: openPage, playAll: playAll, hideRow: row ? { name: row, hide: function () { hideRow(row); } } : undefined,
+            openTileMenu(tileMenu, video, { play: play, open: openPage, playAll: playAll, pin: function (page) { return pinLine(page, tile.channel || channelOf(tile)); }, hideRow: row ? { name: row, hide: function () { hideRow(row); } } : undefined,
                 hideChannel: from ? { name: from, hide: function () { hideChannel(from, opened, where); } } : undefined, aiChannel: aiItem(video, opened), removed: function (v) {
                 if (opened.removeVideo) {
                     opened.removeVideo(v.id);
@@ -2691,6 +2724,14 @@ function route(code: number): boolean {
                     opened.reload();
                 }
             } });
+            return true;
+        }
+        // ... on a playlist's or a channel's tile, or on one's own entry in the sidebar: Add to sidebar, Remove from there
+        var paged = focusedTile();
+        var pinned = menuFocused && menu.focusedId.indexOf('pin:') === 0 ? prefs().railPins.filter(function (p) { return 'pin:' + p.browseId === menu.focusedId; })[0] : null;
+        var line = paged && paged.page ? pinLine(paged.page, paged.title) : pinned ? pinLine({ browseId: pinned.browseId }, pinned.title) : null;
+        if (line) {
+            tileMenu.open(paged ? paged.title : pinned!.title, [line]);
             return true;
         }
         // ... or on something of the screen's own (Settings: a custom logo's tile, to remove it)

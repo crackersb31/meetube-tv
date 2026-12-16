@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Henter version {1}: {2} %",
   "Search channels": "Søg i kanaler",
   "No channel of your subscriptions has that name.": "Ingen kanal blandt dine abonnementer har det navn.",
-  "Play all from here": "Afspil alle herfra"
+  "Play all from here": "Afspil alle herfra",
+  "Add playlist to the sidebar": "Føj playlisten til sidepanelet",
+  "Add channel to the sidebar": "Føj kanalen til sidepanelet",
+  "Remove from the sidebar": "Fjern fra sidepanelet",
+  "Added to the sidebar": "Føjet til sidepanelet",
+  "Removed from the sidebar": "Fjernet fra sidepanelet"
 }

@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Lejupielādē versiju {1}: {2}%",
   "Search channels": "Meklēt kanālus",
   "No channel of your subscriptions has that name.": "Nevienam no jūsu abonētajiem kanāliem nav šāda nosaukuma.",
-  "Play all from here": "Atskaņot visu no šejienes"
+  "Play all from here": "Atskaņot visu no šejienes",
+  "Add playlist to the sidebar": "Pievienot atskaņošanas sarakstu sānjoslai",
+  "Add channel to the sidebar": "Pievienot kanālu sānjoslai",
+  "Remove from the sidebar": "Noņemt no sānjoslas",
+  "Added to the sidebar": "Pievienots sānjoslai",
+  "Removed from the sidebar": "Noņemts no sānjoslas"
 }

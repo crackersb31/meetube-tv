@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Prenašanje različice {1}: {2}%",
   "Search channels": "Iskanje kanalov",
   "No channel of your subscriptions has that name.": "Noben kanal med vašimi naročninami nima tega imena.",
-  "Play all from here": "Predvajaj vse od tu"
+  "Play all from here": "Predvajaj vse od tu",
+  "Add playlist to the sidebar": "Dodaj seznam predvajanja v stransko vrstico",
+  "Add channel to the sidebar": "Dodaj kanal v stransko vrstico",
+  "Remove from the sidebar": "Odstrani iz stranske vrstice",
+  "Added to the sidebar": "Dodano v stransko vrstico",
+  "Removed from the sidebar": "Odstranjeno iz stranske vrstice"
 }

@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Laddar ned version {1}: {2}%",
   "Search channels": "Sök kanaler",
   "No channel of your subscriptions has that name.": "Ingen kanal bland dina prenumerationer har det namnet.",
-  "Play all from here": "Spela upp alla härifrån"
+  "Play all from here": "Spela upp alla härifrån",
+  "Add playlist to the sidebar": "Lägg till spellistan i sidofältet",
+  "Add channel to the sidebar": "Lägg till kanalen i sidofältet",
+  "Remove from the sidebar": "Ta bort från sidofältet",
+  "Added to the sidebar": "Tillagd i sidofältet",
+  "Removed from the sidebar": "Borttagen från sidofältet"
 }

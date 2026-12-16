@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Se descarcă versiunea {1}: {2}%",
   "Search channels": "Caută canale",
   "No channel of your subscriptions has that name.": "Niciun canal din abonamentele tale nu are acest nume.",
-  "Play all from here": "Redă tot de aici"
+  "Play all from here": "Redă tot de aici",
+  "Add playlist to the sidebar": "Adaugă playlistul în bara laterală",
+  "Add channel to the sidebar": "Adaugă canalul în bara laterală",
+  "Remove from the sidebar": "Elimină din bara laterală",
+  "Added to the sidebar": "Adăugat în bara laterală",
+  "Removed from the sidebar": "Eliminat din bara laterală"
 }

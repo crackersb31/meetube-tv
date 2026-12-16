@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "{1} версиясы жүктөлүүдө: {2}%",
   "Search channels": "Каналдарды издөө",
   "No channel of your subscriptions has that name.": "Жазылууларыңызда мындай аталыштагы канал жок.",
-  "Play all from here": "Бул жерден баарын ойнотуу"
+  "Play all from here": "Бул жерден баарын ойнотуу",
+  "Add playlist to the sidebar": "Ойнотмо тизмени каптал тилкеге кошуу",
+  "Add channel to the sidebar": "Каналды каптал тилкеге кошуу",
+  "Remove from the sidebar": "Каптал тилкеден алып салуу",
+  "Added to the sidebar": "Каптал тилкеге кошулду",
+  "Removed from the sidebar": "Каптал тилкеден алынды"
 }

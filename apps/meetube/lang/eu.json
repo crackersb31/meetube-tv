@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "{1} bertsioa deskargatzen: % {2}",
   "Search channels": "Bilatu kanalak",
   "No channel of your subscriptions has that name.": "Zure harpidetzetako kanal batek ere ez du izen hori.",
-  "Play all from here": "Erreproduzitu dena hemendik"
+  "Play all from here": "Erreproduzitu dena hemendik",
+  "Add playlist to the sidebar": "Gehitu erreprodukzio-zerrenda alboko barrara",
+  "Add channel to the sidebar": "Gehitu kanala alboko barrara",
+  "Remove from the sidebar": "Kendu alboko barratik",
+  "Added to the sidebar": "Alboko barrara gehitu da",
+  "Removed from the sidebar": "Alboko barratik kendu da"
 }

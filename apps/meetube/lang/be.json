@@ -1335,5 +1335,10 @@
   "Downloading version {1}: {2}%": "Спампоўванне версіі {1}: {2} %",
   "Search channels": "Пошук каналаў",
   "No channel of your subscriptions has that name.": "У вашых падпісках няма канала з такой назвай.",
-  "Play all from here": "Прайграць усё адсюль"
+  "Play all from here": "Прайграць усё адсюль",
+  "Add playlist to the sidebar": "Дадаць плэйліст на бакавую панэль",
+  "Add channel to the sidebar": "Дадаць канал на бакавую панэль",
+  "Remove from the sidebar": "Выдаліць з бакавой панэлі",
+  "Added to the sidebar": "Дададзена на бакавую панэль",
+  "Removed from the sidebar": "Выдалена з бакавой панэлі"
 }
