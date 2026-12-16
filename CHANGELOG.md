@@ -9,6 +9,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**2.0.2**](#202) | 2026-12-16 | A mini player, zoom, smoother scrolling, MeeTube look by default |
 | [**2.0.0**](#200) | 2026-12-12 | A new app: themes, a floating sidebar, faster everywhere |
 | [**1.1.7**](#117) | 2026-12-08 | An equalizer, quicker Shorts, smoother scrolling, a spinner picker |
 | [**1.1.5**](#115) | 2026-11-29 | A sidebar icon rail, search filters with Shorts, live streams fixed |
@@ -18,6 +19,61 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | [**1.0.0**](#100) | 2026-11-05 | First stable: in-app updates, Shorts player, faster starts |
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
 
+
+## 2.0.2
+
+> **A mini player, zoom and smoother scrolling**<br>
+> 📅 2026-12-16 · closes #14, #15, #16, #17, #18, #23, #27, #28, #29, #30
+
+### New
+
+- A mini player: the button next to Settings in the player keeps the video playing in a corner while you browse. Play brings it back to the whole screen and Stop closes it. Settings, Previews, Mini player can open it with Back too, or hide the button.
+- Zoom in the player's settings: fit, fill, stretch or zoom in.
+- Background audio keeps a video's sound going after Home.
+- Playback speed from 0.25x to 4x, kept per channel or per video.
+- Live chat as flying comments (danmaku), and opacity for the chat's bubbles, panel or strip.
+- Subtitle colour and background in Language & subtitles.
+- 12 hour time, and the time left in the progress bar.
+- MeeTube rows and cards on the Android TV home screen.
+- Any remote button can be a shortcut, gamepad A and B work as OK and Back, and the voice assist key opens voice search.
+- Add playlists and channels to the sidebar from the hold OK menu. Edit sidebar deletes them and scrolls when the list is long, and the pins from 1.x come back.
+- Hold OK on a video to play its whole row from there, and OK on Home in the sidebar refreshes it.
+- Typing with a USB keyboard on Search and Settings.
+- Support MeeTube in Settings, About, with the donation codes.
+- New languages: Arabic, read right to left, and Chinese in three scripts.
+
+### Changed
+
+- The MeeTube look is the default theme.
+- The focused card's colour panel is the same height on every card, its ring runs straight into it, and the ring pops as the focus lands.
+- Subscriptions puts channels with new videos first, and its channel search is back.
+- The clock over a video shows only with the player's controls.
+
+### Faster
+
+- Smoother scrolling on Home and every row.
+- The app starts faster.
+
+### Fixed
+
+- AV1 plays on older LG TVs, and playback is steadier.
+- The picture fills the screen again after picture in picture is expanded.
+- The theme stays after a restart.
+
+### ✅ Issues resolved
+
+| Issue | What changed |
+| :-- | :-- |
+| [#14](https://github.com/yashoncode/meetube-tv/issues/14) | Subscriptions puts channels with new videos first |
+| [#15](https://github.com/yashoncode/meetube-tv/issues/15) | Zoom: fit, fill, stretch or zoom in |
+| [#16](https://github.com/yashoncode/meetube-tv/issues/16) | Zoom in the player's settings |
+| [#17](https://github.com/yashoncode/meetube-tv/issues/17) | Gamepad A and B work as OK and Back |
+| [#18](https://github.com/yashoncode/meetube-tv/issues/18) | Subtitle colour and background |
+| [#23](https://github.com/yashoncode/meetube-tv/issues/23) | The picture fills the screen after picture in picture is expanded |
+| [#27](https://github.com/yashoncode/meetube-tv/issues/27) | Background audio after Home |
+| [#30](https://github.com/yashoncode/meetube-tv/issues/30) | The theme stays after a restart |
+| [#28](https://github.com/yashoncode/meetube-tv/issues/28) | Simplified Chinese |
+| [#29](https://github.com/yashoncode/meetube-tv/issues/29) | Live chat as flying comments |
 
 ## 2.0.0
 
