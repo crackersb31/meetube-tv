@@ -23,6 +23,8 @@ import { language, LANGUAGES, setLanguage, tr } from '../core/i18n.js';
 import { KEY } from '../core/keys.js';
 import { holding, takesPointer } from '../core/pointer.js';
 import { android, foundOnNetwork } from '../core/platform.js';
+import { cardsShown, hasHomeCards } from '../api/home-cards.js';
+import { hasHomeRows, removeRow, rowChanges, rowsShown } from '../api/home-rows.js';
 import { nativeHook } from '../player/engine.js';
 import { applyEffects, applyPip, effectsWork, EQ_BASS_BOOST, EQ_OFF, equalizerPresets, pipWorks } from '../android/effects.js';
 import { lineDown } from '../player/networks.js';
@@ -38,7 +40,8 @@ import { Ask } from '../api/feed.js';
 import { FilterScreen } from '../api/filters.js';
 import { ALWAYS, audioLanguages, languageName, offeredLanguages } from '../api/languages.js';
 import { channelChanges, ChannelCaptions, channelList, forgetChannels, setChannel } from '../api/channel-captions.js';
-import { CAPTION_SIZES, Choice, CLOCK_STYLES, Choices, ChoiceSetting, HIGHEST, MARGINS, prefDefault, prefs, Prefs, setNames, setPref, Value, VOLUMES } from '../api/prefs.js';
+import { forgetSpeeds, keptCount, KeptSpeed, keptSpeeds, setKeptSpeed, speedChanges, speedName, SPEEDS, SpeedsOf } from '../api/speeds.js';
+import { CAPTION_SIZES, Choice, CLOCK_STYLES, Choices, ChoiceSetting, HIGHEST, HomeRow, MARGINS, prefDefault, prefs, Prefs, setNames, setPref, Value, VOLUMES } from '../api/prefs.js';
 import { keyName, shortcutOf, shortcuts } from '../api/shortcuts.js';
 import { PARTS } from '../api/sponsorblock.js';
 import { codecPlays, hdrBlocked, hdrState, routeState, smallScreen, soundName, soundPlays, SOUNDS } from '../api/streams.js';
@@ -85,6 +88,9 @@ interface Setting {
     choices?: Choices;
     /** The line under its name when none of its choices is set ('' none) */
     unset?: string;
+    /** Its line, where naming the choice set from its list would make the list for each row drawn (a speed of its own:
+     * 77 choices in each of up to 300 rows) */
+    named?: () => string;
     steps?: string[];
     /** Linking a phone: with a code shown (code), or by casting on the same network (wifi) */
     code?: boolean;
@@ -151,6 +157,69 @@ var THEME_NAME_MAX = 30;
 var KEYWORD_MAX = 40;
 /** Margin keeping the focused choice inside the right side's view */
 var ROOM = 24;
+
+/** Android: MeeTube's cards on the TV's home screen, each kind on or off (api/home-cards.ts; the home screen shows the
+ * change at once). None where the shell has no cards (LG TVs, Android shells built before them) */
+function homeScreen(): (Setting | string)[] {
+    if (!hasHomeCards()) {
+        return [];
+    }
+    var kind = function (label: string, summary: string, name: keyof Prefs): Setting {
+        return onHome(label, summary, name, tr('none on the home screen'), cardsShown);
+    };
+    return [
+        tr('The TV\'s home screen'),
+        kind(tr('Continue watching'), tr('Videos you left partway, as cards on the TV\'s home screen that play on where you stopped'), 'homeContinue'),
+        kind(tr('Next video'), tr('After a video you watched to its end: the one Up next had for it'), 'homeNext'),
+        kind(tr('New videos'), tr('The newest videos of your subscriptions you have not watched, as Subscriptions last showed them'), 'homeNew'),
+        kind(tr('Watch later'), tr('The first videos of your Watch later list, as its page last showed them'), 'homeLater')
+    ].concat(hasHomeRows() ? [homeRows()] : []);
+}
+
+/** A kind of card or a row of MeeTube's own on the TV's home screen, on or off (off: its note); the home screen is told
+ * at once (shown, with nothing: the setting's value is none of its arguments) */
+function onHome(label: string, summary: string, name: keyof Prefs, off: string, shown: () => void): Setting {
+    return pref(label, summary, pic('location'), name, onOff('', off), function () { shown(); });
+}
+
+/** Android TV: MeeTube's own rows on the TV's home screen (api/home-rows.ts): Subscriptions', Home's and Watch later's,
+ * each on or off, then the viewer's own (a channel's or a playlist's Shortcut button makes one), each to take away. The
+ * own ones are listed as the group first shows, and anew after a change (Setting.remake) */
+function homeRows(): Setting {
+    var row = function (label: string, summary: string, name: keyof Prefs): Setting {
+        return onHome(label, summary, name, tr('not on the home screen'), rowsShown);
+    };
+    var built = [
+        row(tr('Subscriptions'), tr('The newest videos of your subscriptions, as a row of their own'), 'homeRowSubs'),
+        row(tr('Home'), tr('The videos Home shows you, as a row of their own'), 'homeRowHome'),
+        row(tr('Watch later'), tr('Your Watch later list, as a row of its own'), 'homeRowLater')
+    ];
+    return { label: tr('Rows'), summary: tr('MeeTube\'s own rows on the TV\'s home screen; each keeps itself fresh, also while MeeTube is closed'),
+        picture: pic('location'), group: built, made: -1, remake: { stamp: rowChanges, settings: function () {
+            var own = prefs().tvRows;
+            return built.concat(own.length ? own.map(ownRow) : [noOwnRows()]);
+        } } };
+}
+
+/** A row of the viewer's own: kept, or taken away */
+function ownRow(r: HomeRow): Setting {
+    return pick(r.title, tr('A row of its videos on the TV\'s home screen'), pic('location'), [
+        { value: true, name: tr('On the home screen'), note: '' },
+        { value: false, name: tr('Remove'), note: tr('its row is taken away from the home screen') }
+    ], function () { return true; }, function (value) {
+        if (!value) {
+            removeRow(r.browseId);
+        }
+    });
+}
+
+/** No row of the viewer's own yet: how one comes */
+function noOwnRows(): Setting {
+    var s = pick(tr('Your rows'), tr('Rows of a channel\'s or a playlist\'s videos'), pic('location'), [{ value: NONE, name: tr('No rows of your own'),
+        note: tr('a channel\'s or a playlist\'s Shortcut button makes one'), off: true }], function () { return -1; }, function () { return; });
+    s.unset = tr('none yet');
+    return s;
+}
 
 /** YouTube's settings picture by name (reused for the app's own settings) */
 function pic(name: string): string {
@@ -463,6 +532,88 @@ function channelSetting(c: ChannelCaptions, place: number): Setting {
         var kept = setChannel(c.id, c.name, value === FOLLOW ? null : value as string, place);
         mine = kept === null ? FOLLOW : kept;
     });
+}
+
+/** The speeds (api/speeds.ts SPEEDS), made as a list of them is opened */
+function speedChoices(): Choice[] {
+    return SPEEDS.map(function (rate) {
+        return { value: rate, name: speedName(rate), note: '' };
+    });
+}
+
+/** Speed per channel, Speed per video (api/speeds.ts): whether a speed chosen in the player is kept for its channel,
+ * for the video, then each one with a speed of its own (OK: its speeds, or forgetting it) after Forget all. Made as
+ * Subtitles per channel's (subtitlesPerChannel): the rows as the list first shows, and anew as it shows after a change */
+function speedsPer(of: SpeedsOf): Setting {
+    var on = of === 'videos' ? pref(tr('Speed per video'), tr('Whether a speed chosen in a video is kept for that video'), pic('clear_search_history'),
+        'speedPerVideo', onOff(tr('a speed chosen in a video comes back when you play it again (the last 300 videos)'),
+            tr('a video keeps no speed of its own'))) :
+        pref(tr('Speed per channel'), tr('Whether a speed chosen in a video is kept for its channel'), pic('clear_search_history'), 'speedPerChannel',
+            onOff(tr('a speed chosen in a video is kept for its channel; Playback speed stays the default for the others'),
+                tr('a channel keeps no speed of its own')));
+    return { label: on.label, summary: on.summary, picture: on.picture, group: [on], made: -1, remake: { stamp: function () { return speedChanges(of); }, settings: function () {
+        var all = keptSpeeds(of);
+        return [on].concat(all.length ? [forgetSpeedsSetting(of, all.length)].concat(all.map(function (k, place) {
+            return keptSpeedSetting(of, k, place);
+        })) : [noSpeeds(of)]);
+    } } };
+}
+
+/** A speed list with nothing in it: how one comes */
+function noSpeeds(of: SpeedsOf): Setting {
+    var videos = of === 'videos';
+    var s = pick(videos ? tr('Remembered videos') : tr('Remembered channels'), videos ? tr('The videos with a speed of their own') :
+        tr('The channels with a speed of their own'), pic('clear_search_history'), [{ value: NONE, name: videos ? tr('No videos remembered') :
+            tr('No channels remembered'), note: videos ? tr('with Speed per video on, choose a speed in a video: it keeps it') :
+            tr('with Speed per channel on, choose a speed in a video: its channel keeps it'), off: true }], function () { return -1; }, function () { return; });
+    s.unset = tr('none yet');
+    return s;
+}
+
+/** Forget all (OK on its one choice; drawn anew: none left). Its line says how many are remembered (n: made anew with
+ * the list after a change) */
+function forgetSpeedsSetting(of: SpeedsOf, n: number): Setting {
+    var videos = of === 'videos';
+    var s = pick(videos ? tr('Forget all videos') : tr('Forget all channels'), videos ? tr('Every video starts at its channel\'s speed or the default again') :
+        tr('Every channel follows the default again'), pic('clear_watch_history'), function () {
+        var left = keptCount(of);
+        return [left ? { value: 1, name: tr('Forget them all'), note: videos ? tr('Videos remembered: {1}', left) : tr('Channels remembered: {1}', left) } :
+            { value: NONE, name: videos ? tr('No videos remembered') : tr('No channels remembered'), note: '', off: true }];
+    // (never shown as set: an action)
+    }, function () { return -1; }, function () { forgetSpeeds(of); });
+    s.unset = videos ? tr('Videos remembered: {1}', n) : tr('Channels remembered: {1}', n);
+    s.redraw = true;
+    return s;
+}
+
+/** A channel's or a video's speed: forgotten (a channel follows the default, a video its channel's or the default), or
+ * one of the speeds (the default's only where it is its own: the default changed since, as a choice to forget it by).
+ * What it has is kept here, as channelSetting's, and its line named from it (named: the list made only as it opens);
+ * a change keeps it at its place in the list (place) */
+function keptSpeedSetting(of: SpeedsOf, k: KeptSpeed, place: number): Setting {
+    var videos = of === 'videos';
+    var mine: Value = k.speed;
+    var forget = videos ? tr('Forget it') : tr('Follow the default');
+    var s = pick(k.name || k.id, videos ? tr('The speed of this video') : tr('The speed of this channel\'s videos'), pic('clear_search_history'), function () {
+        var now = prefs().speed;
+        var list: Choice[] = [{ value: FOLLOW, name: forget, note: videos ? tr('it starts at its channel\'s speed or the default') :
+            tr('as Playback speed: {1}', speedName(now)) }];
+        SPEEDS.forEach(function (rate) {
+            if (rate !== now || rate === mine) {
+                list.push({ value: rate, name: speedName(rate), note: '' });
+            }
+        });
+        return list;
+    }, function () {
+        return mine;
+    }, function (value) {
+        var kept = setKeptSpeed(of, k.id, k.name, value === FOLLOW ? null : value as number, place);
+        mine = kept === null ? FOLLOW : kept;
+    });
+    s.named = function () {
+        return mine === FOLLOW ? forget : speedName(mine as number);
+    };
+    return s;
 }
 
 /** Audio language: where a video has dubs, the one a start plays (api/streams.ts startTrack): its own audio, or its
@@ -1363,6 +1514,10 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
             pref(tr('Volume'), tr('How loud videos play in MeeTube\'s player'), pic('clear_search_history'), 'volume', VOLUMES.map(function (level) {
                 return { value: level, name: level + ' %', note: level === 100 ? tr('as loud as the video is') : '' };
             })),
+            // (issue #26: the speed videos start at, and kept per channel and per video)
+            pref(tr('Playback speed'), tr('The speed videos start at'), pic('clear_search_history'), 'speed', speedChoices),
+            speedsPer('channels'),
+            speedsPer('videos'),
         ] as (Setting | string)[]).concat(soundEffects(), [
             // Its picture drawn for the app, as Most replayed's
             pref(tr('Pause on chapters'), tr('Up in a video shows its chapters to pick from'), pic('clear_search_history'), 'chaptersPause',
@@ -1426,9 +1581,11 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
             // (its picture drawn for the app; the clock is in view here: drawn at once as set, the style the focus is on
             // drawn on it meanwhile)
             clockSetting(clock),
-            pref(tr('Clock hours'), tr('How the clock writes the time'), 'screen-clock.png', 'clock12', [
-                { value: false, name: tr('24-hour'), note: tr('as 20:35') },
-                { value: true, name: tr('12-hour'), note: tr('as 8:35 PM') }
+            // (issue #26: the clocks and every time of day the app writes; the clocks drawn anew at once, the clock in the
+            // corner in view here: as the style set is)
+            pref(tr('Time format'), tr('How the clocks and the times of day in the app are written'), 'screen-clock.png', 'clock12', [
+                { value: false, name: tr('24 hours'), note: '13:05' },
+                { value: true, name: tr('12 hours'), note: tr('{1} PM', '1:05') }
             ], function () { clock(null); }),
             // (Search takes it as the focus goes into it next, a text box as it opens: views/search.ts, ui/text-page.ts)
             pref(tr('Keyboard'), tr('The keyboard Search and text boxes open with'), pic('clear_search_history'), 'keyboard', [
@@ -1466,6 +1623,14 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                         { value: 'right', name: tr('Top right'), note: tr('always there, also when the controls are hidden') }
                     ];
                 }),
+            // (a viewer's wish, 2026-12-09: the time still to play; the bar takes it at its next time)
+            pref(tr('Time in the bar'), tr('What the time beside the progress bar in MeeTube\'s player shows, after where the video is'), 'clock.png',
+                'barTime', [
+                    { value: 'length', name: tr('Length'), note: tr('how long the whole video is, as YouTube shows it') },
+                    { value: 'remaining', name: tr('Remaining'), note: tr('how much of the video is still to play, with a minus') },
+                    { value: 'left', name: tr('Time left'), note: tr('how long it still plays, at the speed it plays at') },
+                    { value: 'ends', name: tr('Ends at'), note: tr('the time of day it ends, at the speed it plays at') }
+                ]),
             // Its picture drawn for the app in the style of YouTube's
             pref(tr('Most replayed'), tr('A graph over the progress bar in MeeTube\'s player of the parts people watch again the most, from YouTube'),
                 'replays.png', 'replays', onOff(tr('shown on videos YouTube has one for (popular ones)'), tr('no graph'))),
@@ -1509,7 +1674,7 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 { value: 'off', name: tr('Off'), note: '' }
             ]),
             tr('Playlist page')
-        ] as (Setting | string)[]).concat(listPage()) },
+        ] as (Setting | string)[]).concat(listPage(), homeScreen()) },
         { title: tr('Filters'), settings: filters(brand.type) },
         { title: tr('Live chat'), settings: [liveChat(chat)] },
         { title: tr('Add-ons'), settings: [
@@ -1681,7 +1846,7 @@ function step(i: number, count: number, code: number): number {
  * setting's; '' none) */
 function valueOf(s: Setting): string {
     var c = s.choices;
-    return s.group ? valueOf(s.group[0]) : !c ? '' : s.open ? sentence(c.list()[0].note) : setNames(c) || s.unset || '';
+    return s.group ? valueOf(s.group[0]) : !c ? '' : s.open ? sentence(c.list()[0].note) : s.named ? s.named() : setNames(c) || s.unset || '';
 }
 
 /** Puts settings in a list as rows, each its name and the line for how it is set (a text: a small heading over those

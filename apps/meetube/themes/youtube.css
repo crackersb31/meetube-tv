@@ -150,6 +150,9 @@ html, body { background: #0f0f0f; }
 .by-clock-seg--7:before { border-bottom-color: transparent; border-left-color: transparent; }
 .by-clock-seg--7:after { border-bottom-color: transparent; border-left-color: transparent; }
 .by-clock-seg--9:after { border-left-color: transparent; }
+/* (12 hours: the hour's first digit blank before 10 (Pixel's: no dot lit, the unlit ones behind it); AM or PM beside) */
+.by-clock-seg--off:before, .by-clock-seg--off:after { border-color: transparent; }
+.by-clock-half { font-weight: 500; }
 /* (Pixel: a digit's lit dots its box's sharp copies, box-shadows of the text's colour; the unlit ones faint behind) */
 .by-clock--pixel { padding: .27em .42em; border-radius: .2em; }
 .by-clock-pix, .by-clock-unlit, .by-clock-pix-colon { border-radius: .03em; }

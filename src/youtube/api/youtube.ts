@@ -83,6 +83,9 @@ var tvAt = 0;
 var client: Promise<Client> | null = null;
 /** client came from the cache */
 var clientKept = false;
+/** Client details a day old are asked for anew behind the request that uses them (tvClient). Not by the page the
+ * Android shell runs with no screen (home-job.ts clientAsKept): the app's next start fetches the /tv page itself */
+var renewsClient = true;
 
 /** The hidden youtube.com page: the frame index.html started, else a new one (made again after a failure, and when
  * the page it gave is gone: its requests would all go unanswered). Once it is loaded, the token's early renewal is
@@ -265,10 +268,16 @@ export function tvClient(): Promise<Client> {
     }
     // A day old (kept, or this run's): the /tv page again in the background, which updates it (tvPage starts the day
     // anew, also if that fails)
-    if (tvAt && Date.now() - tvAt > CLIENT_FRESH_MS) {
+    if (renewsClient && tvAt && Date.now() - tvAt > CLIENT_FRESH_MS) {
         tvPage().then(null, function () { return undefined; });
     }
     return client;
+}
+
+/** The kept client details are used as they are while they are kept at all (CLIENT_KEEP_MS; past it, or refused, the
+ * /tv page is asked as ever): no request behind another's back to renew them */
+export function clientAsKept(): void {
+    renewsClient = false;
 }
 
 /** The Englishes YouTube takes as a language (hl), written exactly so. Any other it refuses with HTTP 400 "Request
@@ -652,15 +661,40 @@ function keepToken(w: Window, last: { [field: string]: any }, token: string, lif
 /** The TV app's OAuth clients from the /tv page; one its script no longer shows as expected stays as found before
  * (they practically never change, and without them no account's sign-in can be renewed) */
 export function oauthClients(html: string, before: Client['oauth'] | null | undefined): Client['oauth'] {
+    // (the place the script picks at, found once for the two)
+    var pick = clientPick(html);
     return [0, 1].map(function (n) {
-        return oauthClient(html, n) || (before && before[n]) || null;
+        return oauthClient(html, n, pick) || (before && before[n]) || null;
     });
 }
 
+/** What the /tv page's script picks its OAuth client by, as it stands in it, and how far around it the names it picks
+ * from are looked for (characters: the script's names are a few letters each) */
+var PICKED_BY = '.clientIdName===1&&(';
+var PICK_SPAN = 120;
+/** The pick itself, in the text around a PICKED_BY */
+var PICK = /([\w$]+)=([\w$]+);[\w$]+\.clientIdName===1&&\(\1=([\w$]+)\)/;
+
+/** Where the /tv page's script picks its OAuth client, which reads like h=sa;c.clientIdName===1&&(h=ta): the two names
+ * it picks from as the expression's second and third group (null: not found). Looked for around each place the text
+ * PICKED_BY stands at, found by the engine's own search of the page. Run over the whole page, the expression tried a
+ * name at each of its characters: 134 ms of the page's thread for the two clients as the page was read, at every start
+ * of the app on the 2017 TV (2026-12-10, the TV's profiler; a key pressed then waited for it) */
+function clientPick(html: string): RegExpExecArray | null {
+    for (var at = html.indexOf(PICKED_BY); at >= 0; at = html.indexOf(PICKED_BY, at + 1)) {
+        var pick = PICK.exec(html.substring(Math.max(0, at - PICK_SPAN), at + PICKED_BY.length + PICK_SPAN));
+        if (pick) {
+            return pick;
+        }
+    }
+    return null;
+}
+
 /** The TV app's OAuth client for an account's clientIdName, found in the /tv page's script (null: not found), which
- * reads like h=sa;c.clientIdName===1&&(h=ta) and sa={clientId:"…",A:"…"} */
-export function oauthClient(html: string, clientIdName: number): { id: string; secret: string } | null {
-    var pick = /([\w$]+)=([\w$]+);[\w$]+\.clientIdName===1&&\(\1=([\w$]+)\)/.exec(html);
+ * reads like h=sa;c.clientIdName===1&&(h=ta) and sa={clientId:"…",A:"…"}. picked: clientPick's answer for html, where
+ * the caller has it */
+export function oauthClient(html: string, clientIdName: number, picked?: RegExpExecArray | null): { id: string; secret: string } | null {
+    var pick = picked === undefined ? clientPick(html) : picked;
     if (!pick) {
         return null;
     }

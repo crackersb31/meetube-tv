@@ -17,7 +17,7 @@ import { h, setShown, setText } from '../core/dom.js';
 import { tr } from '../core/i18n.js';
 import { KEY } from '../core/keys.js';
 import { clean, forgetNoted, Noted, noted, thisRun } from '../core/problems.js';
-import { dayMonth, localClock, pad2 } from '../core/time.js';
+import { clock24, dayMonth } from '../core/time.js';
 import { entries, forgetLog, warned } from '../player/play-log.js';
 import { icon } from '../ui/icons.js';
 import { Pager } from '../ui/pager.js';
@@ -69,9 +69,9 @@ function lines(all: boolean): Noted[] {
     return out.concat(notes.slice(mine.length)).slice(0, DRAWN);
 }
 
-/** hh:mm:ss, with the day before it for a line of a start before this one */
+/** hh:mm:ss (24 hours, as logs are), with the day before it for a line of a start before this one */
 function when(at: number, withDay: boolean): string {
-    return (withDay ? dayMonth(at) + ' ' : '') + localClock(at) + ':' + pad2(new Date(at).getSeconds());
+    return (withDay ? dayMonth(at) + ' ' : '') + clock24(at, true);
 }
 
 var LEVELS: { [level: string]: string } = { err: 'ERR', warn: 'WARN', info: 'INFO' };

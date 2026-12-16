@@ -16,10 +16,10 @@
 // seek. What is buffered past the window is removed first (never during a seek: waitSeek) and loaded again once the picture
 // moves there.
 
-import { fakedRequest } from '../core/fake-net.js';
+import { fakedCut, fakedRequest } from '../core/fake-net.js';
 import { Format } from '../api/streams.js';
 import { framesFrom, parseCues, parseSidx, Segment, trackScale } from './containers.js';
-import { AHEAD_MB, aheadPace, anyUpdating, appendRefused, endTogether, BEHIND_S, fullBy, OLD_FULL, OLD_FULL_WHY, SQUEEZE_ROUNDS, bufferedEnd, decodeLoad, Engine, hopStalled, jumpTarget, KEYFRAME_IN, LET_GO_S, medianSpeed, SWAP_S, SWITCH_MIN_S, LIFT_END_S, LIFT_MS, LIFT_S, MB, QUICK_MIN_S, QUICK_SPEED, QUICK_WAIT_MS, resetParser, RETRIES, roomAhead, seekTold, Skip, skipLanding, SPEED_BYTES, STILL_AHEAD, TICK_MS, TIMEOUT_MS, WINDOW_S, windowFrom } from './engine.js';
+import { AHEAD_MB, aheadPace, anyUpdating, appendRefused, endTogether, BEHIND_S, fullBy, OLD_FULL, OLD_FULL_WHY, SQUEEZE_ROUNDS, bufferedEnd, decodeLoad, Engine, HandedPiece, Handover, hopStalled, jumpTarget, KEYFRAME_IN, LET_GO_S, medianSpeed, SWAP_S, SWITCH_MIN_S, LIFT_END_S, LIFT_MS, LIFT_S, MB, QUICK_MIN_S, QUICK_SPEED, QUICK_WAIT_MS, resetParser, RETRIES, roomAhead, seekTold, Skip, skipLanding, SPEED_BYTES, STILL_AHEAD, TICK_MS, TIMEOUT_MS, wholeIn, WINDOW_S, windowFrom } from './engine.js';
 import { bufferedOf, durationOf, pace, rateOf, timeOf, toContent } from './pace.js';
 import { onLost, onNetwork } from './networks.js';
 import { keepPipeline, openPipeline, Pipeline, setLength, setLengthSoon, spoilingFail } from './pipeline.js';
@@ -140,9 +140,10 @@ export function segmentAt(segments: Segment[], t: number): number {
 
 /** Bytes from..to of url, from its network that has not failed lately (onNetwork); a failure rejects with the HTTP
  * status (0: no answer or aborted, 'timeout'), or 'moved' when no answer or no data came and the video's next network
- * is left for the next request */
-function fetchBytes(url: string, from: number, to: number): { xhr: XMLHttpRequest; done: Promise<ArrayBuffer> } {
-    var xhr = fakedRequest() || new XMLHttpRequest();
+ * is left for the next request. t: where in the video the bytes begin (s; none: the head), for a test's refusal past
+ * a point (core/fake-net.ts fakedCut) */
+function fetchBytes(url: string, from: number, to: number, t?: number): { xhr: XMLHttpRequest; done: Promise<ArrayBuffer> } {
+    var xhr = fakedRequest() || (t === undefined ? null : fakedCut(t)) || new XMLHttpRequest();
     var used = onNetwork(url);
     var done = new Promise<ArrayBuffer>(function (resolve, reject) {
         // Range as a URL parameter, as YouTube's player does: no Range header, so no CORS preflight
@@ -451,6 +452,8 @@ export class DashEngine implements Engine {
     private narrowing = false;
     /** The line is down: no request is made (wait) */
     private lineWait = false;
+    /** The hold is a handover's (settleSwitches): a track whose switch is under way loads on until it is (held) */
+    private settling = false;
     private cleared = false;
     private landed = -1;
     /** A start's window: whether it began to play, when (ms) and where (s). It lifts once the picture has moved
@@ -483,6 +486,11 @@ export class DashEngine implements Engine {
     private speeds: number[] = [];
     /** Seeks get a window of their own (Engine.quick) */
     quick = false;
+    /** Engine.refusedAt: where its last request answered HTTP 403 began (s; -1: none) */
+    refusedAt = -1;
+    /** Engine.refusedBy, and how many renewals of its URLs were taken (renew) */
+    refusedBy = 0;
+    private urls = 0;
 
     /** onFail: 'expired' (the URLs expired), 'media' (Media Source or the decoder), 'network', 'stream' (no index) */
     private onFail: (why: string) => void;
@@ -515,11 +523,49 @@ export class DashEngine implements Engine {
         }
         tracks[0].format = video;
         tracks[1].format = audio;
+        // (a refusal before is of the old URLs: one from here on is told by the requests made with these: refusedBy)
+        this.urls++;
+        this.refusedAt = -1;
         for (var i = 0; i < tracks.length; i++) {
             tracks[i].retryNow();
             this.pump(tracks[i]);
         }
         return true;
+    }
+
+    /** Engine.holding */
+    holding(): Format[] {
+        return this.tracks.map(function (track) { return track.format; });
+    }
+
+    /** Engine.settleSwitches, under the hold (wait) of a handover in place (handOverOrSwitch). A format switch not
+     * placed yet is given up on every track, its own requests with it, which the hold does not stop: one to come soon
+     * (its new format's first part on its way), one waiting for its place, one waiting for its buffer before any of
+     * the old format's data was removed; such a track goes on with the format it holds (holding). One already under
+     * way (the old format's data removed from its point, or its new init or its cut first segment still to go in)
+     * cannot be undone: it loads on, held or not, until it is done, its one segment's request (else handOver would
+     * find it busy until the buffer ran out), then holds as the others */
+    settleSwitches(): void {
+        this.settling = true;
+        for (var i = 0; i < this.tracks.length; i++) {
+            var track = this.tracks[i];
+            this.unsoon(track);
+            track.switchAsked++;
+            track.switchTo = '';
+            track.after = null;
+            if (track.switching && !track.switching.removed) {
+                track.switching = null;
+            }
+            if (!this.held(track)) {
+                this.pump(track);
+            }
+        }
+    }
+
+    /** Whether a track's requests wait: the line down, or a handover's hold, but for a switch under way then
+     * (settleSwitches): its new init, or its first segment that the switch point cuts, still to go in */
+    private held(track: Track): boolean {
+        return this.lineWait && !(this.settling && (!!track.switching || !!track.init || track.cut >= 0));
     }
 
     /** Seeks to t (s), the step inside a jump (the player jumps: jump): now, or once no buffer is updating (settle),
@@ -555,15 +601,17 @@ export class DashEngine implements Engine {
                 continue;
             }
             this.unask(track);
-            this.askAhead(track, from, to);
+            this.askAhead(track, k, to);
         }
     }
 
-    /** Asks for a track's bytes ahead of its turn (early, landing: pump takes the request up as its own), noting when
+    /** Asks for a track's bytes of segment k, from its start to byte to, ahead of its turn (early, landing: pump takes the request up as its own), noting when
      * the answer came: its speed is the download's, not the wait for pump with it. A failure is taken where the
      * request is (pump). */
-    private askAhead(track: Track, from: number, to: number): void {
-        var req = fetchBytes(track.format.url, from, to);
+    private askAhead(track: Track, k: number, to: number): void {
+        var segment = track.segments[k];
+        var from = segment.from;
+        var req = fetchBytes(track.format.url, from, to, segment.start);
         var ahead: Track['early'] = { from: from, to: to, at: Date.now(), req: req };
         req.done.then(function () {
             (ahead as { came?: number }).came = Date.now();
@@ -895,8 +943,7 @@ export class DashEngine implements Engine {
             if (k >= track.segments.length) {
                 continue;
             }
-            var from = track.segments[k].from;
-            this.askAhead(track, from, Math.min(track.segments[k].to, from + pieceOf(track.chunk) - 1));
+            this.askAhead(track, k, Math.min(track.segments[k].to, track.segments[k].from + pieceOf(track.chunk) - 1));
         }
     }
 
@@ -1016,7 +1063,7 @@ export class DashEngine implements Engine {
         var to = Math.min(segments[i].to, from + chunkOf(f) - 1);
         var at = Date.now();
         var sought = this.sought;
-        var req = fetchBytes(f.url, from, to);
+        var req = fetchBytes(f.url, from, to, segments[i].start);
         track.soon = req.xhr;
         track.soons++;
         req.done.then(function () {
@@ -1166,6 +1213,12 @@ export class DashEngine implements Engine {
     }
 
     stop(): void {
+        this.detach();
+        keepPipeline(this.video, this.pipe);
+    }
+
+    /** Stops: its timers, requests and listeners, the pipeline left as it is (stop keeps it, handOver hands it on) */
+    private detach(): void {
         this.stopped = true;
         this.window = 0;
         this.stopWait();
@@ -1181,7 +1234,40 @@ export class DashEngine implements Engine {
             this.unsoon(this.tracks[i]);
         }
         this.tracks = [];
-        keepPipeline(this.video, this.pipe);
+    }
+
+    /** Engine.handOver: stops as stop() does, but leaves the pipeline playing as it is (not kept: nothing paused,
+     * emptied or sought), and tells what each track has whole in its buffer by its index's segments (numbered from 1,
+     * as SABR numbers a format's). Not while anything has its own hold on the buffers or the playhead: a seek asked
+     * or on its way, a start's or a seek's window (its told length, the audio's append window), a switch of format
+     * or a cut sound segment still to go in, room being made for a refused piece */
+    handOver(): Handover | null {
+        var pipe = this.pipe;
+        var tracks = this.tracks;
+        if (this.stopped || !pipe || pipe.source.readyState !== 'open' || tracks.length < 2 || this.window || this.pending >= 0 || this.landed >= 0 ||
+            this.narrowing || this.tight || this.video.seeking) {
+            return null;
+        }
+        for (var i = 0; i < tracks.length; i++) {
+            var t = tracks[i];
+            if (!t.sb || t.switching || t.after || t.switchTo || t.cut >= 0 || t.windowCut >= 0 || t.resume >= 0 || t.init) {
+                return null;
+            }
+        }
+        var handed = tracks.map(function (track) {
+            var b = (track.sb as SourceBuffer).buffered;
+            var pieces: HandedPiece[] = [];
+            track.segments.forEach(function (s, k) {
+                if (wholeIn(b, s.start, s.end)) {
+                    pieces.push({ num: k + 1, startMs: Math.round(s.start * 1000), endMs: Math.round(s.end * 1000), size: s.to - s.from + 1 });
+                }
+            });
+            return { format: track.format, pieces: pieces, last: track.segments.length };
+        });
+        // (as stop, but the pipeline left as it plays for the engine taking it)
+        this.detach();
+        pipe.onUpdate = null;
+        return { pipe: pipe, tracks: handed };
     }
 
     private open(startAt: number): void {
@@ -1502,7 +1588,7 @@ export class DashEngine implements Engine {
 
     private pump(track: Track): void {
         var sb = track.sb;
-        if (this.stopped || this.lineWait || !sb || sb.updating || track.xhr || track.retryTimer) {
+        if (this.stopped || this.held(track) || !sb || sb.updating || track.xhr || track.retryTimer) {
             return;
         }
         // (a request failing RETRIES times while paused waits for the picture to play, as the live engine's: its tries
@@ -1586,6 +1672,10 @@ export class DashEngine implements Engine {
         if (track.cut >= 0 && (track.next >= track.segments.length || track.segments[track.next].start >= track.cut)) {
             track.cut = -1;
             sb.appendWindowStart = 0;
+            // (a switch finished under a handover's hold: nothing more loaded)
+            if (this.held(track)) {
+                return;
+            }
         }
         if (this.trim(track)) {
             return;
@@ -1659,11 +1749,12 @@ export class DashEngine implements Engine {
         var half = track.pos > segment.from ? track.next : -1;
         var self = this;
         var gen = track.gen;
+        var urls = this.urls;
         var asked = early ? early.at : Date.now();
         // (its speed counts unless it is a switch's first part or shared the line with one)
         var timed = !(early && early.part) && !track.soon;
         var soons = track.soons;
-        var req = early ? early.req : fetchBytes(track.format.url, track.pos, to);
+        var req = early ? early.req : fetchBytes(track.format.url, track.pos, to, track.timeNear(track.pos));
         // (one asked ahead may have its answer already)
         var ahead = early;
         track.xhr = req.xhr;
@@ -1708,6 +1799,9 @@ export class DashEngine implements Engine {
             }
             track.xhr = null;
             if (e === 403) {
+                // (where the refused bytes begin: a line refused past a point is refused there again, new URLs or not)
+                self.refusedAt = track.timeNear(track.pos);
+                self.refusedBy = urls;
                 self.onFail('expired');
                 return;
             }
@@ -1930,6 +2024,7 @@ export class DashEngine implements Engine {
     /** Engine.wait: none of its requests while the line is down */
     wait(on: boolean, ask?: boolean): void {
         this.lineWait = on;
+        this.settling = false;
         if (on) {
             this.letGo();
         } else if (ask !== false) {

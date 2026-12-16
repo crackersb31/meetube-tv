@@ -1,15 +1,56 @@
 // Time helpers. No toLocale*String: on Chrome 38 every such call builds a new
 // formatter (~10 ms).
 
+import { tr } from './i18n.js';
+
 /** n as two digits */
 export function pad2(n: number): string {
     return n < 10 ? '0' + n : String(n);
 }
 
-/** The device's own wall-clock "hh:mm" for an instant */
+/** Whether the times of day are written in 12 hours (Settings › Screens › Time format: api/prefs.ts clock12), as
+ * main.ts tells it: the profile's setting read at every time written, so another profile's or a new choice holds at
+ * once (none told: 24 hours) */
+var twelveBy: () => boolean = function () { return false; };
+
+/** Where twelveHour reads the setting from (main.ts) */
+export function readTwelveHour(by: () => boolean): void {
+    twelveBy = by;
+}
+
+/** Whether the times of day are written in 12 hours with AM and PM */
+export function twelveHour(): boolean {
+    return twelveBy();
+}
+
+/** The hour as the clocks write it before the minutes: "09", or in 12 hours (twelve) "9" (1-12) */
+export function hourText(hours: number, twelve: boolean): string {
+    return twelve ? String(hours % 12 || 12) : pad2(hours);
+}
+
+/** AM or PM of an hour 0-23 alone, as each language writes it (beside a clock's digits) */
+export function halfOfDay(hours: number): string {
+    return hours < 12 ? tr('AM') : tr('PM');
+}
+
+/** A time of day as the clocks write it: "13:05", or in 12 hours (twelve) "1:05 PM" (AM or PM before it where a
+ * language writes it so: "午後1:05") */
+export function timeOfDay(hours: number, minutes: number, twelve: boolean): string {
+    var time = hourText(hours, twelve) + ':' + pad2(minutes);
+    return !twelve ? time : hours < 12 ? tr('{1} AM', time) : tr('{1} PM', time);
+}
+
+/** The device's own time of day for an instant, as the clocks write it (timeOfDay) */
 export function localClock(ms: number): string {
     var d = new Date(ms);
-    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    return timeOfDay(d.getHours(), d.getMinutes(), twelveHour());
+}
+
+/** The device's own "hh:mm" (with seconds: "hh:mm:ss") for an instant in 24 hours whatever the clocks show: the app's
+ * notes of what happened (Settings › About › Error log, a stream's state), read beside other logs */
+export function clock24(ms: number, seconds?: boolean): string {
+    var d = new Date(ms);
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + (seconds ? ':' + pad2(d.getSeconds()) : '');
 }
 
 /** The device's own day and month "dd.mm." for an instant */

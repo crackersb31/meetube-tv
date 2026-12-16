@@ -6,8 +6,16 @@
 // another returns to it on Back (or Left); otherwise Back closes the panel. A click (the Magic Remote's pointer) is OK
 // on the line under it; a click beside the panel is Back (core/pointer.ts: the panel is the open layer). Styled by
 // themes/<id>.css (by-panel, by-line).
+// A long list is made as the focus comes near its lines (made): it opens with those around the focused one (BEFORE,
+// AFTER), a step down adds one at the end, a step up past the first made ones adds AFTER more at the top, the list kept
+// where it is on screen meanwhile so it slides as it always did (above). Measured on the 2017 TV (2026-12-09), the
+// player's Speed list (76 speeds, issue #26): all made at once, shown 41 ms after the key (12 speeds: 29); made near the
+// focus, 30 ms. A line added at the top moves the list's layer under it (drawn anew whole: a step up that added one
+// took 33 ms where 28 was usual), so they come AFTER at a time, not one a step (a batch: one frame at the most). Not as
+// Settings' long lists (views/settings.ts windowIn: made from the top, hidden outside the window): a list opened far
+// down would make all the lines above its focus at once (the Speed list at 3x: 72 of 76, the 41 ms of all).
 
-import { h, setShown, setText, toggleClass, translate } from '../core/dom.js';
+import { drawnAt, h, setShown, setText, toggleClass, translate } from '../core/dom.js';
 import { tr } from '../core/i18n.js';
 import { KEY } from '../core/keys.js';
 import { takesPointer } from '../core/pointer.js';
@@ -15,6 +23,10 @@ import { icon } from './icons.js';
 
 /** The focused line is kept this far below the list's top (so the line above it shows) */
 var ROOM = 120;
+/** Lines made before and after the focused one (a line is 44 px at the least: over ROOM above, the panel's height
+ * below) */
+var BEFORE = 4;
+var AFTER = 16;
 
 /** A line of the panel: a choice, or text to read */
 export interface PanelLine {
@@ -70,7 +82,11 @@ export class SidePanel {
     private el: HTMLElement;
     private title: HTMLElement;
     private list: HTMLElement;
-    private lines: { line: PanelLine; el: HTMLElement }[] = [];
+    /** The shown list's lines, and those made of them (by index: from first to end) */
+    private lines: PanelLine[] = [];
+    private rows: HTMLElement[] = [];
+    private first = 0;
+    private end = 0;
     private focused = 0;
     /** Open lists; the last one is shown */
     private stack: List[] = [];
@@ -154,29 +170,61 @@ export class SidePanel {
         }
     }
 
-    /** Appends lines at the end */
-    private add(lines: PanelLine[]): void {
+    /** Line i's row, made (its pointer's click focuses it) */
+    private made(i: number): HTMLElement {
         var self = this;
-        lines.forEach(function (line) {
-            var el = h('div', 'by-line' + (line.plain ? ' by-line--plain' : '') + (line.heading ? ' by-line--heading' : '') +
-                (line.action ? ' by-line--choice' : ''));
-            el.appendChild(h('div', 'by-line-label', line.label));
-            if (line.under) {
-                el.appendChild(h('div', 'by-line-under', line.under));
+        var line = this.lines[i];
+        var el = h('div', 'by-line' + (line.plain ? ' by-line--plain' : '') + (line.heading ? ' by-line--heading' : '') +
+            (line.action ? ' by-line--choice' : ''));
+        el.appendChild(h('div', 'by-line-label', line.label));
+        if (line.under) {
+            el.appendChild(h('div', 'by-line-under', line.under));
+        }
+        if (line.chosen) {
+            el.appendChild(icon('check', 'by-check'));
+        }
+        takesPointer(el, function () {
+            if (line.heading) {
+                return null;
             }
-            if (line.chosen) {
-                el.appendChild(icon('check', 'by-check'));
-            }
-            self.list.appendChild(el);
-            var index = self.lines.push({ line: line, el: el }) - 1;
-            takesPointer(el, function () {
-                if (line.heading) {
-                    return null;
-                }
-                self.focus(index);
-                return {};
-            });
+            self.focus(i);
+            return {};
         });
+        return this.rows[i] = el;
+    }
+
+    /** The rows from BEFORE above line index to AFTER below it made (with those made, one run): above at the top, AFTER
+     * more there at once (above), then below at the end */
+    private fill(index: number): void {
+        var from = Math.max(0, index - BEFORE);
+        var to = Math.min(this.lines.length, index + AFTER + 1);
+        if (this.first === this.end) {
+            this.first = this.end = from;
+        }
+        if (from < this.first) {
+            this.above(Math.max(0, from - AFTER));
+        }
+        while (this.end < to) {
+            this.list.appendChild(this.made(this.end++));
+        }
+    }
+
+    /** Rows made at the top down to from, the list kept where it is on screen (where its slide has it now: a held key's
+     * steps come before a slide ends): its place moved by their height at once (the slide off for it, as ui/clock.ts
+     * Day's mark at midnight), so the focus's step slides from there as ever. Read before this step changes anything
+     * (focus), the list's layout taken once more */
+    private above(from: number): void {
+        var below = this.rows[this.first];
+        var was = below.offsetTop;
+        while (this.first > from) {
+            this.list.insertBefore(this.made(--this.first), this.list.firstChild);
+        }
+        var at = drawnAt(this.list, true) - (below.offsetTop - was);
+        this.list.style.webkitTransition = 'none';
+        translate(this.list, 0, at);
+        // (taken as it is before the slide is on again: the style read now, as ui/toast.ts does)
+        void this.list.offsetWidth;
+        this.list.style.webkitTransition = '';
     }
 
     close(): void {
@@ -194,7 +242,7 @@ export class SidePanel {
                 this.focus(this.step(this.focused, code === KEY.UP ? -1 : 1));
                 break;
             case KEY.OK:
-                var line = this.lines[this.focused] ? this.lines[this.focused].line : null;
+                var line = this.lines[this.focused];
                 var depth = this.stack.length;
                 if (line && line.action) {
                     line.action();
@@ -233,8 +281,9 @@ export class SidePanel {
         var lines = top.lines();
         setText(this.title, top.title);
         this.list.innerHTML = '';
-        this.lines = [];
-        this.add(lines);
+        this.lines = lines;
+        this.rows = [];
+        this.first = this.end = 0;
         this.shown = true;
         setShown(this.el, true);
         var at = top.focused;
@@ -249,7 +298,7 @@ export class SidePanel {
     /** The line way (1 down, -1 up) from index that is not a heading (none: index) */
     private step(index: number, way: number): number {
         for (var i = index + way; i >= 0 && i < this.lines.length; i += way) {
-            if (!this.lines[i].line.heading) {
+            if (!this.lines[i].heading) {
                 return i;
             }
         }
@@ -259,19 +308,24 @@ export class SidePanel {
     /** Focuses a line (past a heading), scrolling the list to keep it in view */
     private focus(index: number): void {
         var to = Math.max(0, Math.min(this.lines.length - 1, index));
-        if (this.lines[to] && this.lines[to].line.heading) {
+        if (this.lines[to] && this.lines[to].heading) {
             to = this.step(to, 1);
         }
-        if (this.lines[this.focused]) {
-            toggleClass(this.lines[this.focused].el, 'by-line--focused', false);
+        var line = this.lines[to];
+        // (its rows made first, before anything here changes: above reads the layout as it is drawn)
+        if (line) {
+            this.fill(to);
+        }
+        if (this.rows[this.focused]) {
+            toggleClass(this.rows[this.focused], 'by-line--focused', false);
         }
         this.focused = to;
-        var line = this.lines[to];
         if (line) {
-            toggleClass(line.el, 'by-line--focused', true);
-            translate(this.list, 0, -Math.max(0, line.el.offsetTop - ROOM));
-            if (line.line.focus) {
-                line.line.focus();
+            var el = this.rows[to];
+            toggleClass(el, 'by-line--focused', true);
+            translate(this.list, 0, -Math.max(0, el.offsetTop - ROOM));
+            if (line.focus) {
+                line.focus();
             }
         }
     }

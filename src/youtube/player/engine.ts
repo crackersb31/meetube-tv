@@ -5,7 +5,7 @@
 // a seek that sticks is nudged on.
 
 import { nativeLayer, oldEngine } from '../core/platform.js';
-import { Drm, Format, Sabr, Streams } from '../api/streams.js';
+import { Drm, Format, reachOf, Sabr, Streams } from '../api/streams.js';
 import { APPEND_REFUSED, note, noteOnce, ranges } from './play-log.js';
 import { OFF_START_S, Pipeline, setLength, setLengthSoon } from './pipeline.js';
 import { bufferedOf, durationOf, pace, seekVideo, timeOf, toContent } from './pace.js';
@@ -91,7 +91,91 @@ export interface Engine {
      * out leaves the browser trying to connect, and the first requests after the line's return queued behind those:
      * 11 s once, on the TV 2026-11-15). Off: asked again from where it is (ask false: not yet, a jump follows) */
     wait?(on: boolean, ask?: boolean): void;
+    /** Where its last media request that YouTube refused (HTTP 403) began in the video (s; -1: none): the guest's
+     * engine (dash.ts), for the refusal past a point that some lines get (api/streams.ts guestCut) */
+    refusedAt?: number;
+    /** How many renewals of its URLs (renew) came before the request refused at refusedAt was made (0: it was made with
+     * the URLs it started with): a refusal of URLs taken after the first refusal is told apart from one of a request
+     * still on its way with the old ones, or a plain expiry */
+    refusedBy?: number;
+    /** The formats its tracks hold now, the video's and the sound's (a switch asked but not placed yet: the old ones) */
+    holding?(): Format[];
+    /** Under its hold (wait) for a handover in place (own-player.ts handOverOrSwitch): a switch of format asked and not
+     * placed yet given up, with its own requests, which wait does not stop, the tracks going on with what they hold
+     * (holding); one under way (the old format's data removed) let finish, then held */
+    settleSwitches?(): void;
+    /** Stops and hands its pipeline over as it plays, for another engine to go on loading into it (sabr-engine.ts
+     * takeOver): nothing paused, emptied or sought, and what each track has whole in its buffer told by segment. null
+     * where it cannot now (a seek, a start's or a seek's window, a switch of format, room being made: the caller may
+     * ask again), the engine then untouched */
+    handOver?(): Handover | null;
 }
+
+/** A segment a track has whole in its buffer, as a handover tells it (Engine.handOver): its number (SABR's: 1 for a
+ * format's first, its index's order), its times (ms) and bytes */
+export interface HandedPiece {
+    num: number;
+    startMs: number;
+    endMs: number;
+    size: number;
+}
+
+/** A pipeline handed over as it plays (Engine.handOver): the pipeline, and for each track (video, audio) its format,
+ * its whole segments in the buffer, its last segment's number (0: not known) */
+export interface Handover {
+    pipe: Pipeline;
+    tracks: { format: Format; pieces: HandedPiece[]; last: number }[];
+}
+
+/** Whether a and b are the same format (a track's copies, the plain sound, its stable-volume copy and its Voice boost
+ * copy, may share an itag: their tags tell them apart) */
+export function sameFormat(a: Format, b: Format): boolean {
+    return a === b || a.itag === b.itag && a.lmt === b.lmt && a.xtags === b.xtags;
+}
+
+/** A handover's segments may be told to the server only where they are those of the format playing on: a format of
+ * the same codec as the one handed over (the TV's Media Source has no changeType: a buffer keeps its codec), the same
+ * itag first, else the one nearest it in quality (at or below first) among those of its exact type; null: none fits
+ * (the player then starts anew by the other way: own-player.ts handOverTo) */
+export function handoverFormat(playing: Format, offered: Format[]): Format | null {
+    var best: Format | null = null;
+    for (var i = 0; i < offered.length; i++) {
+        var f = offered[i];
+        if (f.mime !== playing.mime) {
+            continue;
+        }
+        if (f.itag === playing.itag) {
+            return f;
+        }
+        if (!best || nearer(f, best, reachOf(playing))) {
+            best = f;
+        }
+    }
+    return best;
+}
+
+/** Whether a is nearer in quality to h than b (lines as the player counts them: reachOf): at or below it before above
+ * it, then the closer */
+function nearer(a: Format, b: Format, h: number): boolean {
+    var ra = reachOf(a);
+    var rb = reachOf(b);
+    if (ra <= h !== rb <= h) {
+        return ra <= h;
+    }
+    return Math.abs(ra - h) < Math.abs(rb - h);
+}
+
+/** Whether the time span start-end (s) is in the buffer whole: within one buffered range (SLACK_S at each end: the
+ * index's times and the media's own differ by a frame at most) */
+export function wholeIn(b: TimeRanges, start: number, end: number): boolean {
+    for (var i = 0; i < b.length; i++) {
+        if (b.start(i) <= start + SLACK_S && b.end(i) >= end - SLACK_S) {
+            return true;
+        }
+    }
+    return false;
+}
+var SLACK_S = 0.05;
 
 /** An engine playing a live stream, as the player asks it beyond Engine: its own (live-engine.ts), and the Android
  * app's video layer's where that plays one (which says so by `live`: native.ts). edge and oldest: the stream's head

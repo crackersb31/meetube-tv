@@ -33,10 +33,24 @@ export interface Tries {
     roomPlayed: number;
     /** Its streams asked again at once, unsaid, after YouTube's first trouble in it (own-player.ts load: once a start) */
     quickAgain: boolean;
+    /** Where the guest's media was first refused in it (s, Engine.refusedAt; -1: not): refused there again after new
+     * URLs, it is the refusal past a point some lines get (api/streams.ts guestCut) */
+    refusedAt: number;
+    /** How many renewals of the engine's URLs came before that first refused request (Engine.refusedBy) */
+    refusedUrls: number;
+    /** A jump was made in it (own-player.ts jumpTo), and where its picture first moved (s; -1: not yet): a playback
+     * that went past a refusal point by playing, not by a jump, tells that the point no longer holds (guestCutPassed) */
+    jumped: boolean;
+    from: number;
+    /** It went on by the account's streams in the guest's pipeline as it played (own-player.ts handOverTo): no start
+     * anew, so not one the account's way is learned from (api/streams.ts switchedToSabr) */
+    handedOver: boolean;
+    /** The decoder or the pipeline failed in it ('media'): its pipeline is not handed over (handsOverInPlace) */
+    mediaFailed: boolean;
 }
 
 export function noTries(): Tries {
-    return { renewedAt: 0, inPlaceAt: 0, lostRenewals: 0, lostTriedAt: 0, retries: 0, youtubeAt: 0, quickAgain: false, renewing: false, switched: false, kinds: {}, unstarted: {}, roomAt: -1, roomTried: false, roomPlayed: 0 };
+    return { renewedAt: 0, inPlaceAt: 0, lostRenewals: 0, lostTriedAt: 0, retries: 0, youtubeAt: 0, quickAgain: false, refusedAt: -1, refusedUrls: 0, jumped: false, from: -1, handedOver: false, mediaFailed: false, renewing: false, switched: false, kinds: {}, unstarted: {}, roomAt: -1, roomTried: false, roomPlayed: 0 };
 }
 
 /** Tries a start may take for a lost line alone (within againMs of the last renewal): beyond them a line that keeps
@@ -221,6 +235,9 @@ export interface Failing {
     /** How long YouTube alone has been failing the video on a line that answers (ms, this failure noted; 0: it is
      * not: Tries.youtubeAt) */
     youtubeFor: number;
+    /** The guest's media refused where this TV's line is known to be refused (api/streams.ts guestCutAt), on a line
+     * that answers: new URLs would be refused there alike */
+    cut?: boolean;
 }
 
 /** The fallback ladder for a failure (why): expired URLs are renewed in place, once, else from the same position via
@@ -228,6 +245,8 @@ export interface Failing {
  * frozen with media buffered ('frozen'), again only RENEW_AGAIN_MS after the last or after a lost line (renewal); the
  * network giving no answer after a lost line is renewed the same way (the other method has no line either; the new
  * start waits for it).
+ * The guest's media refused where this TV's line is known to be refused past a point (cut) takes the other method at
+ * once.
  * A failure of the video's in this player (cause: the decoder, a format, a frozen picture, YouTube's refusal, its
  * HTTP 403 on a line that holds) tries another codec of the same streams (not for a 403: no codec helps), then the
  * other method, once; then it gives up.
@@ -239,6 +258,10 @@ export function nextStep(why: string, f: Failing): Step {
     var expired = why === 'expired';
     if (expired && f.renewing) {
         return 'wait';
+    }
+    // (a refusal past the point this TV's line is refused at: the other way at once, no renewal refused alike first)
+    if (expired && f.cut && f.switchable && f.playing) {
+        return 'switch';
     }
     var of = cause(why, f.line);
     // (nothing known of the line right now, but YouTube alone has been failing: the probe found the line to answer,
@@ -273,4 +296,56 @@ export function nextStep(why: string, f: Failing): Step {
         return 'switch';
     }
     return over ? 'giveUp' : 'retry';
+}
+
+/** A refusal at the same place after new URLs is this near the first (s of the video): the same request's bytes */
+export var REFUSED_SAME_S = 3;
+/** A handover in place needs this much buffered ahead of the playhead (s): what the picture plays on while the
+ * account's streams are asked for and their first media comes */
+export var HANDOVER_AHEAD_S = 3;
+
+/** A failure at the ladder's switch, for handsOverInPlace */
+export interface HandoverCase {
+    /** The engine playing is the player's own guest engine (dash.ts): not SABR's, a live stream's, a copy-protected
+     * video's (drm-engine.ts) nor Android's own player's */
+    guestDash: boolean;
+    why: string;
+    /** Where its refused request began (s; -1: not known) */
+    refusedAt: number;
+    /** Where the first refusal of this playback began (s; -1: none: Tries.refusedAt) */
+    firstAt: number;
+    /** The refused request was made with URLs taken after that first refusal (a renewal in place: Engine.refusedBy
+     * past Tries.refusedUrls), not one still on its way with the old ones */
+    renewed: boolean;
+    /** This TV's own playback showed the refusal past a point before, near refusedAt (api/streams.ts guestCutAt) */
+    knownCut: boolean;
+    /** The line answers: neither down nor just lost, seen to answer */
+    answers: boolean;
+    /** The decoder or the pipeline failed in this playback (Tries.mediaFailed) */
+    mediaFailed: boolean;
+    /** The picture moves, no seek on its way */
+    moving: boolean;
+    /** Buffered ahead of the playhead (s) */
+    aheadS: number;
+}
+
+/** Whether the ladder's switch to the account's streams is made in place, the account's engine going on in the
+ * guest's pipeline (own-player.ts handOverOrSwitch), rather than as a start anew: only for the refusal past a point
+ * some lines get (api/streams.ts guestCut), never otherwise. All of: the guest's own engine plays; its media request
+ * was refused (HTTP 403, 'expired'); the new URLs of a renewal were refused again near the same place in the video
+ * (REFUSED_SAME_S), or this TV's own playback showed that refusal near there before (knownCut: no renewal then); the
+ * line answers; no decoder failure in this playback; the picture moves with HANDOVER_AHEAD_S buffered ahead. Any
+ * other way to the switch (a decoder's failure, a stall, YouTube's trouble, copy protection, a start that never
+ * moved, the account's way to the guest's, a live stream) is the switch as ever. (Formats of the same codecs on the
+ * account's side are the last condition, known once its streams are in: handOverTo) */
+export function handsOverInPlace(c: HandoverCase): boolean {
+    return refusedPastPoint(c) && !c.mediaFailed && c.moving && c.aheadS >= HANDOVER_AHEAD_S;
+}
+
+/** Whether a failure is the refusal past a point itself, as handsOverInPlace's first conditions (what api/streams.ts
+ * guestCutSeen learns): the guest's own engine refused ('expired'), again near the same place after new URLs or near
+ * where this TV knows it, on a line that answers */
+export function refusedPastPoint(c: HandoverCase): boolean {
+    var again = c.firstAt >= 0 && c.renewed && Math.abs(c.refusedAt - c.firstAt) <= REFUSED_SAME_S;
+    return c.guestDash && c.why === 'expired' && c.refusedAt >= 0 && (again || c.knownCut) && c.answers;
 }

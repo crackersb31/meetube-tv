@@ -18,7 +18,7 @@
 
 import { LAYOUT_HEIGHT, LAYOUT_WIDTH, outsideBox, SHORTS_ROUND, toggleClass } from '../core/dom.js';
 import { Format, kindOf, Live, Sabr, Streams } from '../api/streams.js';
-import { jumpTarget, Licence, LivePlays, NativeHook } from '../player/engine.js';
+import { jumpTarget, Licence, LivePlays, NativeHook, sameFormat } from '../player/engine.js';
 import { NATIVE_FAILED, NATIVE_OFF, note } from '../player/play-log.js';
 
 /** The shell's player (NativeVideo.java: its Bridge). Every frame of the web view can call it, youtube.com's too, so
@@ -306,15 +306,10 @@ function sentBySabr(f: Format): Sent {
     return out;
 }
 
-/** Whether a and b are the same format (a track's copies share an itag: their tags tell them apart) */
-function same(a: Format, b: Format): boolean {
-    return a === b || a.itag === b.itag && a.lmt === b.lmt && a.xtags === b.xtags;
-}
-
 /** Where f is in list (-1: not) */
 function indexOf(list: Format[], f: Format): number {
     for (var i = 0; i < list.length; i++) {
-        if (same(list[i], f)) {
+        if (sameFormat(list[i], f)) {
             return i;
         }
     }
@@ -591,7 +586,7 @@ export class NativeEngine implements LivePlays {
         }
         // (a live stream's formats are known by their itag alone, as the page's own live engine knows them)
         var live = this.live;
-        var alike = function (a: Format, b: Format): boolean { return live ? a.itag === b.itag : same(a, b); };
+        var alike = function (a: Format, b: Format): boolean { return live ? a.itag === b.itag : sameFormat(a, b); };
         // (the account's streams: a live stream's alone, by new ones of the same kind, as the page's own engine)
         var had = this.s.sabr;
         if (active !== this || !!had !== !!sabr || had && !live || !alike(this.videos[this.v], video) || !alike(this.audios[this.a], audio)) {

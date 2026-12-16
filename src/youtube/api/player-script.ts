@@ -10,8 +10,10 @@
 // that function the call that computes the new n. The script runs in a
 // worker (window stubbed) with one line appended that exposes that call via
 // messages. In a page frame it blocks the app ~1.8 s on the TV; in a worker
-// only ~0.2 s. The worker holds ~45 MB, so it is dropped IDLE_MS after the
-// last use, or after the player closed if that is later (holdScript). In a
+// only ~0.2 s. The worker holds ~45 MB: on a TV with little memory it is
+// dropped IDLE_MS after the last use, or after the player closed if that is
+// later (holdScript); on any other it stays while the app is in front, and is
+// dropped IDLE_MS after the app left the screen (keepsScript, idles). In a
 // script without that shape the line appended uses the script's stream URL
 // builder, found and called as yt-dlp's solver does it
 // (urlBuilders). If both fail, it is the code yt-dlp's solver makes to
@@ -26,6 +28,7 @@
 import { getText } from '../core/http.js';
 import { oldEngine } from '../core/platform.js';
 import { load, save } from '../core/store.js';
+import { note } from '../player/play-log.js';
 import { answer, forgetTvPage, tvPage, youtubePage } from './youtube.js';
 
 export interface PlayerScript {
@@ -48,7 +51,7 @@ interface NTransform {
     b: number;
 }
 
-/** The worker is dropped this long after its last use */
+/** The worker is dropped this long after its last use (where it is dropped at all: idles) */
 var IDLE_MS = 60000;
 /** Give up if the script has not run by then */
 var RUN_MS = 20000;
@@ -100,6 +103,8 @@ var worker: Worker | null = null;
 var idleTimer = 0;
 /** The player is open: the script is not dropped (holdScript) */
 var held = false;
+/** Whether this TV has the memory to keep the script while the app is in front (keepsScript; null: not told) */
+var roomy: (() => boolean) | null = null;
 var kept: { file: string; code: string }[] = load<{ file: string; code: string }[]>(KEPT_KEY) || [];
 var built: { file: string; names: string[] }[] = load<{ file: string; names: string[] }[]>(BUILDERS_KEY) || [];
 
@@ -116,6 +121,7 @@ export function playerScript(): Promise<PlayerScript> {
     clearTimeout(idleTimer);
     if (!script) {
         fetchEarly();
+        var began = Date.now();
         var made: Promise<PlayerScript> = script = classicScript().then(function (c) {
             var file = c.build + '/' + CLASSIC + '.js';
             return scriptAt(c.w, c.path).then(function (r) {
@@ -123,8 +129,14 @@ export function playerScript(): Promise<PlayerScript> {
                     throw new Error('The TV player script: ' + r.status);
                 }
                 var js = r.text;
-                var sts = stsIn(js);
-                keepSts(c.build, sts);
+                var textAt = Date.now();
+                // (the build's, kept from its first read, as playerSts takes it: the search runs through half the
+                // script's 2.6 MB, 94 ms of the page's thread on the 2017 TV at every start of the script, 2026-12-10)
+                var sts = keptSts(c.build);
+                if (!sts) {
+                    sts = stsIn(js);
+                    keepSts(c.build, sts);
+                }
                 if (!sts) {
                     // (playerSts does not read it again either)
                     stsFailedAt = Date.now();
@@ -132,7 +144,7 @@ export function playerScript(): Promise<PlayerScript> {
                 if (!sts || js.lastIndexOf(END) < 0) {
                     throw lasting('The TV player script has an unexpected shape');
                 }
-                var ran = runSoon(js, file);
+                var ran = runSoon(js, file, 'its text after ' + (textAt - began) + ' ms (' + Math.round(js.length / 1024) + ' KB), ' + (Date.now() - textAt));
                 ran.then(null, function (e: Error) {
                     if (script === made) {
                         keepFailed(e);
@@ -182,11 +194,44 @@ export function holdScript(on: boolean): void {
     }
 }
 
-/** Drop asked IDLE_MS after it ran (only that one: a script that failed meanwhile keeps its FAILED_MS) */
+/** The player tells whether this TV has the memory to keep the script while the app is in front (when: asked each
+ * time an idle end is decided, as a TV's room is learned while it plays; the player's own measure, player/room.ts
+ * smallTv, which api/ does not read). Where it has, the app's leaving the screen drops the script IDLE_MS on (its
+ * memory is another app's to have) and its coming back keeps it again; a TV without is left to its idle minute, which
+ * the app's leaving or coming back does not start anew */
+export function keepsScript(when: () => boolean): void {
+    roomy = when;
+    document.addEventListener('visibilitychange', function () {
+        if (script && !held && when()) {
+            clearTimeout(idleTimer);
+            idleFrom(script);
+        }
+    });
+}
+
+/** Whether the script is dropped after idling: on a TV with little memory, and on any once the app has left the
+ * screen. In front on a TV with room it stays: dropped after IDLE_MS, every start made a minute or more after the
+ * last use ran it again, about 2.4 s more before the first media request (on the TV, 2026-12-08: that request left
+ * 3.0 s after the start against 0.56 s with the script at hand), unless a tile's loading ahead had begun it. Its
+ * memory is held anyway whenever a video plays, when the TV has the least to spare */
+function idles(): boolean {
+    return idlesWhen(roomy ? roomy() : null, document.hidden);
+}
+
+/** idles' rule: roomy as the player told it (null: not told), hidden: the app is not on the screen */
+export function idlesWhen(roomy: boolean | null, hidden: boolean): boolean {
+    return !roomy || hidden;
+}
+
+/** Drop asked IDLE_MS after it ran, where it is dropped (idles; only that one: a script that failed meanwhile keeps
+ * its FAILED_MS) */
 function idleFrom(asked: Promise<PlayerScript>): void {
     asked.then(function () {
         if (script === asked && !held) {
             clearTimeout(idleTimer);
+            if (!idles()) {
+                return;
+            }
             idleTimer = setTimeout(function () {
                 if (script === asked) {
                     drop();
@@ -223,8 +268,7 @@ export function playerSts(): Promise<number> {
         }
         if (!stsAsked) {
             var asked = stsAsked = classicScript().then(function (c) {
-                var known = load<{ build: string; sts: number }>(STS_KEY);
-                return known && known.build === c.build ? known.sts : scriptAt(c.w, c.path).then(function (r) {
+                return keptSts(c.build) || scriptAt(c.w, c.path).then(function (r) {
                     var sts = r.status === 200 ? stsIn(r.text) : 0;
                     if (!sts) {
                         throw lasting('The TV player script: no signature timestamp');
@@ -243,10 +287,15 @@ export function playerSts(): Promise<number> {
     });
 }
 
+/** The signature timestamp kept for build (0: none kept, or another build's) */
+function keptSts(build: string): number {
+    var known = load<{ build: string; sts: number }>(STS_KEY);
+    return known && known.build === build && known.sts || 0;
+}
+
 /** Keeps build's signature timestamp (none: nothing; written only when it changed) */
 function keepSts(build: string, sts: number): void {
-    var known = load<{ build: string; sts: number }>(STS_KEY);
-    if (sts && !(known && known.build === build && known.sts === sts)) {
+    if (sts && keptSts(build) !== sts) {
         save(STS_KEY, { build: build, sts: sts });
     }
 }
@@ -305,8 +354,24 @@ function keepFailed(e: Error): void {
 /** run() a tick later, so /player is asked first (the search and the worker's start block a while). A function of its
  * own: inside playerScript the waiting closure would share n()'s scope, keeping the script's text (2.5 MB) alive as
  * long as the script is cached */
-function runSoon(js: string, file: string): Promise<Transform> {
-    return new Promise<void>(function (ok) { setTimeout(ok, 0); }).then(function () { return run(js, file); });
+function runSoon(js: string, file: string, told: string): Promise<Transform> {
+    return new Promise<void>(function (ok) { setTimeout(ok, 0); }).then(function () {
+        var from = Date.now();
+        var ran = run(js, file);
+        var handed = Date.now();
+        return timed(ran, file + ': ' + told + ' + ' + (handed - from) + ' ms of the page\'s thread to read it and to hand it to a worker', handed);
+    });
+}
+
+/** The play log's line of a script's start once it runs: where its time went (said: its text's, and what the page's
+ * own thread gave, to read the text once it came and, a tick later, to find its transform and hand it to a worker;
+ * from: when it was handed over). The first start by the account's streams of a run waits for all of it (2.3 s of it
+ * the run, on the 2017 TV); a function of its own, so that what waits keeps nothing of the script's text */
+function timed(ran: Promise<Transform>, said: string, from: number): Promise<Transform> {
+    return ran.then(function (n) {
+        note('player script', said + ', run there in ' + (Date.now() - from) + ' ms');
+        return n;
+    });
 }
 
 /** The script running in its worker with its transform. The solver job's code kept for this script comes first: it
@@ -379,14 +444,25 @@ function solved(file: string): Promise<string> {
     });
 }
 
+/** The worker a script runs in, before the script: it takes the script's parts by message, joins them and runs them.
+ * With the script in the worker's own Blob the page's thread made the browser's copy of it: for YouTube's 2.6 MB,
+ * 88 ms and a frame of 90 ms on the 2017 TV, against 25 ms and no frame over 40 ms this way, the run over 0.1 s
+ * sooner (2026-12-10, twice each in turn, the app idle on Home) */
+var BOOT = 'self.onmessage=function(e){self.onmessage=null;(0,eval)(e.data.join(""))};';
+
 /** Run a script (in parts) that sets self.__meetubeN in a worker and call the transform by message (checked to actually
  * change an n) */
 export function startTransform(parts: string[]): Promise<Transform> {
     removeWorker();
-    // (webOS TV 2.x's engine: promise.js first, as in the app, its own Promise too early for YouTube's code)
-    var first = oldEngine() ? [(window as unknown as { meetubePromise: string }).meetubePromise] : [];
-    var url = URL.createObjectURL(new Blob(first.concat([STUB], parts, [TAIL]), { type: 'text/javascript' }));
+    // (webOS TV 2.x's engine: promise.js first, as in the app, its own Promise too early for YouTube's code; and the
+    // script in the worker's own Blob as it always was there: the other way is not measured on those engines)
+    var old = oldEngine();
+    var whole = (old ? [(window as unknown as { meetubePromise: string }).meetubePromise] : []).concat([STUB], parts, [TAIL]);
+    var url = URL.createObjectURL(new Blob(old ? whole : [BOOT], { type: 'text/javascript' }));
     var w = worker = new Worker(url);
+    if (!old) {
+        w.postMessage(whole);
+    }
     var asked: { [id: number]: (reply: { v?: string; error?: string; worker?: boolean }) => void } = {};
     var asks = 0;
     var started = false;

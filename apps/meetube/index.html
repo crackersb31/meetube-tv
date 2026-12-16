@@ -42,6 +42,41 @@
 <!-- webOS TV 1.x's engine has only the draft Media Source (WebKitMediaSource): old-mse.js gives it the standard's shape
      there, and is never loaded anywhere else -->
 <script>if (!window.MediaSource && window.WebKitMediaSource) { document.write('<script src="old-mse.js"><\/script>'); }</script>
-<script src="app.js"></script>
+<!-- The first screen's letters asked for now, before the app's script is read: the fonts of the look in use at the last
+     start, as the app kept them for this (src/youtube/ui/theme.ts keepStartFonts: a font's faces where the app writes
+     them itself, and what to ask for). Found by the first layout, a font's file was taken in only after it, and the
+     whole first screen was styled and laid out a second time before its first frame. After the youtube.com page's
+     tag: before it that page came 0.3 s later (a script here waits for the stylesheets, and the tags after it with
+     it). Nothing kept: the look as it comes, YouTube's Roboto. Nothing where the engine has no FontFaceSet (webOS TV
+     1.x-2.x); a font that does not come is found missing by the layout, as before -->
+<script>
+  (function () {
+      try {
+          var set = document.fonts;
+          if (!set || !set.load) {
+              return;
+          }
+          var kept = JSON.parse(window.localStorage.getItem('meetube.v1.youtube.startFonts') || 'null') ||
+              { css: '', fonts: ["400 1em 'Roboto'", "500 1em 'Roboto'", "700 1em 'Roboto'"] };
+          if (kept.css) {
+              var faces = document.createElement('style');
+              faces.id = 'by-faces';
+              faces.textContent = kept.css;
+              document.head.appendChild(faces);
+          }
+          for (var i = 0; i < kept.fonts.length; i++) {
+              set.load(kept.fonts[i], 'a').then(null, function () { return undefined; });
+          }
+      } catch (e) {
+          // (no storage, or a note that does not read: nothing asked for ahead)
+      }
+  })();
+</script>
+<!-- The app's script. On a webOS TV with a Chrome engine (webOS TV 3 and later) it comes as two: app-start.js, with
+     what a start of the app runs, and app-rest.js, which the app reads once its first screen is shown
+     (tools/split.mjs, src/youtube/core/rest.ts): the 2017 TV reads a script at 88 ms per 1,000 functions before its
+     first line runs, and a start runs a tenth of them. Everywhere else it comes whole, as app.js (the same program:
+     the Android app, webOS TV 1.x-2.x's old engine, a browser) -->
+<script>document.write('<script src="' + (/Web0S/.test(navigator.userAgent) && /Chrome\//.test(navigator.userAgent) ? 'app-start.js' : 'app.js') + '"><\/script>');</script>
 </body>
 </html>

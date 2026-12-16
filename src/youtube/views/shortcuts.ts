@@ -20,7 +20,7 @@ import { digit, KEY } from '../core/keys.js';
 import { holding, takesPointer } from '../core/pointer.js';
 import { Page, SubChannel, Video } from '../api/feed.js';
 import { Shortcut, ShortcutTarget } from '../api/prefs.js';
-import { clashes, EVERYWHERE, isJump, jumping, keyName, PLAYER, removeShortcut, resetShortcuts, SCREENS, setJumping,
+import { askKeys, bindable, clashes, EVERYWHERE, isJump, jumping, keyName, PLAYER, removeShortcut, resetShortcuts, SCREENS, setJumping,
     setShortcut, shortcutAt, shortcutKeys, shortcutOf, shortcuts, targetAction } from '../api/shortcuts.js';
 import { Pager } from '../ui/pager.js';
 import { Pills } from '../ui/pills.js';
@@ -286,7 +286,7 @@ export class ShortcutPrompt {
     }
 
     close(): void {
-        this.step = '';
+        this.goTo('');
         setShown(this.el, false);
     }
 
@@ -320,7 +320,7 @@ export class ShortcutPrompt {
             this.close();
             return;
         }
-        if (!keyName(code)) {
+        if (!bindable(code)) {
             this.askKey(code >= KEY.LEFT && code <= KEY.DOWN || code === KEY.OK || code === KEY.HOLD ?
                 tr('The arrows and OK move around the app. Press another button.') : tr('That button cannot be a shortcut. Press another one.'));
             return;
@@ -401,9 +401,18 @@ export class ShortcutPrompt {
         this.done();
     }
 
+    /** The prompt at step ('' none): on Android every button reaches the app while its button is asked for, but the
+     * system's own (api/shortcuts.ts askKeys) */
+    private goTo(step: string): void {
+        if ((step === 'key') !== (this.step === 'key')) {
+            askKeys(step === 'key');
+        }
+        this.step = step;
+    }
+
     /** Shows step with its heading and summary, its buttons cleared */
     private show(step: string, heading: string, summary: string): void {
-        this.step = step;
+        this.goTo(step);
         // (loaded once first shown)
         setSrc(this.picture, 'shortcuts.png');
         setText(this.heading, heading);

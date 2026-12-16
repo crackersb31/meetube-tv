@@ -74,6 +74,32 @@ export interface AndroidShell {
      * empty. Missing in shells built before it */
     keep?(key: string, value: string | null, token: string): void;
     kept?(token: string): string;
+    /** The buttons the remote's codes and the web view's do not name that reach the page: while asking (a shortcut's
+     * button is asked for: Settings › Shortcuts) every one but the system's own, else those of codes (those with a
+     * shortcut, commas between), as api/shortcuts.ts ANDROID_KEY + its Android key code, or SCAN_KEY + its scan code
+     * where Android knows no key for it. Missing in shells built before it */
+    takeKeys?(asking: boolean, codes: string): void;
+    /** Android's name of a key code (KeyEvent.keyCodeToString: "KEYCODE_MEDIA_RECORD"; a number for one it does not
+     * name). Missing in shells built before it */
+    keyCodeName?(key: number): string;
+    /** MeeTube's cards on the TV's home screen made these (api/home-cards.ts), in JSON: each its kind ('continue', 'next',
+     * 'new', 'later'), the video's id, title and channel, where it stopped and its length (s), when it was made one (ms);
+     * for Android TV's Play Next (Android 8+) or the recommendation row before (android/.../HomeCards.java), written by
+     * the shell off the page's thread. Missing in shells built before it */
+    homeCards?(cards: string): void;
+    /** MeeTube's own rows on the TV's home screen made these (api/home-rows.ts), in JSON: each its key (what it opens: the
+     * section 'subscriptions' or 'home', or a page's browse id), its name and its videos (id, title, channel, length in
+     * s), or gone for one the viewer took away; Android TV 8+'s
+     * app channels (android/.../HomeCards.java rows), written off the page's thread. Missing in shells built before it */
+    homeRows?(rows: string): void;
+    /** The page the shell runs with no screen to ask for the home screen's rows anew (home-job.ts) has done: the shell
+     * lets it go (failed: what its requests that failed said, '' none, for Android's log); and the rows the home
+     * screen shows, their keys as JSON. Only that page's shell has them */
+    jobDone?(failed: string): void;
+    rowsOnScreen?(): string;
+    /** What a card or a row's name on the home screen was opened with, "watch <id> <seconds>" or "page <key>", once
+     * ('' none). Missing in shells built before it */
+    homeLink?(): string;
 }
 
 /** webOS TV 1.x-2.x's old engine: promise.js stood in for its Promise and marked it (never where the engine names its

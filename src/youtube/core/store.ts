@@ -15,7 +15,7 @@ var PREFIX = 'meetube.v1.';
  * language in use, the logo last seen, the accounts' list), so that both are as a power cut left them, together; and
  * what the app makes anew (caches, measurements, pictures) */
 export var COPIED = ['youtube.prefs', 'youtube.recentSearches', 'youtube.lastVideo', 'youtube.looked', 'youtube.channelCaptions',
-    'youtube.reminders', 'youtube.lounge', 'youtube.deviceId'];
+    'youtube.reminders', 'youtube.channelSpeeds', 'youtube.videoSpeeds', 'youtube.homeCards', 'youtube.lounge', 'youtube.deviceId'];
 /** The copy's mark that it was made: from then on it is whole, a key it lacks one removed */
 var MADE = 'meetube.copy';
 

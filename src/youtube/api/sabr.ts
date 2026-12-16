@@ -464,6 +464,12 @@ export function umpParts(b: Uint8Array): { type: number; data: Uint8Array }[] {
 var MEDIA_HEADER = 20;
 var MEDIA = 21;
 var MEDIA_END = 22;
+/** (for the worker that joins a segment's media: api/sabr-stream.ts) */
+export { MEDIA_HEADER, MEDIA, MEDIA_END };
+/** A segment's media joined into one part by a worker (api/sabr-stream.ts), in a buffer of its own: the part's type,
+ * its length in the 5-byte form (which YouTube uses for no part under 256 MB) and the segment's id come first, this
+ * many bytes. Such a part is taken as it is, its media not copied again (readers count from a view's offset) */
+export var JOINED_HEAD = 7;
 var LIVE_METADATA = 31;
 var NEXT_REQUEST_POLICY = 35;
 var FORMAT_INITIALIZATION_METADATA = 42;
@@ -627,8 +633,12 @@ export class SabrReader {
                     // (some of it handed out, then a part refused: nothing whole to tell)
                     delete this.open[data[0]];
                 } else if (done) {
+                    var one = done.pieces.length === 1 ? done.pieces[0] : null;
                     if (done.given > 0) {
                         done.segment.streamed = done.given;
+                    } else if (one && one.byteOffset === JOINED_HEAD && one.buffer.byteLength === JOINED_HEAD + one.length) {
+                        // (joined by a worker: JOINED_HEAD)
+                        done.segment.data = one;
                     } else {
                         var whole = new Uint8Array(done.size);
                         var at = 0;

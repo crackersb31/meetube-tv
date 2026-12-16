@@ -10,12 +10,13 @@
 // open pages. Back from a video returns to where it was picked; Back in the
 // rail goes to the start page, then exits. Debug hooks live in window.__meetube (debug.ts).
 
-import { afterFrame, fadeInImages, h, isStandingBy, LAYOUT_HEIGHT, LAYOUT_WIDTH, standsBy, toggleClass } from './core/dom.js';
+import { afterFrame, atLoad, atShown, fadeInImages, h, isStandingBy, LAYOUT_HEIGHT, LAYOUT_WIDTH, standsBy, toggleClass } from './core/dom.js';
 import { lunaAsk } from './core/luna.js';
-import { screenAgain, takeScreenHdr } from './api/streams.js';
+import { screenAgain, signedAhead, takeScreenHdr } from './api/streams.js';
 import { language, setLanguage, tr } from './core/i18n.js';
 import { ASK_MS, MeeTubeKey, initKeys, isTyping, KEY, keyCame, lastKeyAt, ownPress, setActive, setHoldOk } from './core/keys.js';
 import { initPerf, mark, noteKey } from './core/perf.js';
+import { readRest } from './core/rest.js';
 import { dropped, watchScripts } from './core/problems.js';
 import { android, exitApp, ignorePointer, stopListening } from './core/platform.js';
 import { applyEffects, applyPip } from './android/effects.js';
@@ -23,7 +24,7 @@ import { initPointer, Layer, takesPointer } from './core/pointer.js';
 import { initScreenSaver } from './core/screensaver.js';
 import { initDim, touched as dimTouched } from './ui/dim.js';
 import { load, save } from './core/store.js';
-import { Retries } from './core/time.js';
+import { readTwelveHour, Retries } from './core/time.js';
 import { View } from './core/view.js';
 import { PROBLEM, toast, toastDark } from './ui/toast.js';
 import { glow } from './ui/glow.js';
@@ -37,6 +38,7 @@ import { followPicture } from './ui/tint.js';
 import { freshGuideNames, guideNames } from './api/guide.js';
 import { forgetLooks, visited } from './api/looked.js';
 import { forgetChannelCaptions } from './api/channel-captions.js';
+import { forgetKeptSpeeds } from './api/speeds.js';
 import { remindersAnew, tellAgain, tellReminders } from './api/reminders.js';
 import { forgetKept, pruneKept } from './api/kept-pages.js';
 import { prepareNames } from './api/languages.js';
@@ -44,7 +46,7 @@ import { ownerIs, ownKey, prefs, setPref, Shortcut, ShortcutTarget } from './api
 import { forgetRecentSearches } from './api/suggest.js';
 import { takeOldSignIn } from './api/oldapp.js';
 import { checkAgain, checkVersion } from './api/update.js';
-import { keyName, PLAYER, runsOver, SCREENS, shortcutAt } from './api/shortcuts.js';
+import { bindable, passShortcutKeys, PLAYER, releaseKeys, runsOver, SCREENS, shortcutAt } from './api/shortcuts.js';
 import { forgetSaves, run, Subscribe, watchInfo } from './api/watch.js';
 import { forgetRows, keepRows, keptFor, keptRows } from './api/kept-rows.js';
 import { account, guestChosen, Identity, isBrand, lastAccount, NO_TOKEN, onAccountChange, useGuest, useIdentity } from './api/youtube.js';
@@ -53,6 +55,8 @@ import { aiDue, aiWhy, keepCount, setAiChannel, watchList } from './api/aislist.
 import { channelOf, FilterScreen, hidesChannels, manyChannels, toggleFilters, toggleShorts } from './api/filters.js';
 import { ListQueue } from './player/list-queue.js';
 import { OwnPlayer } from './player/own-player.js';
+import { cardOf, cardsLeft, cardsShown, hasHomeCards } from './api/home-cards.js';
+import { addRow, hasHomeRows, homeFrom, isRow, LATER, removeRow, rowPage, rowsAnew, rowsDue } from './api/home-rows.js';
 import { forgetPages, openPages } from './api/page-store.js';
 import { cancelPreload, firstStreams, preloadVideo, startSoon } from './player/preload.js';
 import { TilePreview } from './player/preview.js';
@@ -96,6 +100,8 @@ var stage = h('div', 'bd-stage');
 applyTheme(prefs().theme);
 setAutoHide(prefs().autoHide, prefs().autoHideLeft, prefs().autoHideTop);
 hideClasses();
+// The times of day in 12 or 24 hours as the profile in front has it (Settings › Screens › Time format)
+readTwelveHour(function () { return prefs().clock12; });
 /** Screens that are one YouTube browse page: Library and the topic pages from the TV app's rail (/guide). Films are
  * left out: mostly paid films, which the app's player cannot play */
 var BROWSE: { [id: string]: { label: string; browseId: string } } = {
@@ -209,6 +215,12 @@ var clockTried: string | null = null;
  * (START_LATEST_MS at most), or at once when a video is picked: its start blocks this app's thread for seconds,
  * stalling pictures and keys */
 var IDLE_START_MS = 2000;
+/** YouTube's player script is begun ahead of the first video once the first screen has stood drawn this long with no
+ * key (whenScreenRests' sooner): after the start's own work, the fresh rows drawn 1.9-2.2 s after the app's start on
+ * the 2017 TV. Not sooner: its 2 s in a worker take the TV from the start. Begun as the first screen stood drawn
+ * (1.0 s) or as the app started, the app was first seen at 1.37-1.85 s, against 1.08-1.12 s (2026-12-10, three
+ * starts each in turn with the release) */
+var SCRIPT_REST_MS = 1200;
 var START_LATEST_MS = 15000;
 /** A video tile focused this long is preloaded (Settings: Videos start sooner; each costs a request and a parse on
  * this app's thread) */
@@ -1274,7 +1286,15 @@ function pageView(p: Page, known?: KnownChannel): Screen {
     if (!sub) {
         o.tiles = 'other';
     }
-    return new FeedView(function (renew) { return keptPage(p, renew); }, texts, openTile, sub ? channelGrid(o) : o);
+    return new FeedView(function (renew) {
+        var got = keptPage(p, renew);
+        // (Android: Watch later's first videos as cards on the TV's home screen, a page that is a row there as that
+        // row, once drawn)
+        if (hasHomeCards() && (p.browseId === LATER || isRow(p.browseId))) {
+            got.then(function (rows) { afterFrame(function () { homeFrom(p.browseId, rows, notWatched); }); }, function (e) { dropped('home screen', p.browseId, e); });
+        }
+        return got;
+    }, texts, openTile, sub ? channelGrid(o) : o);
 }
 
 /** The page built ahead of OK on its tile (one at a time): fetched as pageAhead does once the focus has rested there,
@@ -1472,10 +1492,29 @@ function yourFeed(name: string, load: () => Promise<Rows>, guestRows?: boolean):
                 if (id.indexOf(NO_TOKEN) < 0) {
                     setTimeout(function () { keepRows(name, id, rows); }, 0);
                 }
+                // (Android: what the TV's home screen has of it, once drawn)
+                if (hasHomeCards()) {
+                    afterFrame(function () { homeFrom(name, rows, notWatched); });
+                }
                 return rows;
             });
         });
     };
+}
+
+/** A video not watched here since YouTube last said (its rows say so only once they are fetched again): what
+ * Subscriptions' New cards on the TV's home screen leave out (api/home-rows.ts homeFrom) */
+function notWatched(v: Video): boolean {
+    return watchedAt(v.id) < 0;
+}
+
+/** A row's videos asked for the TV's home screen's sake (api/home-rows.ts: a row grown old as the app goes to the
+ * background, a row the viewer just made): one request, its section's or its page's, taken as one loaded in the app
+ * is (homeFrom) */
+function homeAsk(key: string): Promise<void> {
+    return rowPage(key).then(function (rows) {
+        homeFrom(key, rows, notWatched);
+    }, function (e) { dropped('home rows', key, e); });
 }
 
 /** A feed's stored rows (null: none), and whether they belong to the account YouTube's app used last */
@@ -1565,12 +1604,13 @@ function mayNotAsk(): boolean {
 }
 
 /** Runs then once the current screen has its rows and visible pictures and no key was pressed for IDLE_START_MS;
- * after START_LATEST_MS at most (patient: no limit, and none of it while a video plays) */
-function whenScreenRests(then: () => void, patient?: boolean): void {
+ * after START_LATEST_MS at most (patient: no limit, and none of it while a video plays). sooner: run once on the
+ * way, when no key was pressed for SCRIPT_REST_MS (the same look: no second watch of the screen) */
+function whenScreenRests(then: () => void, patient?: boolean, sooner?: () => void): void {
     var since = Date.now();
     /** When the screen was first seen fully drawn (0: not yet) */
     var drawnAt = 0;
-    (function look(): void {
+    var look = function (): void {
         if (patient && own.busy) {
             // Not looked for under a video: on once the player closes (shownOver), the screen drawn anew
             drawnAt = 0;
@@ -1582,13 +1622,59 @@ function whenScreenRests(then: () => void, patient?: boolean): void {
         if (!drawnAt && view.settled !== false && !picturesWaiting()) {
             drawnAt = now;
         }
-        var restsAt = drawnAt ? Math.max(drawnAt, lastKeyAt()) + IDLE_START_MS : 0;
+        var quiet = drawnAt ? Math.max(drawnAt, lastKeyAt()) : 0;
+        if (sooner && drawnAt && now >= quiet + SCRIPT_REST_MS) {
+            var first = sooner;
+            sooner = undefined;
+            first();
+        }
+        var restsAt = drawnAt ? quiet + IDLE_START_MS : 0;
         if (drawnAt && now >= restsAt || !patient && now - since > START_LATEST_MS) {
             then();
         } else {
-            setTimeout(look, drawnAt ? Math.max(100, restsAt - now) : 100);
+            setTimeout(look, drawnAt ? Math.max(100, (sooner ? quiet + SCRIPT_REST_MS : restsAt) - now) : 100);
         }
-    })();
+    };
+    // The first look never inside the caller's turn: it reads the layout (picturesWaiting). Asked from the app's start
+    // code, that read had the whole first screen styled and laid out inside the script (41 + 75 ms on the 2017 TV,
+    // 2026-12-10, lab/start_trace.mjs with STACKS), before the script's end let the engine ask for the screen's
+    // pictures and the app for its fresh rows. While the page loads, the first look waits for its load (core/dom.ts
+    // atLoad): the pictures asked for hold that event, so a look before it finds them waiting anyhow. And for the TV
+    // to show the app (atShown, ~0.13 s after the load): the rest, and the moment before it (SCRIPT_REST_MS, placed
+    // after the fresh rows' drawing), count from when the screen stands before the viewer. Counted from the load,
+    // YouTube's player script was begun 0.12 s sooner and met the fresh rows' drawing in 3 of 18 launches (one frame
+    // of 350-490 ms; 1 of 24 before)
+    if (document.readyState === 'complete') {
+        setTimeout(look, 0);
+    } else {
+        atLoad(function () { atShown(look); });
+    }
+}
+
+/** What waited for the screen's rest, a step a turn of the page's thread: a key that comes waits for one step, not for
+ * all of them, and after a key the steps left wait for the screen's next rest (patient: as whenScreenRests'), so none
+ * runs under the slide the key began. In one task, the first rest's work held the page's thread for 326-374 ms on the
+ * 2017 TV (2026-12-10, three launches under the TV's Timeline), 2 s after the app was shown. Never in the caller's
+ * turn: the first step too takes a turn of its own */
+function inTurns(steps: (() => void)[], patient?: boolean): void {
+    var since = Date.now();
+    var next = function (): void {
+        if (lastKeyAt() > since) {
+            whenScreenRests(function () { inTurns(steps, patient); }, patient);
+            return;
+        }
+        // (a step that fails tells its own failure, in the Error log: the steps after it still run)
+        try {
+            (steps.shift() as () => void)();
+        } finally {
+            if (steps.length) {
+                setTimeout(next, 0);
+            }
+        }
+    };
+    if (steps.length) {
+        setTimeout(next, 0);
+    }
 }
 
 /** Number of visible tile pictures not loaded yet (including ones without a src yet) */
@@ -1669,6 +1755,11 @@ function ownSettings(account: string): boolean {
     forgetRecentSearches();
     forgetLooks();
     forgetChannelCaptions();
+    forgetKeptSpeeds();
+    // (Android: the TV's home screen shows their cards and rows, a guest's none)
+    cardsShown();
+    rowsAnew();
+    passShortcutKeys();
     remindersAnew();
     if (theirs.language !== language() || prefs().theme !== was.theme || setSpaceKey() !== was.space) {
         setLanguage(theirs.language);
@@ -1710,8 +1801,10 @@ function saveKept(): void {
 /** Starts the app again (what it keeps across starts saved first) */
 function restartApp(): void {
     saveKept();
-    // (the microphone let go: the page after the reload knows of no listening)
+    // (the microphone and the remote's other buttons let go: the page after the reload knows of no listening, and has
+    // asked the Android shell for no button)
     stopListening();
+    releaseKeys();
     window.location.reload();
 }
 
@@ -2622,7 +2715,7 @@ function runShortcut(code: number): boolean {
     }
     var inPlayer = own.busy;
     var view = screen();
-    var s = keyName(code) ? shortcutAt(code, inPlayer ? PLAYER : SCREENS) : null;
+    var s = bindable(code) ? shortcutAt(code, inPlayer ? PLAYER : SCREENS) : null;
     var taken = inPlayer ? !!own.layer() && !(s && runsOver(s.action, own.commentsOpen)) :
         !!(view.layer && view.layer()) || !!view.ownKeys && view.ownKeys(code);
     if (!s || taken) {
@@ -2779,6 +2872,51 @@ function subscribeShortcut(): void {
  * own.onClosed */
 var LAST_KEY = 'youtube.lastVideo';
 
+/** What a card or a row's name on the TV's home screen opened the app with (Android: api/home-cards.ts,
+ * api/home-rows.ts), taken from the shell once: ['watch', the video's id, where it plays from (s)], ['page', the row's
+ * key], or null (none, or a shell without them) */
+function homeLink(): string[] | null {
+    var shell = android();
+    var link = (shell && shell.homeLink ? shell.homeLink() : '').split(' ');
+    return link[1] && (link[0] === 'watch' || link[0] === 'page') ? link : null;
+}
+
+/** A card or a row's name on the TV's home screen opened with the app running, over whatever shows: a card's video
+ * played from where it stopped, as a phone's cast plays one; a row's own section or page opened */
+function openHomeLink(): void {
+    var link = homeLink();
+    if (link && link[0] === 'watch') {
+        playHomeCard(link);
+    } else if (link) {
+        screenWake();
+        fromOutside();
+        openHomeRow(link[1]);
+    }
+}
+
+function playHomeCard(link: string[]): void {
+    var card = cardOf(link[1]);
+    screenWake();
+    fromOutside();
+    tv.stop();
+    own.play(link[1], card ? card.title : '', card ? card.channel : '', +link[2] || 0);
+}
+
+/** The section a row of the TV's home screen is, by its key ('': a page's row) */
+function rowSection(key: string): string {
+    return key === 'subscriptions' || key === 'home' ? key : '';
+}
+
+/** A row's own section or page opened, as a shortcut to it does (the video playing closed as Back closes it) */
+function openHomeRow(key: string): void {
+    var section = rowSection(key);
+    if (section) {
+        leaveFor(function () { switchSection(section); }, '');
+    } else {
+        leaveFor(function () { openPage({ browseId: key }); }, 'row ' + key);
+    }
+}
+
 /** Plays the video closed last, where it stopped (as it was if closed a moment ago) */
 function playLast(): void {
     var video = load<Video>(ownKey(LAST_KEY));
@@ -2818,7 +2956,22 @@ function playPlaylist(id: string, shuffled: boolean): void {
 /** A channel's or a playlist's Shortcut button: what its button does (the button each has already under it), then
  * the button (views/shortcuts.ts) */
 function askShortcut(kind: string, id: string, target: ShortcutTarget): void {
-    tileMenu.open(tr('Shortcut'), wayLines(kind, id, target, shortcutPrompt()), -1);
+    var lines = wayLines(kind, id, target, shortcutPrompt());
+    // (Android TV: its videos as a row of the TV's home screen, or that row taken away: api/home-rows.ts)
+    var videos = kind === 'channel' ? target.videos : { browseId: 'VL' + id };
+    if (hasHomeRows() && videos) {
+        var browseId = videos.browseId;
+        lines.push({ label: tr('Row on the TV\'s home screen'), chosen: isRow(browseId), action: function () {
+            if (isRow(browseId)) {
+                removeRow(browseId);
+                toast(tr('Its row is gone from the TV\'s home screen.'), 'info');
+            } else {
+                addRow({ id: id, title: target.title, browseId: browseId }, homeAsk);
+                toast(tr('Its videos are a row on the TV\'s home screen.'), 'info');
+            }
+        } });
+    }
+    tileMenu.open(tr('Shortcut'), lines, -1);
 }
 
 /** A visible screen that failed to load tries again by itself, as YouTube's app does, but not for ever: after
@@ -2917,9 +3070,10 @@ function tickClock(): void {
     clockTimer = setTimeout(tickClock, 60000 - Date.now() % 60000 + 50) as unknown as number;
 }
 
-/** The clocks at the device's own time of day (24-hour): the screens' in its style (Settings › Screens › Clock; off: out
- * of sight) or the one the focus is on there (clockTried), the one over a video in the same, the normal one where the
- * screens' is off (ui/clock.ts shownStyle) */
+/** The clocks at the device's own time of day (in 12 or 24 hours: Settings › Screens › Time format, core/time.ts
+ * twelveHour): the screens' in its style (Settings › Screens › Clock; off: out of sight) or the one the focus is on
+ * there (clockTried), the one over a video in the same, the normal one where the screens' is off (ui/clock.ts
+ * shownStyle) */
 function drawClock(): void {
     var now = new Date();
     drawCorner(now);
@@ -2970,6 +3124,8 @@ document.addEventListener('visibilitychange', function () {
     if (document.hidden) {
         preview.stop();
         saveKept();
+        // (Android TV: the home screen's rows older than some hours asked anew, one request each: api/home-rows.ts)
+        rowsDue(homeAsk);
         // Out of sight: swap in waiting fresh rows
         var view = screen();
         if (view.putFresh) {
@@ -3005,6 +3161,9 @@ document.addEventListener('error', function (e) {
     }
 }, true);
 initKeys();
+// (on Android: the shell passes the buttons that have a shortcut, of those it has no code of the remote's for; told where
+// any has)
+passShortcutKeys();
 // OK acts on release; held down, it opens a video tile's menu (as YouTube's TV app)
 setHoldOk(true);
 /** The tile picture shown pressed while OK is down on it, and the focus ring's edge around it */
@@ -3016,9 +3175,13 @@ var pressedRing: HTMLElement | null = null;
  * start at the release finds them on their way: the picture moves ~0.2 s sooner after the release (measured on the TV,
  * a key held 115 ms, the streams known: 0.3-0.5 s -> 0.1-0.17 s as a guest) */
 /** After IDLE_MS without a key, with no video or preview playing: the kept pipeline let go (own.release). While a
- * Media Source exists the TV's runtime forces two full collections every few seconds (0.17-0.3 s stalls while
- * browsing); its release freezes the app ~1 s, out of sight here; the next start opens a fresh one. One timer, armed
- * by a key when none is on its way, looked at again for the keys since (no timer while nothing happens after it) */
+ * Media Source exists the TV's runtime forces two full collections every 5 s (0.17-0.3 s stalls while browsing); its
+ * release freezes the app ~0.3-1 s, out of sight here; the next start opens a fresh one. One timer, armed by a key
+ * when none is on its way, looked at again for the keys since (no timer while nothing happens after it); armed too
+ * where playing stops without a key: a preview after its 90 s or one in a playlist's frame with the next late
+ * (own.onPeekStopped), a video closed at its end or from a phone (onClosed). Else the pipeline stood with its
+ * collections until the next key (seen on the TV, 2026-12-09: ~250 ms every 5 s at Home for minutes after a preview's
+ * 90 s). Something playing when it fires keeps it all (its stop arms it again) */
 function idleSoon(): void {
     if (idleTimer) {
         return;
@@ -3030,8 +3193,7 @@ function idleSoon(): void {
             return;
         }
         idleTimer = 0;
-        // (own.release lets the pipeline go only with no video and no preview on it)
-        if (!own.busy && !tv.busy && !document.hidden) {
+        if (!own.busy && !own.previewing && !tv.busy && !document.hidden) {
             own.release();
         }
     }, IDLE_MS) as unknown as number;
@@ -3243,21 +3405,26 @@ function castPlay(id: string, t: number, queue: ListQueue | null): void {
     if (handedOver === id && tv.video === id) {
         return;
     }
-    tileMenu.close();
-    // An open question would take the player's keys unseen
-    question.close();
-    if (promptMade) {
-        promptMade.close();
-    }
     // The screen off: it stays so (music from a phone), or wakes for the video, as Settings › Casting with the screen
     // off says
     if (prefs().castWakes) {
         screenWake();
     }
-    preview.stop();
+    fromOutside();
     // Also when idle, so it forgets a video it would resume
     tv.stop();
     own.play(id, '', '', t, queue);
+}
+
+/** A video or a page asked for from outside the app (a phone's cast, the TV's home screen): what is open over the app
+ * closed (an open question would take the player's keys unseen), the tile preview stopped */
+function fromOutside(): void {
+    tileMenu.close();
+    question.close();
+    if (promptMade) {
+        promptMade.close();
+    }
+    preview.stop();
 }
 cast.launched(launchParams(null));
 
@@ -3297,6 +3464,15 @@ function openLink(): void {
     }
 }
 (window as unknown as { meetubeLink: () => void }).meetubeLink = openLink;
+// A card or a row's name on the TV's home screen opened the app (Android). At its start: a card's video plays at once;
+// a row's section is shown in the start page's place, a row's page over the start page, once the app is set up (below:
+// before it there is no screen to leave nor to go to). Brought back to the front: the shell calls meetubeHomeLink
+var startLink = homeLink();
+var startRow = startLink && startLink[0] === 'page' ? startLink[1] : '';
+if (startLink && !startRow) {
+    playHomeCard(startLink);
+}
+(window as unknown as { meetubeHomeLink: () => void }).meetubeHomeLink = openHomeLink;
 document.addEventListener('webOSRelaunch', function (e) {
     cast.launched(launchParams((e as CustomEvent).detail));
 });
@@ -3331,7 +3507,20 @@ own.onShown = function (shown) {
     }
 };
 own.playlistSettings = playerPlaylists;
+own.onPeekStopped = idleSoon;
+// A video left, in any way (Android: its card on the TV's home screen, written once the screen under the player is
+// drawn, or at once with the app sent away, where no frame comes; elsewhere the player is asked for none)
+if (hasHomeCards()) {
+    own.onLeftAt = function (left) {
+        if (document.hidden) {
+            cardsLeft(left);
+        } else {
+            afterFrame(function () { cardsLeft(left); });
+        }
+    };
+}
 own.onClosed = function () {
+    idleSoon();
     // Kept for the shortcut that continues it (also after a restart; one that ended: none), stored once the screen is
     // back
     var last = own.lastLeft;
@@ -3513,101 +3702,128 @@ debugHooks({
     cast: cast
 });
 tickClock();
-switchSection(startPage(), false, true);
+switchSection(rowSection(startRow) || startPage(), false, true);
 // The logo's list names the account; a guest gets "Who's watching?"
 knowAccount();
 updateMenu();
+if (startRow && !rowSection(startRow)) {
+    openHomeRow(startRow);
+}
+// The rest of the app's script, where it came as two (core/rest.ts): read once this first screen is in view
+readRest();
 /** The TV's model configuration (webOS), and its word on whether its screen shows HDR */
 var TV_CONFIG = 'luna://com.webos.service.config/getConfigs';
 var SCREEN_HDR = 'tv.model.supportHDR';
-// Once the first screen is drawn and keys rest: the cast receiver, the pages left open and the sections built ahead.
+// Once the first screen is drawn and keys rest: the cast receiver, the pages left open and the sections built ahead,
+// a step a turn (inTurns), what a key would need soonest first.
 // YouTube's app starts only when needed (a film, or a video nothing else plays: readyForFilms, own.onOfferYouTube), since
 // its warm-up video holds the TV's video decoder
 whenScreenRests(function () {
-    // What the TV says of its own screen (a webOS TV's model configuration; a local call, no request): one that shows
-    // no HDR plays no HDR format, whatever its decoder takes; one that shows HDR plays it also where its Media Source
-    // does not answer for a video's range, as LG's newer engines' (api/streams.ts takeScreenHdr, which keeps the word
-    // on such an engine for the next run's first video). No answer, or none about it (another system, an older TV):
-    // the Media Source's word stands, as before.
-    lunaAsk(TV_CONFIG, { configNames: [SCREEN_HDR] }, 5000).then(function (reply) {
-        var shows = reply.configs && (reply.configs as { [name: string]: unknown })[SCREEN_HDR];
-        if (typeof shows === 'boolean') {
-            takeScreenHdr(shows);
-        }
-    }, function () { return undefined; });
-    // Start the cast receiver once the first screen shows
-    cast.start();
-    // The Android app's sound effects as Settings has them, and a YouTube link it was started with (Share or VIEW)
-    applyEffects();
-    applyPip();
-    openLink();
-    // The player's parts built on first use (the watch page), ahead of the first video
-    own.prepare();
-    // (and what an OK on the tile the app opened on would ask for first)
-    firstAhead();
-    openPages();
-    prepareSections(['subscriptions', 'library']);
-    prepareNames();
-    // The open rail as narrow as its names allow (laid out now, the first screen drawn)
-    menu.fit();
-    // The rail's names as YouTube's guide gives them now (asked once a week, and after a language change)
-    freshGuideNames().then(function (names) {
-        for (var id in BROWSE) {
-            var name = names[BROWSE[id].browseId];
-            if (name && name !== BROWSE[id].label) {
-                BROWSE[id].label = name;
-                menu.setLabel(id, name);
+    inTurns([function () {
+        // The open rail as narrow as its names allow. Read before anything is built here: the first screen stands
+        // laid out, and the read costs nothing. After the watch page and a section were built, it had the engine style
+        // and lay them out inside this work (10 + 12 ms on the 2017 TV, 2026-12-10)
+        menu.fit();
+        // What the TV says of its own screen (a webOS TV's model configuration; a local call, no request): one that
+        // shows no HDR plays no HDR format, whatever its decoder takes; one that shows HDR plays it also where its
+        // Media Source does not answer for a video's range, as LG's newer engines' (api/streams.ts takeScreenHdr,
+        // which keeps the word on such an engine for the next run's first video). No answer, or none about it (another
+        // system, an older TV): the Media Source's word stands, as before.
+        lunaAsk(TV_CONFIG, { configNames: [SCREEN_HDR] }, 5000).then(function (reply) {
+            var shows = reply.configs && (reply.configs as { [name: string]: unknown })[SCREEN_HDR];
+            if (typeof shows === 'boolean') {
+                takeScreenHdr(shows);
             }
-        }
-        if (names.shorts) {
-            menu.setLabel('shorts', names.shorts);
-        }
-    }, function () { return undefined; });
-    // Whether a newer version is out: asked once a day, half a minute from here, and told at most once a week by a
-    // toast the viewer can see (not under a video, behind another app or on a screen that is off), which says where
-    // to take it
-    checkVersion(mayNotAsk, function (version) {
-        toast(tr('MeeTube TV {1} is out. Take it in Settings, About, Update.', version), 'info');
-    });
-    // Settings › Add-ons › AiSList's list: a newer one looked for at most once an hour while one of its settings is on,
-    // never under a video (api/aislist.ts); one that came is drawn by each screen as it next shows (its rows' stamp:
-    // nothing goes from under the viewer's eyes)
-    watchList(mayNotAsk);
-    // (and again each time the app comes back on screen: a TV that keeps the app for days starts it only once)
-    document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) {
-            checkAgain();
-            tellAgain();
-            aiDue();
-        }
-    });
-    // A stream the viewer asked to be reminded of (its waiting screen's Notify me), told as it begins while the app is
-    // on screen, or as it comes back on it within minutes (YouTube tells the account's phone too)
-    tellReminders(function (r) {
-        if (document.hidden) {
-            return false;
-        }
-        toast(r.title ? tr('{1} is starting now', r.title) : tr('Starting soon'), 'bell');
-        return true;
-    });
+        }, function () { return undefined; });
+        // Start the cast receiver once the first screen shows
+        cast.start();
+        // The Android app's sound effects as Settings has them, and a YouTube link it was started with (Share or VIEW)
+        applyEffects();
+        applyPip();
+        openLink();
+        // The player's parts built on first use (the watch page), ahead of the first video
+        own.prepare();
+    },
+    // (and what an OK on the tile the app opened on would ask for first)
+    firstAhead,
+    function () {
+        openPages();
+        prepareNames();
+        // The rail's names as YouTube's guide gives them now (asked once a week, and after a language change)
+        freshGuideNames().then(function (names) {
+            for (var id in BROWSE) {
+                var name = names[BROWSE[id].browseId];
+                if (name && name !== BROWSE[id].label) {
+                    BROWSE[id].label = name;
+                    menu.setLabel(id, name);
+                }
+            }
+            if (names.shorts) {
+                menu.setLabel('shorts', names.shorts);
+            }
+        }, function () { return undefined; });
+        // Whether a newer version is out: asked once a day, half a minute from here, and told at most once a week by
+        // a toast the viewer can see (not under a video, behind another app or on a screen that is off), which says
+        // where to take it
+        checkVersion(mayNotAsk, function (version) {
+            toast(tr('MeeTube TV {1} is out. Take it in Settings, About, Update.', version), 'info');
+        });
+        // Settings › Add-ons › AiSList's list: a newer one looked for at most once an hour while one of its settings is
+        // on, never under a video (api/aislist.ts); one that came is drawn by each screen as it next shows (its rows'
+        // stamp: nothing goes from under the viewer's eyes)
+        watchList(mayNotAsk);
+        // (and again each time the app comes back on screen: a TV that keeps the app for days starts it only once)
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) {
+                checkAgain();
+                tellAgain();
+                aiDue();
+            }
+        });
+        // A stream the viewer asked to be reminded of (its waiting screen's Notify me), told as it begins while the app
+        // is on screen, or as it comes back on it within minutes (YouTube tells the account's phone too)
+        tellReminders(function (r) {
+            if (document.hidden) {
+                return false;
+            }
+            toast(r.title ? tr('{1} is starting now', r.title) : tr('Starting soon'), 'bell');
+            return true;
+        });
+    }, function () {
+        prepareSections(['subscriptions', 'library']);
+    }]);
+}, false, function () {
+    // (a viewer whose videos start by the account's streams, with Settings › Videos start sooner: YouTube's player
+    // script, which the first of those starts waits for, is begun now: api/streams.ts signedAhead)
+    if (prefs().preload && !mayNotAsk()) {
+        signedAhead();
+    }
 });
 
 /** Sections built ahead (prepareSections); their account is not checked until they show */
 var prepared: { [id: string]: boolean } = {};
 
 /** Builds sections ahead from their stored rows (each takes ~190 ms on first show), one per screen rest; not while a
- * video plays, as it would slow its start */
+ * video plays, as it would slow its start. A section is made in one turn and its stored rows read and drawn in the
+ * next (inTurns; one that shows meanwhile draws them itself, and its prepare then does nothing) */
 function prepareSections(ids: string[]): void {
     var id = ids[0];
     if (!id) {
         return;
     }
+    var after = function (): void {
+        whenScreenRests(function () { prepareSections(ids); }, true);
+    };
     if (!own.busy) {
         ids.shift();
         if (!sections[id]) {
             prepared[id] = true;
-            (section(id) as SubscriptionsView | LibraryView).prepare();
+            var made = section(id) as SubscriptionsView | LibraryView;
+            // (still the section's view a turn later, or after the rest a key made it wait for: an account changed
+            // meanwhile drops the sections, and this one's stored rows are no longer the viewer's)
+            inTurns([function () { if (sections[id] === made) { made.prepare(); } }, after], true);
+            return;
         }
     }
-    whenScreenRests(function () { prepareSections(ids); }, true);
+    after();
 }

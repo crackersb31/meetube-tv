@@ -14,7 +14,7 @@
 import { noteAvatars } from './avatars.js';
 import { Keeper } from './kept-pages.js';
 import { prefs } from './prefs.js';
-import { offThread, offThreadJson } from './off-thread.js';
+import { dataJson, offThread, offThreadJson } from './off-thread.js';
 import { innertubeText } from './youtube.js';
 
 /** Pages and search results are cached this long: what is loaded stays loaded. A page's rows are
@@ -53,8 +53,8 @@ export interface Video {
     /** Watched share (0..1), and YouTube's resume position (s) */
     progress?: number;
     start?: number;
-    /** The tile's long-press menu (api/menu.ts): its items as parsed (menuOf), else YouTube's command for it (a menu
-     * asked for as a panel; rows kept from before carry the whole command) */
+    /** The tile's long-press menu (api/menu.ts), in JSON: its items as parsed (menuOf), else YouTube's command for it (a
+     * menu asked for as a panel); rows kept by an older build carry it as objects, the whole command or its items */
     menu?: any;
     /** Round picture (a channel's) */
     round?: boolean;
@@ -848,8 +848,18 @@ export function itemsOf(menu: any): MenuItem[] {
 }
 
 /** A tile's long-press command as kept: the items of the menu it carries (titles and commands), else as it is (a
- * panel asked for on opening). The rest of YouTube's menu was nine tenths of a channel page's rows */
-export function menuOf(press: any): any {
+ * panel asked for on opening), in JSON (menuParts read back by api/menu.ts tileMenu as the menu opens). The rest of
+ * YouTube's menu was nine tenths of a channel page's rows. One string, not YouTube's commands as objects (~80 a tile):
+ * while a video pipeline stands the TV's runtime has V8 mark every kept object twice every 5 s, the page standing
+ * meanwhile (~0.6 us an object on the 2017 TV); the tiles' menus were 36k of the heap's 130k objects (2026-12-09).
+ * Made in the parse worker where it runs there, and the page parses the rows' JSON quicker with it. Without YouTube's
+ * tracking fields (dataJson: the rows' own pass after the maker cannot reach into a string) */
+export function menuOf(press: any): string {
+    return dataJson(menuParts(press));
+}
+
+/** A tile's long-press command as menuOf keeps it, as objects */
+export function menuParts(press: any): any {
     var own = first(press, 'menuRenderer');
     return own ? { items: itemsOf(own) } : press;
 }
@@ -1227,7 +1237,9 @@ var WITHIN_A_DAY = /\d\s*(second|segund|sekund|minut|minuu|hour|hora|heure|stund
 /** The same for the languages added on 2026-11-26, each its own: Unicode CLDR's long relative times (every plural
  * form; the number \d+), checked against the ages in YouTube's answers in each language (Azerbaijani: YouTube's
  * "əvvəl" besides CLDR's "öncə"), their common parts grouped where that keeps them exact. One language's alone is made
- * into a regular expression, once it is asked for */
+ * into a regular expression, once it is asked for. Chinese (2026-12-09) the same way: hours and minutes as YouTube's
+ * answers in each have them (7小时前, 35分钟前; 5 小時前, 34 分鐘前), seconds as CLDR (30秒钟前, 30 秒前); Hong Kong
+ * counts its days in 日, not 天 */
 var AGES: { [code: string]: string } = {
     ro: 'acum\\s*\\d+\\s*(?:secundă|secunde|de\\s+secunde|minut|minute|de\\s+minute|oră|ore|de\\s+ore)',
     af: '\\d+\\s*(?:sekonde\\s+gelede|sekondes\\s+gelede|minuut\\s+gelede|minute\\s+gelede|uur\\s+gelede)',
@@ -1266,7 +1278,10 @@ var AGES: { [code: string]: string } = {
     mn: '\\d+\\s*(?:секундын\\s+өмнө|минутын\\s+өмнө|цагийн\\s+өмнө)',
     sr: 'пре\\s*\\d+\\s*(?:секунде|секунди|минута|сата|сати)',
     uk: '\\d+\\s*(?:секунду\\s+тому|секунди\\s+тому|секунд\\s+тому|хвилину\\s+тому|хвилини\\s+тому|хвилин\\s+тому|годину\\s+тому|години\\s+тому|годин\\s+тому)',
-    el: 'πριν\\s+από\\s*\\d+\\s*(?:δευτερόλεπτο|δευτερόλεπτα|λεπτό|λεπτά|ώρα|ώρες)'
+    el: 'πριν\\s+από\\s*\\d+\\s*(?:δευτερόλεπτο|δευτερόλεπτα|λεπτό|λεπτά|ώρα|ώρες)',
+    'zh-CN': '\\d+\\s*(?:秒钟?|分钟|小时)前',
+    'zh-TW': '\\d+\\s*(?:秒|分鐘|小時)前',
+    'zh-HK': '\\d+\\s*(?:秒|分鐘|小時)前'
 };
 var ages: { [code: string]: RegExp } = {};
 
@@ -1432,9 +1447,12 @@ function lineBadges(line: any): string[] {
     }).filter(function (t: string) { return t; });
 }
 
+/** The bullet between the parts of a line ("Blender • 23M views") */
+export var DOT = ' • ';
+
 /** "Blender • 23M views • 11y ago" of the parts there are */
 export function dots(parts: string[]): string {
-    return parts.filter(function (p) { return p; }).join(' • ');
+    return parts.filter(function (p) { return p; }).join(DOT);
 }
 
 /** YouTube's text in any of its forms */

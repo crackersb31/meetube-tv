@@ -3,7 +3,9 @@
 // is a real one unless a mode is set, so fakeNet('') is all it takes to have every request real again. A video's
 // media requests (dash.ts, live-engine.ts, sabr-engine.ts, drm-engine.ts: fakedRequest), its streams requests by both methods
 // (api/streams.ts: fakedStreams) and the line's probe (player/networks.ts: fakedProbe) ask; the app's other requests
-// (its screens, the sign-in) never do.
+// (its screens, the sign-in) never do. Beside a mode, the guest's media requests (dash.ts) may be refused past a point
+// in the video (fakeCut), as YouTube's media server refused a viewer's line past about a minute of each video (an LG
+// 32LJ600B, 2026-12-09: HTTP 403 at 61.3 s of content, new URLs refused again there; api/streams.ts guestCut).
 
 /** What is faked: '' nothing; 'offline': no request gets an answer; 'youtube': the line answers (the probe is asked
  * for real), media and streams requests with HTTP 503 (YouTube's trouble); '403': the same with HTTP 403 (YouTube
@@ -15,6 +17,8 @@ var MODES = ['offline', 'youtube', '403', 'refuse'];
 /** A faked request is answered this long after it is sent (ms), as one that fails fast is */
 var FAKE_MS = 300;
 var mode: FakeMode = '';
+/** The guest's media requests for bytes from this far into a video on are refused (s; -1: none: fakeCut) */
+var cutFrom = -1;
 
 /** Sets what is faked from now on ('' or a mode not known: nothing); returns the mode set */
 export function fakeNet(to?: string): FakeMode {
@@ -26,6 +30,19 @@ export function fakedNet(): FakeMode {
     return mode;
 }
 
+/** From now on the guest's media requests (dash.ts) for bytes from s seconds into a video on are answered HTTP 403, as
+ * a line refused past a point is answered (none, or below 0: all real again); returns the point set (-1: none) */
+export function fakeCut(s?: number): number {
+    cutFrom = typeof s === 'number' && s >= 0 ? s : -1;
+    return cutFrom;
+}
+
+/** A guest's media request for bytes from t (s) into its video in place of a real one: HTTP 403 where fakeCut says so
+ * (null: none faked; a mode, fakedRequest, goes first) */
+export function fakedCut(t: number): XMLHttpRequest | null {
+    return cutFrom >= 0 && t >= cutFrom ? fakeRequest(403) : null;
+}
+
 /** A media request in place of a real one (null: none faked, the caller makes its own): it goes nowhere, and FAKE_MS
  * after it is sent gets no answer ('offline': its error) or HTTP 503 or 403 ('youtube', '403': its load), told to its
  * handlers and listeners as an XMLHttpRequest tells them; aborted before, its abort */
@@ -33,7 +50,11 @@ export function fakedRequest(): XMLHttpRequest | null {
     if (mode !== 'offline' && mode !== 'youtube' && mode !== '403') {
         return null;
     }
-    var status = mode === 'youtube' ? 503 : mode === '403' ? 403 : 0;
+    return fakeRequest(mode === 'youtube' ? 503 : mode === '403' ? 403 : 0);
+}
+
+/** A request that goes nowhere and FAKE_MS after it is sent gets HTTP status (0: no answer, its error) */
+function fakeRequest(status: number): XMLHttpRequest {
     var heard: { [type: string]: ((e: unknown) => void)[] } = {};
     var timer = 0;
     var none = function (): void { return undefined; };

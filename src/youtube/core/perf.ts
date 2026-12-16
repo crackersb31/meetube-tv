@@ -6,6 +6,7 @@
 //   saver:  [time, message] the TV's screensaver requests and the app's answers
 //   stalls: [time, channel, what was done] a live picture that stood still
 //   net:    [time, what the TV's connection manager said, and when it was asked]
+//   rest:   ms each piece of the rest of the app's script held the page as it was read (core/rest.ts)
 // Costs one 100 ms timer (while the app shows) and one animation frame per key press.
 
 export interface Perf {
@@ -17,6 +18,7 @@ export interface Perf {
     saver: (string | number)[][];
     stalls: (string | number)[][];
     net: (string | number)[][];
+    rest: number[];
 }
 
 var MAX = 300;
@@ -29,7 +31,8 @@ var perf: Perf = {
     zaps: [],
     saver: [],
     stalls: [],
-    net: []
+    net: [],
+    rest: []
 };
 
 function push<T>(list: T[], item: T): void {
@@ -71,6 +74,11 @@ export function mark(name: string): void {
     if (perf.marks[name] === undefined) {
         perf.marks[name] = Date.now() - perf.start;
     }
+}
+
+/** How long each piece of the rest of the app's script held the page (core/rest.ts, once all are in) */
+export function restHeld(ms: number[]): void {
+    perf.rest = ms;
 }
 
 export function noteKey(code: number, at: number): void {

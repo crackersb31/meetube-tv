@@ -99,18 +99,9 @@ export function digest(data: Uint8Array): Promise<Uint8Array> {
     });
 }
 
-/** Signs with HMAC-SHA256 under key (Web Crypto's, the key imported once; plain JS on webOS TV 2.x's engine) */
+/** Signs with HMAC-SHA256 under key, in plain JS and in the same turn on every engine (a promise for its callers'
+ * sake). What is signed is Onesie's sealed player request, some 2 KB. By Web Crypto the signature came in a later
+ * turn of the page, and at a video's start the request then left only after what the start had queued meanwhile */
 export function hmacSigner(key: Uint8Array): (data: Uint8Array) => Promise<Uint8Array> {
-    if (oldEngine()) {
-        return function (data) { return Promise.resolve(hmacSha256(key, data)); };
-    }
-    var subtle = crypto.subtle || (crypto as unknown as { webkitSubtle: SubtleCrypto }).webkitSubtle;
-    var imported = Promise.resolve(subtle.importKey('raw', key, { name: 'HMAC', hash: { name: 'SHA-256' } } as any, false, ['sign']));
-    return function (data) {
-        return imported.then(function (k) {
-            return subtle.sign({ name: 'HMAC' } as any, k, data);
-        }).then(function (mac) {
-            return new Uint8Array(mac as ArrayBuffer);
-        });
-    };
+    return function (data) { return Promise.resolve(hmacSha256(key, data)); };
 }

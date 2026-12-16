@@ -14,8 +14,36 @@
 // layer let go. A tile preview's player hides it all the same (by-player--peek).
 
 import { h, setSrc, setText, standsBy, toggleClass } from '../core/dom.js';
+import { DOT } from '../api/feed.js';
+import { tr } from '../core/i18n.js';
+import { clock, localClock } from '../core/time.js';
 
 var SHOW_MS = 5000;
+
+/** The time beside the bar for a video (not live) at `at` of `whole` (s; 0: its length not known yet), as Settings ›
+ * Player › Time in the bar says (how, api/prefs.ts barTime): 'length' "1:23 / 10:45"; 'remaining' "1:23 / -9:22" (the
+ * video's time still to play: with the time played, its length); 'left' "1:23 • 6:14 left" (how long it plays on at the
+ * rate it plays at, 1.5x here); 'ends' "1:23 • ends 23:41" (the time of day it ends at that rate, from now: ms). The
+ * bullet is the one the chapter's name follows it by (api/feed.ts DOT) */
+export function timeText(at: number, whole: number, how: string, rate: number, now: number): string {
+    var played = clock(at);
+    if (!whole) {
+        return played;
+    }
+    // (in whole seconds, as shown: the time played and the time still to play add up to the length shown)
+    var rest = Math.max(0, Math.floor(whole) - Math.floor(at));
+    if (how === 'remaining') {
+        return played + ' / -' + clock(rest);
+    }
+    if (how === 'left') {
+        return played + DOT + tr('{1} left', clock(rest / rate));
+    }
+    if (how === 'ends') {
+        // (from the exact time still to play: the whole seconds' steps would move the end to and fro across a minute)
+        return played + DOT + tr('ends {1}', localClock(now + Math.max(0, whole - at) / rate * 1000));
+    }
+    return played + ' / ' + clock(whole);
+}
 
 export class PlayerOsd {
     private el: HTMLElement;

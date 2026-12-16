@@ -19,7 +19,7 @@
 // main.ts by-app--hide-side, in with the focus as the names show (by-rail--open); its Search bar and clock hides the
 // clock but while the menus show (clockWith: the search bar's focus; the open rail, by the stylesheet).
 
-import { h, onFontsLoaded, setClass, setShown, setSrc, setText, toggleClass } from '../core/dom.js';
+import { atLoad, h, onFontsLoaded, setClass, setShown, setSrc, setText, toggleClass } from '../core/dom.js';
 import { tr } from '../core/i18n.js';
 import { KEY, KeyHandler, KEYS_GAP } from '../core/keys.js';
 import { takesPointer } from '../core/pointer.js';
@@ -128,6 +128,8 @@ export class Rail implements KeyHandler {
     private restTimer = 0;
     /** The open width fitted again soon (fitSoon) */
     private fitTimer = 0;
+    /** A fit asked for while the page loads waits for its load (fitSoon) */
+    private fitsAtLoad = false;
     /** A fit was put off while a look was tried (fit) */
     private fitOwed = false;
     /** Edit mode (null: not in it), and its parts (made on its first use) */
@@ -304,10 +306,23 @@ export class Rail implements KeyHandler {
         setRailWidth(label.offsetLeft + widest + icon.offsetLeft, first.offsetLeft);
     }
 
-    /** fit once things rest (FIT_MS) */
+    /** fit once things rest (FIT_MS). While the page loads (the app's start: the entries placed, a name kept from
+     * the last run): at its load (core/dom.ts atLoad), once. A timer from the start ran out right after the app's
+     * script, and its read had the first screen laid out before the fonts' files were taken in, then again with
+     * them; at the load it is laid out, the fit reads it as it is, and it is fitted before the TV shows the app */
     fitSoon(): void {
         var self = this;
         clearTimeout(this.fitTimer);
+        if (document.readyState !== 'complete') {
+            if (!this.fitsAtLoad) {
+                this.fitsAtLoad = true;
+                atLoad(function () {
+                    self.fitsAtLoad = false;
+                    self.fit();
+                });
+            }
+            return;
+        }
         this.fitTimer = setTimeout(function () { self.fit(); }, FIT_MS) as unknown as number;
     }
 

@@ -13,6 +13,7 @@ import android.Manifest;
 import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.PictureInPictureParams;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.ComponentName;
@@ -73,6 +74,12 @@ public class MainActivity extends Activity {
      * in a flavour's manifest; a flavour without them has the one entry of this activity) */
     private static final String LOGO = "io.yash.meetube.tv.logo.";
     private WebView web;
+    /** What a card or a row's name on the home screen opened the app with, "watch <id> <seconds>" or "page <key>",
+     * until the page takes it (HomeCards linkOf) */
+    private volatile String homeLink;
+    /** Between onResume and onPause: a question of Android's may be put to the viewer (HomeCards rows), and the
+     * page asks for the home screen's rows itself as the app is left (HomeRefresh does not run) */
+    static volatile boolean inFront;
     /** Android's keyboard asked for the web view's text field, and put away (the page's calls, run on the app's own
      * thread) */
     private final Runnable showKeyboard = () -> ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(web, 0);
@@ -80,6 +87,14 @@ public class MainActivity extends Activity {
             .hideSoftInputFromWindow(web.getWindowToken(), 0);
     /** The page's text field has Android's keyboard (asked for, not put away since: the page's calls) */
     private volatile boolean typing;
+    /** The page's codes of the buttons the remote's codes do not name (lgCode): this plus Android's key code, or
+     * SCAN_KEY plus the scan code of a button Android knows no key for (MeeTube TV's api/shortcuts.ts) */
+    private static final int ANDROID_KEY = 100000;
+    private static final int SCAN_KEY = 200000;
+    /** The page asks for a shortcut's button (takeKeys): every button reaches it but the system's own (systemKey) */
+    private volatile boolean asking;
+    /** Of those buttons, the ones that reach the page the rest of the time (takeKeys: those with a shortcut), sorted */
+    private volatile int[] passed = new int[0];
     /** The logo the page asked for on the home screen (null: none asked) */
     private volatile String wantedLogo;
     /** Speech recognition is up over the app (its voice screen, or the microphone's permission asked): the app is not
@@ -144,16 +159,8 @@ public class MainActivity extends Activity {
         web = new WebView(this);
         opaque(web);
         WebSettings s = web.getSettings();
-        if (BuildConfig.USER_AGENT != null) {
-            s.setUserAgentString(BuildConfig.USER_AGENT);
-        }
-        // Frames of other sites keep their cookies (a framed site stays signed in)
-        CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
+        asksAsApp(web);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setAllowFileAccess(true);
-        otherSitesFromFile(s);
         // The page is laid out at 1280 wide (its viewport) and drawn at the
         // screen's size
         s.setUseWideViewPort(true);
@@ -211,15 +218,27 @@ public class MainActivity extends Activity {
             }
             extra.attach(web);
         }
+        // (not a card's link brought back with the task from the recent apps, or after Android ended the app: that
+        // card was opened already)
+        if (state == null && (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) {
+            homeLink = HomeCards.linkOf(getIntent());
+        }
         link = linkOf(getIntent());
         web.loadUrl("file:///android_asset/index.html#" + copyKey);
     }
 
-    /** The app is open already and a link came to it: the page is told to ask for it */
+    /** Brought to the front again (one instance): by a card on the home screen, the page plays its video (HomeCards);
+     * by a YouTube link, the page asks for it */
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        String card = HomeCards.linkOf(intent);
+        if (card != null) {
+            homeLink = card;
+            web.evaluateJavascript("window.meetubeHomeLink&&meetubeHomeLink()", null);
+            return;
+        }
         String opened = linkOf(intent);
         if (!opened.isEmpty()) {
             link = opened;
@@ -248,6 +267,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        inFront = false;
         // (the microphone is let go with the app off the screen; the page is told it stopped)
         if (hearing) {
             letGo();
@@ -262,6 +282,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        inFront = true;
         // (back from whatever was over the app, speech recognition too)
         listening = false;
         leaving = false;
@@ -323,6 +344,8 @@ public class MainActivity extends Activity {
         // (the small window was closed: the page stops what plays, as it does when the app is off the screen)
         pipping = false;
         web.onPause();
+        // (the home screen's rows of the app's are asked for anew by a job from here on, where it has any: HomeRefresh)
+        HomeCards.jobAsRows(this);
         if (extra != null) {
             extra.stop();
         }
@@ -611,8 +634,17 @@ public class MainActivity extends Activity {
         }
         int code = lgCode(key);
         if (code == 0) {
-            // Home, volume, the Assistant: the system's
-            return super.dispatchKeyEvent(e);
+            // Home, volume, the Assistant: the system's. Another button the page's while it asks for a shortcut's (but
+            // the system's own), or where it has one: its press alone, its release kept from the system too; none
+            // while the page's text field has Android's keyboard (its keys the field's)
+            int other = typing ? 0 : otherCode(e);
+            if (other == 0 || (asking ? systemKey(key) : Arrays.binarySearch(passed, other) < 0)) {
+                return super.dispatchKeyEvent(e);
+            }
+            if (e.getAction() == KeyEvent.ACTION_DOWN) {
+                web.evaluateJavascript("window.meetubeKey&&meetubeKey(" + other + ",false," + (e.getRepeatCount() == 0) + ")", null);
+            }
+            return true;
         }
         // Down, with whether it is a press and not a held key's repeat
         // (Android counts those); up only for OK, as holding OK is a key
@@ -745,6 +777,109 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** The page's code of a button the remote's codes do not name (lgCode): ANDROID_KEY plus its key code, or SCAN_KEY
+     * plus its scan code where Android knows no key for it; 0: none, for a button the web view gives a code of its own
+     * (webKnows: it reaches the page by that, as it always did, a shortcut on it kept) or one Android makes another
+     * key of where the app leaves it (fallsBack: a gamepad's A is OK, its B Back) */
+    private static int otherCode(KeyEvent e) {
+        int key = e.getKeyCode();
+        if (key == KeyEvent.KEYCODE_UNKNOWN) {
+            int scan = e.getScanCode();
+            return scan > 0 ? SCAN_KEY + scan : 0;
+        }
+        return webKnows(key) || fallsBack(key) ? 0 : ANDROID_KEY + key;
+    }
+
+    /** A gamepad's buttons Android makes another key of where the app leaves them (its Generic.kcm: A, C, Z, Start,
+     * the sticks, the numbered ones OK; B Back; X Del; Y Space; Select Menu; Mode Home; KeyCharacterMap's
+     * getFallbackAction, which would tell, is hidden from apps): all but the shoulder buttons */
+    private static boolean fallsBack(int key) {
+        return KeyEvent.isGamepadButton(key) && !(key >= KeyEvent.KEYCODE_BUTTON_L1 && key <= KeyEvent.KEYCODE_BUTTON_R2);
+    }
+
+    /** The buttons the web view gives the page a key code of its own (Chromium's KeyboardCodeFromAndroidKeyCode, those
+     * lgCode leaves): the letters, the punctuation, Space, Del, Tab, the modifiers, F1 to F12, the number pad, Home and
+     * End, the media keys' Next and Previous, Bookmark, Forward, Refresh. Not Menu: the web view gives it no page
+     * (Chromium's shouldPropagateKey, as Home, Back, the call keys, the camera's, the volume keys; seen on Android 16) */
+    private static boolean webKnows(int key) {
+        switch (key) {
+            // (Chromium's table has none for these, amid those it has: some are the system's, systemKey)
+            case KeyEvent.KEYCODE_SYM:
+            case KeyEvent.KEYCODE_EXPLORER:
+            case KeyEvent.KEYCODE_ENVELOPE:
+            case KeyEvent.KEYCODE_AT:
+            case KeyEvent.KEYCODE_NUM:
+            case KeyEvent.KEYCODE_HEADSETHOOK:
+            case KeyEvent.KEYCODE_FOCUS:
+            case KeyEvent.KEYCODE_FUNCTION:
+            case KeyEvent.KEYCODE_SYSRQ:
+            case KeyEvent.KEYCODE_MEDIA_CLOSE:
+            case KeyEvent.KEYCODE_MEDIA_EJECT:
+            case KeyEvent.KEYCODE_MEDIA_RECORD:
+                return false;
+            case KeyEvent.KEYCODE_CLEAR:
+            case KeyEvent.KEYCODE_MEDIA_NEXT:
+            case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
+            case KeyEvent.KEYCODE_BOOKMARK:
+            case KeyEvent.KEYCODE_REFRESH:
+                return true;
+            default:
+                return key >= KeyEvent.KEYCODE_A && key <= KeyEvent.KEYCODE_PLUS
+                        || key >= KeyEvent.KEYCODE_FORWARD_DEL && key <= KeyEvent.KEYCODE_NUMPAD_DOT;
+        }
+    }
+
+    /** The system's own buttons, never a shortcut: Home and power, the volume and mute, the Assistant and voice, the
+     * inputs, sources and tuners, Settings, notifications, the app switcher, the apps' own buttons, the profiles, the
+     * brightness, a remote's pairing, the phone's call keys and camera, the screenshot, the language */
+    private static boolean systemKey(int key) {
+        if (key >= KeyEvent.KEYCODE_TV_TERRESTRIAL_ANALOG && key <= KeyEvent.KEYCODE_TV_INPUT_VGA_1
+                || key >= KeyEvent.KEYCODE_SYSTEM_NAVIGATION_UP && key <= KeyEvent.KEYCODE_SYSTEM_NAVIGATION_RIGHT
+                || key >= KeyEvent.KEYCODE_CONTACTS && key <= KeyEvent.KEYCODE_CALCULATOR
+                || key >= KeyEvent.KEYCODE_VIDEO_APP_1 && key <= KeyEvent.KEYCODE_DEMO_APP_4) {
+            return true;
+        }
+        switch (key) {
+            case KeyEvent.KEYCODE_HOME:
+            case KeyEvent.KEYCODE_POWER:
+            case KeyEvent.KEYCODE_TV_POWER:
+            case KeyEvent.KEYCODE_STB_POWER:
+            case KeyEvent.KEYCODE_AVR_POWER:
+            case KeyEvent.KEYCODE_SLEEP:
+            case KeyEvent.KEYCODE_SOFT_SLEEP:
+            case KeyEvent.KEYCODE_WAKEUP:
+            case KeyEvent.KEYCODE_VOLUME_UP:
+            case KeyEvent.KEYCODE_VOLUME_DOWN:
+            case KeyEvent.KEYCODE_VOLUME_MUTE:
+            case KeyEvent.KEYCODE_MUTE:
+            case KeyEvent.KEYCODE_ASSIST:
+            case KeyEvent.KEYCODE_VOICE_ASSIST:
+            case KeyEvent.KEYCODE_TV_INPUT:
+            case KeyEvent.KEYCODE_STB_INPUT:
+            case KeyEvent.KEYCODE_AVR_INPUT:
+            case KeyEvent.KEYCODE_SETTINGS:
+            case KeyEvent.KEYCODE_NOTIFICATION:
+            case KeyEvent.KEYCODE_APP_SWITCH:
+            case KeyEvent.KEYCODE_ALL_APPS:
+            case KeyEvent.KEYCODE_BRIGHTNESS_UP:
+            case KeyEvent.KEYCODE_BRIGHTNESS_DOWN:
+            case KeyEvent.KEYCODE_PAIRING:
+            case KeyEvent.KEYCODE_PROFILE_SWITCH:
+            case KeyEvent.KEYCODE_LANGUAGE_SWITCH:
+            case KeyEvent.KEYCODE_CALL:
+            case KeyEvent.KEYCODE_ENDCALL:
+            case KeyEvent.KEYCODE_CAMERA:
+            case KeyEvent.KEYCODE_FOCUS:
+            case KeyEvent.KEYCODE_HEADSETHOOK:
+            case KeyEvent.KEYCODE_SYSRQ:
+            case KeyEvent.KEYCODE_EXPLORER:
+            case KeyEvent.KEYCODE_ENVELOPE:
+                return true;
+            default:
+                return false;
+        }
+    }
+
     /** A decoder in hardware: Android 10 says so; before, Android's own software decoders are known by name */
     private static boolean inHardware(MediaCodecInfo info) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -766,6 +901,22 @@ public class MainActivity extends Activity {
         TypedValue page = new TypedValue();
         web.getResources().getValue(R.color.background, page, true);
         web.setBackgroundColor(page.data);
+    }
+
+    /** What a page of the app's needs to ask other sites as the app does (the activity's page, and the page with no
+     * screen that asks for the home screen's rows: HomeRefresh): its scripts and storage, the user agent the build
+     * names, the page a file that asks other sites, and their cookies in its frames */
+    static void asksAsApp(WebView web) {
+        WebSettings s = web.getSettings();
+        if (BuildConfig.USER_AGENT != null) {
+            s.setUserAgentString(BuildConfig.USER_AGENT);
+        }
+        // Frames of other sites keep their cookies (a framed site stays signed in)
+        CookieManager.getInstance().setAcceptThirdPartyCookies(web, true);
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(true);
+        otherSitesFromFile(s);
     }
 
     /** The page is a file of the app's own and asks other sites (the
@@ -955,18 +1106,65 @@ public class MainActivity extends Activity {
         return all;
     }
 
-    /** The page's calls (src/core/platform.ts: AndroidShell); they come on a thread of their own */
     /** The page's second copy (keep, kept): a power cut cannot break it, where the web view's own storage can lose
      * what was written after a write the cut broke (Android keeps the file before as a backup while it writes it anew
      * and syncs it to the disk, and goes back to the backup if a write did not end) */
-    private SharedPreferences copy() {
-        return getSharedPreferences("page-copy", MODE_PRIVATE);
+    private static SharedPreferences copy(Context c) {
+        return c.getSharedPreferences("page-copy", MODE_PRIVATE);
     }
 
     /** Installs a newer version of the app (window.meetubeUpdate tells the page how it goes) */
     private Updater updater;
 
-    private class Shell {
+    /** What each page of the app's has of the shell, the one with no screen too (HomeRefresh): Android's version, the
+     * home screen's cards, and the page's second copy by the key the shell gave that page (copyKey: in its address) */
+    static class PageShell {
+        private final Context c;
+        private final String copyKey;
+
+        PageShell(Context c, String copyKey) {
+            this.c = c;
+            this.copyKey = copyKey;
+        }
+
+        /** Android's release version alone ("14"), as the version check names it */
+        @JavascriptInterface
+        public String osVersion() {
+            return Build.VERSION.RELEASE;
+        }
+
+        /** MeeTube's cards on the home screen made these (JSON, src/youtube/api/home-cards.ts), on the cards' own thread
+         * (HomeCards) */
+        @JavascriptInterface
+        public void homeCards(String cards) {
+            if (cards != null) {
+                HomeCards.show(c, cards);
+            }
+        }
+
+        /** A key the page keeps, as it is now stored there (null: removed), into its second copy (src/youtube/core/
+         * store.ts), for the page that has the copy's key alone and for the page's own keys: written in the
+         * background, at once */
+        @JavascriptInterface
+        public void keep(String key, String value, String token) {
+            if (copyKey.equals(token) && key != null && key.startsWith("meetube.")) {
+                copy(c).edit().putString(key, value).apply();
+            }
+        }
+
+        /** The page's second copy, as JSON (each key with its value), for the page that has its key alone */
+        @JavascriptInterface
+        public String kept(String token) {
+            return copyKey.equals(token) ? new JSONObject(copy(c).getAll()).toString() : "{}";
+        }
+    }
+
+    /** The page's calls (src/core/platform.ts: AndroidShell); they come on a thread of their own */
+    private class Shell extends PageShell {
+        Shell() {
+            super(MainActivity.this, copyKey);
+        }
+
         /** The device's own kind of processor ("arm64-v8a", "armeabi-v7a"), for the APK that suits it */
         @JavascriptInterface
         public String abi() {
@@ -1028,6 +1226,35 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void exit() {
             runOnUiThread(() -> moveTaskToBack(true));
+        }
+
+        /** MeeTube's own rows on the home screen made these (JSON, src/youtube/api/home-rows.ts), on the cards' own thread;
+         * a new row past the first is shown once the viewer says yes to Android's question, asked while the app is in
+         * front (HomeCards rows) */
+        @JavascriptInterface
+        public void homeRows(String rows) {
+            if (rows != null) {
+                HomeCards.rows(MainActivity.this, rows, channel -> runOnUiThread(() -> {
+                    if (inFront && Build.VERSION.SDK_INT >= 26) {
+                        try {
+                            startActivityForResult(new Intent(android.media.tv.TvContract.ACTION_REQUEST_CHANNEL_BROWSABLE)
+                                    .putExtra(android.media.tv.TvContract.EXTRA_CHANNEL_ID, channel), 0);
+                        } catch (Exception e) {
+                            // (a home screen without the question: the row stays hidden until the viewer shows it)
+                            Log.w("MeeTubeHome", "no row question: " + e);
+                        }
+                    }
+                }));
+            }
+        }
+
+        /** What a card or a row's name on the home screen opened the app with, "watch <id> <seconds>" or "page <key>",
+         * once ('' none) */
+        @JavascriptInterface
+        public String homeLink() {
+            String link = homeLink;
+            homeLink = null;
+            return link == null ? "" : link;
         }
 
         @JavascriptInterface
@@ -1178,12 +1405,6 @@ public class MainActivity extends Activity {
             return Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE;
         }
 
-        /** Android's release version alone ("14"), as the version check names it */
-        @JavascriptInterface
-        public String osVersion() {
-            return Build.VERSION.RELEASE;
-        }
-
         /** The logos the home screen can show the app with: their ids, commas between ("": this app has one entry) */
         @JavascriptInterface
         public String homeLogos() {
@@ -1249,20 +1470,34 @@ public class MainActivity extends Activity {
             return o.toString();
         }
 
-        /** A key the page keeps, as it is now stored there (null: removed), into its second copy (src/youtube/core/
-         * store.ts), for the page that has the copy's key alone and for the page's own keys: written in the
-         * background, at once */
+        /** The buttons the page takes of those the remote's codes do not name: while it asks for a shortcut's (Settings ›
+         * Shortcuts) every one but the system's own, else those with a shortcut, its codes, commas between ('' none):
+         * the others stay the system's. A new page starts with none, as the shell does (the page tells it so before it
+         * goes: MeeTube TV's restartApp) */
         @JavascriptInterface
-        public void keep(String key, String value, String token) {
-            if (copyKey.equals(token) && key != null && key.startsWith("meetube.")) {
-                copy().edit().putString(key, value).apply();
+        public void takeKeys(boolean on, String codes) {
+            int[] list = new int[0];
+            if (codes != null && !codes.isEmpty()) {
+                String[] parts = codes.split(",");
+                list = new int[parts.length];
+                for (int i = 0; i < parts.length; i++) {
+                    try {
+                        list[i] = Integer.parseInt(parts[i].trim());
+                    } catch (NumberFormatException e) {
+                        list[i] = 0;
+                    }
+                }
+                Arrays.sort(list);
             }
+            passed = list;
+            asking = on;
         }
 
-        /** The page's second copy, as JSON (each key with its value), for the page that has its key alone */
+        /** Android's name of a key code ("KEYCODE_MEDIA_RECORD"; the number for one it does not name): the page names
+         * a shortcut's button by it */
         @JavascriptInterface
-        public String kept(String token) {
-            return copyKey.equals(token) ? new JSONObject(copy().getAll()).toString() : "{}";
+        public String keyCodeName(int key) {
+            return KeyEvent.keyCodeToString(key);
         }
 
         @JavascriptInterface

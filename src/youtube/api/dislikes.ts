@@ -48,7 +48,8 @@ export function dislikes(id: string): Promise<number | null> {
  * the one it starts at (Kazakh: 19 мың, but 117 м.); the whole number below the steps may be grouped only from
  * `from` up (Basque and Galician: 1930, but 19.038). The languages added on 2026-11-26 as Unicode's CLDR has them,
  * checked against YouTube's answers in each (where YouTube writes it otherwise: Afrikaans, Swahili, Kazakh, Basque,
- * Galician, Swedish, Catalan) */
+ * Galician, Swedish, Catalan). Chinese (2026-12-09) as YouTube's answers in each have it: Simplified and Taiwan's in
+ * 万 and 亿 as Japanese (2366万, 1.3亿), Hong Kong's in K, M and B as English (23M, 826K, 1.26M) */
 var COUNTS: { [code: string]: { steps: [number, string, string?, number?][]; mark: string; group?: string; from?: number } } = {
     en: { steps: [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']], mark: '.' },
     da: { steps: [[1e9, '\u00a0mia.'], [1e6, '\u00a0mio.']], mark: ',', group: '.' },
@@ -62,6 +63,9 @@ var COUNTS: { [code: string]: { steps: [number, string, string?, number?][]; mar
     pt: { steps: [[1e9, '\u00a0bi'], [1e6, '\u00a0mi'], [1e3, '\u00a0mil']], mark: ',' },
     ru: { steps: [[1e9, '\u00a0млрд'], [1e6, '\u00a0млн'], [1e3, '\u00a0тыс.']], mark: ',' },
     ja: { steps: [[1e8, '億'], [1e4, '万']], mark: '.' },
+    'zh-CN': { steps: [[1e8, '亿'], [1e4, '万']], mark: '.' },
+    'zh-TW': { steps: [[1e8, '億'], [1e4, '萬']], mark: '.' },
+    'zh-HK': { steps: [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']], mark: '.' },
     ko: { steps: [[1e8, '억'], [1e4, '만'], [1e3, '천']], mark: '.' },
     ar: { steps: [[1e9, '\u00a0مليار'], [1e6, '\u00a0مليون'], [1e3, '\u00a0ألف']], mark: '.' },
     ro: { steps: [[1e9, '\u00a0mld.'], [1e6, '\u00a0mil.'], [1e3, '\u00a0K']], mark: ',' },

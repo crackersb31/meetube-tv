@@ -92,9 +92,23 @@ export function prepareOnesie(): Promise<void> {
     return hotConfig().then(function (h) { return serverFor(h.baseUrl); }).then(function () { return undefined; });
 }
 
-/** Onesie as a way to send the player request (youtube.ts Via), as client as: its fields, and its user agent inside */
-export function onesie(as: { [field: string]: string }): Via {
-    return { as: as, send: function (w, path, json, headers) { return ask(w, json, headers, as); } };
+/** Where a request's time went, for the play log (api/streams.ts: an account's streams request told step by step):
+ * when it came here to be sent (the sign-in and the client's details read by then), was sent (sealed and signed)
+ * and answered (ms, Date.now(); a request asked again: the last), the answer's size (bytes), and how long its
+ * decrypting kept the page's thread and its text took the browser (ms) */
+export interface AskTimes {
+    asked: number;
+    sent: number;
+    answered: number;
+    bytes: number;
+    plainMs: number;
+    textMs: number;
+}
+
+/** Onesie as a way to send the player request (youtube.ts Via), as client as: its fields, and its user agent inside;
+ * times: filled with where the request's time went */
+export function onesie(as: { [field: string]: string }, times: AskTimes): Via {
+    return { as: as, send: function (w, path, json, headers) { return ask(w, json, headers, as, times); } };
 }
 
 /** The hot config: the one kept while its key lasts (over the app's starts too; a damaged one forgotten), else asked
@@ -319,7 +333,8 @@ function drop(used: Promise<string>, config?: boolean): void {
 
 /** The player request (json, with its headers) sent by Onesie as client as: the player response's text; rejects as the
  * page's requests do (youtube.ts Via) */
-function ask(w: Window, json: string, headers: { [name: string]: string }, as: { [field: string]: string }): Promise<string> {
+function ask(w: Window, json: string, headers: { [name: string]: string }, as: { [field: string]: string }, times: AskTimes): Promise<string> {
+    times.asked = Date.now();
     return hotConfig().then(function (h) {
         var used = serverFor(h.baseUrl);
         return used.then(function (base) {
@@ -349,8 +364,10 @@ function ask(w: Window, json: string, headers: { [name: string]: string }, as: {
                 var request = new Writer().message(2, new Writer().varint(28, 0)).message(3, innertube).data(4, h.ustreamer)
                     .message(10, new Writer().message(1, info));
                 var url = base + '&id=' + hex(base64Bytes(String(body.videoId)).subarray(0, 8)) + '&cpn=' + encodeURIComponent(String(body.cpn || '')) + '&opr=1&por=1&rn=1';
+                times.sent = Date.now();
                 return answer(w, 'POST', url, new Uint8Array(request.bytes), { 'Content-Type': 'text/plain' }, true);
             }).then(function (r) {
+                var got = Date.now();
                 if (r.status !== 200) {
                     // (a server error asked again: streams.ts unanswered)
                     throw new Error('HTTP ' + r.status);
@@ -365,7 +382,14 @@ function ask(w: Window, json: string, headers: { [name: string]: string }, as: {
                     refusal.status = res.status;
                     throw refusal;
                 }
-                return textOf(res.body);
+                var plain = Date.now();
+                times.answered = got;
+                times.bytes = (r.data as ArrayBuffer).byteLength;
+                times.plainMs = plain - got;
+                return textOf(res.body).then(function (text) {
+                    times.textMs = Date.now() - plain;
+                    return text;
+                });
             }).then(null, function (e: Error & { status?: number }) {
                 // (YouTube's own refusal through them is no reason to drop them; the media server refusing the request,
                 // or a reply not made with the key, drops the key too: a kept one would be used for hours)
@@ -386,8 +410,12 @@ function hex(b: Uint8Array): string {
     return out;
 }
 
-/** UTF-8 bytes as text, by the browser (a reply of hundreds of KB: decoding it in JS takes this TV ~0.2-0.4 s) */
-function textOf(b: Uint8Array): Promise<string> {
+/** UTF-8 bytes as text, by the browser (a reply of hundreds of KB: decoding it in JS takes this TV ~0.2-0.4 s): its
+ * decoder where it has one (in the same turn), else a file reader (webOS TV 1.x-2.x: the text in a later turn) */
+export function textOf(b: Uint8Array): Promise<string> {
+    if (typeof TextDecoder === 'function') {
+        return Promise.resolve(new TextDecoder('utf-8').decode(b));
+    }
     return new Promise<string>(function (resolve, reject) {
         var reader = new FileReader();
         reader.onload = function () { resolve(reader.result as string); };

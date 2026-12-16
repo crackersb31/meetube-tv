@@ -5,7 +5,7 @@
 // (get_panel with the tile's params). A tile without one gets Play and the
 // saves. One item's command may hold several (commandExecutorCommand).
 
-import { first, get, itemsOf, MenuItem, menuOf, Video } from './feed.js';
+import { first, get, itemsOf, MenuItem, menuParts, Video } from './feed.js';
 import { tr } from '../core/i18n.js';
 import { Keeper } from './kept-pages.js';
 import { innertube } from './youtube.js';
@@ -20,8 +20,10 @@ export function watchLaterAdd(id: string): any {
 
 /** A video tile's menu (from its long-press command; without one: Play and the saves) */
 export function tileMenu(video: Video): Promise<MenuItem[]> {
-    // Its items as parsed (feed.ts menuOf; rows kept from before carry YouTube's whole command)
-    var press = video.menu && video.menu.items ? video.menu : menuOf(video.menu);
+    // Its items as parsed (feed.ts menuOf, in JSON; rows kept by an older build carry objects, maybe YouTube's whole
+    // command)
+    var kept = typeof video.menu === 'string' ? JSON.parse(video.menu) : video.menu;
+    var press = kept && kept.items ? kept : menuParts(kept);
     if (press && press.items) {
         return Promise.resolve(press.items);
     }

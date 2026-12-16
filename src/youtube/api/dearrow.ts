@@ -123,6 +123,9 @@ export interface Wanted {
 type Stored = [string, string, number, number, number, string[]];
 /** Hours since 1970 are above this, days below (an earlier version's stamp) */
 var FIRST_HOUR = 100000;
+/** The casual votes of most videos (none), one array for all of them (read only): an array less for each of the
+ * thousand and more kept, which the TV's collector marks twice every 5 s while a video pipeline stands */
+var NO_VOTES: string[] = [];
 
 /** The known branding, the stored part read on first use (days old ones dropped) */
 function knownBranding(): { [id: string]: Branding } {
@@ -132,7 +135,7 @@ function knownBranding(): { [id: string]: Branding } {
         (load<Stored[]>(STORE_KEY) || []).forEach(function (s) {
             var at = s[4] < FIRST_HOUR ? s[4] * 24 + 23 : s[4];
             if (now - at < STORED_DAYS * 24) {
-                known![s[0]] = { title: s[1], frame: s[2], random: s[3], casual: s[5] || [], at: at };
+                known![s[0]] = { title: s[1], frame: s[2], random: s[3], casual: s[5] && s[5].length ? s[5] : NO_VOTES, at: at };
                 order.push(s[0]);
             }
         });
@@ -155,12 +158,13 @@ export function brandingOf(reply: BrandingReply, length: number): Branding {
     var title = trusted(reply.titles);
     var thumbnail = trusted(reply.thumbnails);
     var duration = reply.videoDuration || length;
+    var casual = (reply.casualVotes || []).filter(function (c) { return c.count >= 1; }).map(function (c) { return (c.title || '').toLowerCase(); });
     return {
         // DeArrow sends < as \u2039 (a word's > marks it to keep its case: kept for tidying)
         title: title && !title.original ? title.title.replace(/\u2039/g, '<') : '',
         frame: thumbnail && !thumbnail.original && thumbnail.timestamp !== null ? thumbnail.timestamp : -1,
         random: !thumbnail && reply.randomTime !== undefined && duration > 0 ? reply.randomTime * duration : -1,
-        casual: (reply.casualVotes || []).filter(function (c) { return c.count >= 1; }).map(function (c) { return (c.title || '').toLowerCase(); })
+        casual: casual.length ? casual : NO_VOTES
     };
 }
 
@@ -333,7 +337,6 @@ function ask(job: { id: string; length: number }): void {
 /** Keeps a video's branding, the latest stored a moment after the last arrival */
 function keep(id: string, b: Branding): void {
     var all = knownBranding();
-    b.at = hour();
     // (asked about again: its place among the kept is its new one, or the old one would take it out when its turn came)
     if (id in all) {
         var was = order.indexOf(id);
@@ -341,7 +344,10 @@ function keep(id: string, b: Branding): void {
             order.splice(was, 1);
         }
     }
-    all[id] = b;
+    // (made whole here, in the shape the stored ones are read in: the hour added to the reply's afterwards made each
+    // a second shape and an array of its own for that property, one object more per video for the TV's collector,
+    // which marks every kept one twice every 5 s while a video pipeline stands)
+    all[id] = { title: b.title, frame: b.frame, random: b.random, casual: b.casual, at: hour() };
     delete failed[id];
     order.push(id);
     while (order.length > KEPT) {

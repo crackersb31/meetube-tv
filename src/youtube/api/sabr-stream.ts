@@ -11,8 +11,14 @@
 // request is over: at its end, or when it has said it let a cut one go (within FREE_MS, else it is ended).
 // What the engine gets is shaped as the XMLHttpRequest it would use (the events and fields it reads), with take() for
 // the bytes that came since the last one.
+// An answer taken whole (one asked with enough loaded ahead: streamRequest's whole) is read there too, as bytes once
+// all of it has come, and its segments' media joined there (JOINED_HEAD): on the page its reading, its copy and the
+// joins held the thread
+// 50 ms an answer in 1080p and 60 ms of the 85-145 ms one took in 4K (the append's own copy the rest), every few
+// seconds while a video played (seen on the TV, 2026-12-09).
 
 import { oldEngine } from '../core/platform.js';
+import { JOINED_HEAD, MEDIA, MEDIA_END, MEDIA_HEADER } from './sabr.js';
 
 /** How the worker reads: whatever comes until `early` bytes are in (a resume start waits for a segment's header
  * there), then once a quarter, a half and all of `first` are in (a start's first piece: turned into bytes while the
@@ -103,8 +109,53 @@ var PROGRESS_MS = 250;
  * warm reads the address back and sends nothing (WARM_MS). The text's chars
  * become bytes in a function of its own, four at a time: a loop inside the handler ran six times slower on the TV
  * (the browser compiles only plain functions for speed); run a few times at the worker's start, so that it is
- * compiled before the first answer. */
+ * compiled before the first answer. A request marked whole is read as bytes at its end, its parts split (split): the
+ * parts between segments' media handed over as they are, in runs, and each segment's media joined into one part
+ * (joined) where its end part comes (one still open at the answer's end: after its parts), each in a buffer of its
+ * own, all transferred in order, as the page's reader (api/sabr.ts SabrReader) reads them; its numbers read as there
+ * (num). A header that comes for a segment still open (its id the header's first field, absent for 0), its end not
+ * come, has that one's media joined where it comes: the reader then drops it for the new one, as it does reading
+ * the answer itself. Should the joins fail (no memory for them), the answer goes as it came, read on the page as
+ * before. The answer's own buffer goes along with them, unread: given up there, its megabytes are free at once, not
+ * at the worker's next collection (one that cannot go: the parts alone). */
 var SCRIPT = [
+    'function len(f) { return f < 128 ? 1 : f < 192 ? 2 : f < 224 ? 3 : f < 240 ? 4 : 5; }',
+    'function num(b, o, k) {',
+    '  var f = b[o];',
+    '  return k === 1 ? f : k === 2 ? (f & 63) + b[o + 1] * 64 : k === 3 ? (f & 31) + b[o + 1] * 32 + b[o + 2] * 8192 :',
+    '    k === 4 ? (f & 15) + b[o + 1] * 16 + b[o + 2] * 4096 + b[o + 3] * 1048576 : b[o + 1] + b[o + 2] * 256 + b[o + 3] * 65536 + b[o + 4] * 16777216;',
+    '}',
+    'function joined(b, id, seg) {',
+    '  var m = new Uint8Array(' + JOINED_HEAD + ' + seg.size), p = seg.parts, l = seg.size + 1, at = ' + JOINED_HEAD + ', i;',
+    '  m[0] = ' + MEDIA + '; m[1] = 0xf0; m[2] = l & 255; m[3] = (l >> 8) & 255; m[4] = (l >> 16) & 255; m[5] = (l >>> 24) & 255; m[6] = id;',
+    '  for (i = 0; i < p.length; i += 2) { m.set(b.subarray(p[i], p[i + 1]), at); at += p[i + 1] - p[i]; }',
+    '  return m.buffer;',
+    '}',
+    'function split(buf) {',
+    '  var b = new Uint8Array(buf), n = b.length, i = 0, run = 0, out = [], open = {}, k, t, j, l, s, e, id, seg;',
+    '  while (i < n) {',
+    '    k = len(b[i]);',
+    '    if (i + k >= n) { break; }',
+    '    t = num(b, i, k); j = i + k; k = len(b[j]);',
+    '    if (j + k > n) { break; }',
+    '    l = num(b, j, k); s = j + k; e = s + l;',
+    '    if (e > n) { break; }',
+    '    if (t === ' + MEDIA + ' && l > 0) {',
+    '      if (i > run) { out.push(buf.slice(run, i)); }',
+    '      id = b[s]; seg = open[id] || (open[id] = { parts: [], size: 0 }); seg.parts.push(s + 1, e); seg.size += e - s - 1; run = e;',
+    '    } else {',
+    '      id = t === ' + MEDIA_END + ' && l > 0 ? b[s] : t === ' + MEDIA_HEADER + ' ? (l > 1 && b[s] === 8 ? b[s + 1] : 0) : -1;',
+    '      if (id >= 0 && open[id]) {',
+    '        if (i > run) { out.push(buf.slice(run, i)); }',
+    '        out.push(joined(b, id, open[id])); delete open[id]; run = i;',
+    '      }',
+    '    }',
+    '    i = e;',
+    '  }',
+    '  for (id in open) { out.push(joined(b, +id, open[id])); }',
+    '  if (n > run) { out.push(buf.slice(run, n)); }',
+    '  return out;',
+    '}',
     'function bytes(s, from, to) {',
     '  var n = to - from, b = new Uint8Array(n), i = 0, m = n - 3;',
     '  for (; i < m; i += 4) { b[i] = s.charCodeAt(from + i); b[i + 1] = s.charCodeAt(from + i + 1); b[i + 2] = s.charCodeAt(from + i + 2); b[i + 3] = s.charCodeAt(from + i + 3); }',
@@ -145,11 +196,20 @@ var SCRIPT = [
     // (a warm request an engine refuses outright, its address a blob's: over, as one that failed; uncaught, the
     // error would reach the request that has taken the worker meanwhile, and fail it)
     '  if (m.warm) { try { x.open("GET", m.url, true); } catch (e) { over(); postMessage({ n: n, failed: "error" }); return; } } else { x.open("POST", m.url, true); }',
-    '  x.overrideMimeType("text/plain; charset=x-user-defined");',
+    '  if (m.whole) { x.responseType = "arraybuffer"; } else { x.overrideMimeType("text/plain; charset=x-user-defined"); }',
     '  x.timeout = m.timeout;',
     '  x.onprogress = function (p) { var now = Date.now(); if (s === mine && now - mine.told >= ' + PROGRESS_MS + ') { mine.told = now; postMessage({ n: n, status: x.status, loaded: p.loaded }); } };',
     '  x.onload = function () {',
     '    if (s !== mine) { return; }',
+    // (a whole answer: its parts and its end in one message, one task of the page's)
+    '    if (ok() && m.whole) {',
+    '      var got = x.response || new ArrayBuffer(0), parts;',
+    '      try { parts = split(got); } catch (e) { parts = [got]; }',
+    '      var all = { n: n, status: x.status, parts: parts, loaded: got.byteLength, after: Date.now() - mine.sent, done: true };',
+    '      over();',
+    '      try { postMessage(all, parts[0] === got ? parts : [got].concat(parts)); } catch (e) { postMessage(all, parts); }',
+    '      return;',
+    '    }',
     '    if (ok()) { mine.look(true); }',
     '    over();',
     '    postMessage({ n: n, status: x.status, done: true });',
@@ -157,7 +217,7 @@ var SCRIPT = [
     '  x.onerror = function () { if (s === mine) { over(); postMessage({ n: n, failed: "error" }); } };',
     '  x.ontimeout = function () { if (s === mine) { over(); postMessage({ n: n, failed: "timeout" }); } };',
     '  var tick = function () { if (s === mine && x.readyState >= 3 && ok()) { mine.look(false); if (!mine.calm && mine.read >= m.first) { mine.calm = true; clearInterval(mine.timer); mine.timer = setInterval(tick, ' + CALM_MS + '); } } };',
-    '  mine.timer = setInterval(tick, ' + LOOK_MS + ');',
+    '  if (!m.whole) { mine.timer = setInterval(tick, ' + LOOK_MS + '); }',
     // (a view: an ArrayBuffer itself is deprecated there, a warning in webOS 2's log)
     '  if (m.warm) { try { x.send(null); } catch (e) { if (s === mine) { over(); } postMessage({ n: n, failed: "error" }); } } else { x.send(new Uint8Array(m.body)); }',
     '};'
@@ -167,6 +227,8 @@ interface Reply {
     n: number;
     status?: number;
     bytes?: ArrayBuffer;
+    /** (whole) The answer's parts, at its end */
+    parts?: ArrayBuffer[];
     loaded?: number;
     /** (with bytes) ms since the worker sent the request */
     after?: number;
@@ -181,8 +243,11 @@ interface Workers {
     page: Window;
     idle: Worker[];
     out: number;
+    /** Of those out, the ones read as they come (not whole): the quiet a spent one is renewed in is theirs (later) */
+    reading: number;
     renewing: boolean;
-    /** The timer that looks whether the workers have been quiet (0: none), and when a request last took one (ms) */
+    /** The timer that looks whether the workers have been quiet (0: none), and when a request read as it comes last
+     * took one (ms) */
     quiet: number;
     last: number;
     make(): Worker;
@@ -200,6 +265,16 @@ function unspent(mine: Workers): number {
         n += (mine.idle[i] as Spent).spent ? 0 : 1;
     }
     return n;
+}
+
+/** The last one at hand that is not spent, taken from those at hand; null: none */
+function unspentAtHand(mine: Workers): Worker | null {
+    for (var i = mine.idle.length - 1; i >= 0; i--) {
+        if (!(mine.idle[i] as Spent).spent) {
+            return mine.idle.splice(i, 1)[0];
+        }
+    }
+    return null;
 }
 
 var made: Workers | null = null;
@@ -245,7 +320,7 @@ class Request implements StreamRequest {
     /** Cut short, its worker not yet heard to have let it go: the timer that ends that worker */
     private freeing = 0;
 
-    constructor(private worker: Worker, private from: Workers) {
+    constructor(private worker: Worker, private from: Workers, private whole: boolean) {
         var self = this;
         worker.onmessage = function (e: MessageEvent) { self.told(e.data as Reply); };
         worker.onerror = function () { self.lost(); };
@@ -262,7 +337,8 @@ class Request implements StreamRequest {
     send(body: Uint8Array): void {
         this.sentAt = Date.now();
         // (the body's bytes are the worker's from here, a request built anew for each ask: its own buffer, of its length)
-        this.worker.postMessage({ n: this.n, url: this.url, body: body.buffer, timeout: this.timeout, early: this.reads.early, first: this.reads.first, most: this.reads.most }, [body.buffer]);
+        this.worker.postMessage({ n: this.n, url: this.url, body: body.buffer, timeout: this.timeout, early: this.reads.early, first: this.reads.first, most: this.reads.most,
+            whole: this.whole }, [body.buffer]);
     }
 
     abort(): void {
@@ -317,9 +393,15 @@ class Request implements StreamRequest {
             return;
         }
         this.status = m.status || this.status;
+        // (a whole answer's parts: not counted for FRESH_BYTES, nothing of them kept in the worker as text)
+        for (var i = 0; m.parts && i < m.parts.length; i++) {
+            this.chunks.push(new Uint8Array(m.parts[i]));
+        }
         if (m.bytes) {
             this.got += m.bytes.byteLength;
             this.chunks.push(new Uint8Array(m.bytes));
+        }
+        if (m.bytes || m.parts) {
             if (this.first < 0) {
                 this.first = m.after || 0;
                 this.firstPage = Date.now() - this.sentAt;
@@ -374,6 +456,7 @@ class Request implements StreamRequest {
         var from = this.from;
         var worker = this.worker as Spent;
         from.out--;
+        from.reading -= this.whole ? 0 : 1;
         worker.spent = worker.spent || this.got >= FRESH_BYTES && !this.keep;
         if (made === from && from.idle.length < POOL) {
             worker.onmessage = null;
@@ -388,6 +471,7 @@ class Request implements StreamRequest {
     /** Its worker ended (busy with a cut request, or failed) */
     private gone(): void {
         this.from.out--;
+        this.from.reading -= this.whole ? 0 : 1;
         end(this.worker);
         spare(this.from);
         later(this.from);
@@ -418,15 +502,17 @@ function spare(mine: Workers): void {
     }, SPARE_MS);
 }
 
-/** Once the workers have had no request for QUIET_MS, with none out and a spent one at hand: one is made in its place
- * (renew). Looked at QUIET_MS after a request's end (one timer; with a request out its end looks again) */
+/** Once the workers have had no request read as it comes for QUIET_MS, with none out and a spent one at hand: one is
+ * made in its place (renew). Looked at QUIET_MS after a request's end (one timer; with a request out its end looks
+ * again). Those taken whole are not waited for: they come every few seconds while a video plays, and the spent one's
+ * megabytes of text stayed then (seen on the TV, 2026-12-09: 150 MB more in the first 25 s of a 4K video) */
 function later(mine: Workers): void {
     if (mine.quiet || made !== mine || unspent(mine) === mine.idle.length) {
         return;
     }
     mine.quiet = setTimeout(function () {
         mine.quiet = 0;
-        if (made !== mine || mine.out > 0) {
+        if (made !== mine || mine.reading > 0) {
             return;
         }
         if (Date.now() - mine.last < QUIET_MS) {
@@ -493,9 +579,10 @@ function renew(mine: Workers): void {
     };
 }
 
-/** A request whose answer a worker of page (youtube.com's) reads as it comes; null: no worker to be had there (the
- * page sends and reads it itself then) */
-export function streamRequest(page: Window): StreamRequest | null {
+/** A request whose answer a worker of page (youtube.com's) reads as it comes, or once all of it has come (whole: by a
+ * worker not spent alone, for its text to be let go meanwhile, later); null: no worker to be had there (the page sends
+ * and reads it itself then) */
+export function streamRequest(page: Window, whole?: boolean): StreamRequest | null {
     if (none) {
         return null;
     }
@@ -508,7 +595,7 @@ export function streamRequest(page: Window): StreamRequest | null {
             var w = page as unknown as { Worker: typeof Worker; Blob: typeof Blob; URL: typeof URL };
             var script = w.URL.createObjectURL(new w.Blob([SCRIPT], { type: 'text/javascript' }));
             made = {
-                page: page, idle: [], out: 0, renewing: false, quiet: 0, last: 0, make: function () {
+                page: page, idle: [], out: 0, reading: 0, renewing: false, quiet: 0, last: 0, make: function () {
                     var worker = new w.Worker(script);
                     worker.postMessage({ n: -1, warm: true, url: script, timeout: WARM_MS, early: 0, first: 0, most: 0 });
                     return worker;
@@ -516,12 +603,18 @@ export function streamRequest(page: Window): StreamRequest | null {
             };
         }
         var mine = made;
-        var worker = mine.idle.pop() || mine.make();
+        var worker = whole ? unspentAtHand(mine) : mine.idle.pop() || mine.make();
+        if (!worker) {
+            return null;
+        }
         mine.out++;
-        mine.last = Date.now();
+        if (!whole) {
+            mine.reading++;
+            mine.last = Date.now();
+        }
         // Those missing made ahead, off this request's own moment
         spare(mine);
-        return new Request(worker, mine);
+        return new Request(worker, mine, !!whole);
     } catch (e) {
         none = true;
         return null;

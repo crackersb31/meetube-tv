@@ -16,6 +16,35 @@
         </intent>
     </queries>
 
+    <!-- Voice search listens in the app by the device's speech service (MainActivity hearHere, issue #24: Google TV's
+         voice screen fails on an NVIDIA Shield whichever app starts it): the service checks the app's own microphone
+         permission (asked at the first voice search), and must be visible to the app (Android 11+). The microphone
+         itself is not required: the permission alone would make a store take it so and hide the app from a device
+         without one, where voice search is only not offered -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- The app's cards and rows on the TV's home screen (Android TV's Play Next and app channels, Android 8+:
+         HomeCards): the TV provider takes an app's own programs and channels only with this, which Android grants at
+         install -->
+    <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
+    <!-- The app's rows there asked for anew every six hours while it is not in front (HomeRefresh, a job of Android's
+         scheduler): the job is kept across a restart of the device only with this, which Android grants at install.
+         The app itself is started by nothing at the restart -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <!-- The home app, to tell Google TV's, which shows no rows of an app's own: no job asks for them there
+             (HomeRefresh) -->
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.HOME" />
+        </intent>
+    </queries>
+
+    <!-- The app's own banner is the logo on its cards in Play Next (HomeCards; seen on Android 11's home screen, whose
+         list of apps takes each entry's banner instead) -->
     <application
         android:label="${label}"
         android:icon="@drawable/icon"
@@ -264,5 +293,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
+        <!-- The home screen's rows asked for anew every six hours while the app is not in front (HomeRefresh): run by
+             Android's scheduler, which alone may bind it -->
+        <service
+            android:name=".HomeRefresh"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
     </application>
 </manifest>

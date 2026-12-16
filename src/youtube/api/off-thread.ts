@@ -75,6 +75,12 @@ function dropTracking(o: any): void {
     }
 }
 
+/** A page with no screen (home-job.ts): its replies are made into the app's data on its own thread. It has no frame to
+ * keep free, and a worker would cost its script read and started for a reply or two */
+export function parseHere(): void {
+    failed = true;
+}
+
 /** Turns asked (a reply's JSON text) into the app's data with the worker's maker named kind, given arg (or with make,
  * the same function, when there is no worker). Returns JSON, which callers store as is (kept-pages.ts getJson,
  * page-store.ts) */

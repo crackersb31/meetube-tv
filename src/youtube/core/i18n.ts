@@ -59,14 +59,17 @@ export var LANGUAGES: { code: string; name: string }[] = [
     { code: 'uk', name: 'Українська' },
     { code: 'el', name: 'Ελληνικά' },
     { code: 'ar', name: 'العربية' },
+    { code: 'zh-CN', name: '中文 (简体)' },
+    { code: 'zh-TW', name: '中文 (繁體)' },
+    { code: 'zh-HK', name: '中文 (香港)' },
     { code: 'ja', name: '日本語' },
-    { code: 'ko', name: '한국어' },
-    { code: 'zh-Hans', name: '简体中文' }
+    { code: 'ko', name: '한국어' }
 ];
 
 var LANGUAGE_KEY = 'youtube.language';
 
-var code = known(load<string>(LANGUAGE_KEY) || 'en');
+// (zh-Hans: the Simplified Chinese of 2.0, now zh-CN)
+var code = known((load<string>(LANGUAGE_KEY) || 'en').replace(/^zh-Hans$/, 'zh-CN'));
 var table: { [english: string]: string } = code === 'en' ? {} : readJson('lang/' + code + '.json') || {};
 /** A language read right to left: each paragraph takes the direction of its own text (app.css by-rtl), so it sits at
  * the right and English titles at the left, while the screens keep their layout and the arrows move as they look; its

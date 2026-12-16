@@ -100,6 +100,7 @@ html, body { background: #fff }
 .by-clock-seg--7:before { border-bottom-color: transparent; border-left-color: transparent }
 .by-clock-seg--7:after { border-bottom-color: transparent; border-left-color: transparent }
 .by-clock-seg--9:after { border-left-color: transparent }
+.by-clock-seg--off:before, .by-clock-seg--off:after { border-color: transparent }
 .by-clock-pix--0 { box-shadow: .2em .2em, .4em .2em, .6em .2em, .2em .4em, .6em .4em, .2em .6em, .6em .6em, .2em .8em, .6em .8em, .2em 1em, .4em 1em, .6em 1em }
 .by-clock-pix--1 { box-shadow: .4em .2em, .2em .4em, .4em .4em, .4em .6em, .4em .8em, .2em 1em, .4em 1em, .6em 1em }
 .by-clock-pix--2 { box-shadow: .2em .2em, .4em .2em, .6em .2em, .6em .4em, .2em .6em, .4em .6em, .6em .6em, .2em .8em, .2em 1em, .4em 1em, .6em 1em }

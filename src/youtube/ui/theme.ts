@@ -9,6 +9,7 @@
 // (index.html zooms to the screen).
 
 import { h, LAYOUT_WIDTH } from '../core/dom.js';
+import { forget, loadRaw, saveRaw } from '../core/store.js';
 import { tr } from '../core/i18n.js';
 import { prefDefault, Prefs, prefs, setPref, setPrefs } from '../api/prefs.js';
 import { contrast, fromLinear, hsl, luminance, mix, rgb, toHsl, toLinear } from './colours.js';
@@ -610,6 +611,46 @@ var SUBSETS: { [subset: string]: string } = {
  * themes/base.css; the TV's own: no font file loaded at all). A font loads only once text uses it */
 export var FONTS: { [id: string]: string } = { inter: "'Inter', sans-serif", system: 'sans-serif' };
 Object.keys(OWN_FONTS).forEach(function (id) { FONTS[id] = "'" + OWN_FONTS[id].family + "', sans-serif"; });
+
+/** The first screen's letters asked for before the app's script is read: the page's own script before app.js
+ * (index.html) asks for the fonts this note names (its 'fonts', each as FontFaceSet.load takes it), after writing the
+ * note's 'css' (a font's faces where the app writes them itself: useFaces, which takes that element as its own). The
+ * note is kept here for the next start. Found by the first layout, a font's file was taken in only after it, and the
+ * whole first screen was styled and laid out a second time for it before its first frame (15 + 21-26 ms on the 2017
+ * TV; the first layout itself 78-100 ms without the fonts, 51 ms with them; lab/start_trace.mjs with STACKS,
+ * 2026-12-10). Asked for from the app's script the files came no sooner: nothing a page is sent is taken in while a
+ * script runs, and the hidden youtube.com page's end, which lays the screen out, stands before them in the line.
+ * For the font of the look that is set (not one tried in Settings), as the app starts and when it changes: the three
+ * weights the first screen writes in, for Latin letters (another script's file comes as its first text is laid out,
+ * as before). No note for YouTube's Roboto: the page asks for that where it finds none, so a start with the look as
+ * it comes writes nothing; a note without fonts for the TV's own font, which has no file. No request more: the same
+ * files, sooner. The TV's, not an account's: what the last start used, a cache (another account's look at the next
+ * start gets its letters as before, and the note is made anew) */
+var START_FONTS_KEY = 'youtube.startFonts';
+/** The weights the app's text is written in: the ones the note asks for (index.html's script asks for YouTube's
+ * Roboto in the same three where no note is kept) */
+var START_WEIGHTS = [400, 500, 700];
+/** The id of the element index.html's script writes a font's faces into (useFaces takes it) */
+var FACES_ID = 'by-faces';
+/** The font the note was last kept for (null: not yet in this run) */
+var startFontsFor: string | null = null;
+function keepStartFonts(): void {
+    var id = lookPart('font');
+    if (id === startFontsFor) {
+        return;
+    }
+    startFontsFor = id;
+    var family = (/^'[^']+'/.exec(FONTS[id] || '') || [''])[0];
+    var note = id ? JSON.stringify({ css: fontFaces(id), fonts: family ? START_WEIGHTS.map(function (weight) { return weight + ' 1em ' + family; }) : [] }) : '';
+    if (note === (loadRaw(START_FONTS_KEY) || '')) {
+        return;
+    }
+    if (note) {
+        saveRaw(START_FONTS_KEY, note);
+    } else {
+        forget(START_FONTS_KEY);
+    }
+}
 
 /** The faces of font id (one of OWN_FONTS), as CSS; '' for any other */
 export function fontFaces(id: string): string {
@@ -1348,9 +1389,14 @@ function useFaces(id: string): void {
     }
     facesOf = id;
     if (!facesEl) {
-        facesEl = document.head.appendChild(h('style')) as HTMLStyleElement;
+        // (the page's own script wrote the faces the last start kept for it, keepStartFonts, and asked for their
+        // files: that element is this one, and its text is left where it is these faces already: a style element's
+        // text set anew makes its faces anew)
+        facesEl = document.getElementById(FACES_ID) as HTMLStyleElement | null || document.head.appendChild(h('style')) as HTMLStyleElement;
     }
-    facesEl.textContent = css;
+    if (facesEl.textContent !== css) {
+        facesEl.textContent = css;
+    }
 }
 
 /** How many times a look was given to the screens (applyLook): what is laid out by it (text sizes, a font) may stand
@@ -1409,6 +1455,7 @@ export function applyLook(): void {
     showLight(light);
     showTextSize();
     useFaces(font);
+    keepStartFonts();
     pageLook(own ? '' : picture, font ? FONTS[font] : '');
     setIconStyle(shown('icons'));
     setRailSet(shown('railIcons'));

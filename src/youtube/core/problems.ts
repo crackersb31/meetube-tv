@@ -231,8 +231,15 @@ export function forgetNoted(): void {
 export function watchScripts(): void {
     window.onerror = function (message, file, line, column, error) {
         var where = String(file || '').replace(/^.*\//, '') + ' ' + (line || 0) + ':' + (column || 0);
-        // (the way there: the next two places of its stack; the next four under it, as it came)
-        var stack = places(error && (error as Error).stack, 1, 2);
+        // (the way there: the next two places of its stack, not the one it was thrown at once more, which is the
+        // stack's first: seen 2026-12-10, "app.js 33123:12 < app.js 33123:12". Told by its line: an engine may name
+        // the throw's column here and the error's own in the stack, and old WebKit names no column here at all. The
+        // next four under it, as it came)
+        var stack = places(error && (error as Error).stack, 1, 3);
+        if (stack.length && stack[0].indexOf(where.replace(/:\d+$/, ':')) === 0) {
+            stack.shift();
+        }
+        stack = stack.slice(0, 2);
         problem('err', 'script', String(message) + ' (' + where + (stack.length ? ' < ' + stack.join(' < ') : '') + ')', rawOf(error));
         return false;
     };

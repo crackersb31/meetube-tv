@@ -147,6 +147,13 @@ export function translate(el: HTMLElement, x: number, y: number): void {
     el.style.webkitTransform = 'translate3d(' + x + 'px,' + y + 'px,0)';
 }
 
+/** Where el's transform has it drawn now, its transition running: its offset across (y: down) in layout units (none:
+ * 0). A style read */
+export function drawnAt(el: HTMLElement, y?: boolean): number {
+    var m = /matrix(3d)?\(([^)]*)\)/.exec(getComputedStyle(el).webkitTransform || '');
+    return m ? +m[2].split(',')[(m[1] ? 12 : 4) + (y ? 1 : 0)] || 0 : 0;
+}
+
 /** Set an image source only when it changed (a bd-fade image fades in again) */
 export function setSrc(img: HTMLImageElement, src: string): void {
     if (!src) {
@@ -305,8 +312,6 @@ export function restoreImages(root: HTMLElement): void {
     }
 }
 
-/** Run fn once the window has loaded (at once if it has). Requests made before
- * load delay it, and webOS shows an app only after load. */
 /** fn each time a font's letters have come (the page's FontFaceSet: a font chosen in Settings loads as it is first
  * used); nothing where the engine has none */
 export function onFontsLoaded(fn: () => void): void {
@@ -319,12 +324,63 @@ export function onFontsLoaded(fn: () => void): void {
     }
 }
 
+/** Run fn once the window has loaded (at once if it has). Requests made before
+ * load delay it, and webOS shows an app only after load. */
 export function whenLoaded(fn: () => void): void {
     if (document.readyState === 'complete') {
         fn();
     } else {
         window.addEventListener('load', function () { fn(); });
     }
+}
+
+/** While the page loads, a first read of the layout waits for its load this long at most (ms) */
+var LOAD_LATEST_MS = 2000;
+
+/** fn once: at the page's load, or LOAD_LATEST_MS from now where something keeps the load (a picture that does not
+ * come); at once where the page has loaded. For what reads the layout as the app starts (main.ts whenScreenRests'
+ * first look, the sidebar's first fit), and for what waits for the app to be shown after it (that look, and the rest
+ * of the app's script: core/rest.ts). Until its load the page has not taken in what it was sent while its script
+ * ran: a read of the layout right after the script has the engine lay the first screen out before the fonts' files
+ * are in, and again once they are (the first layout 78-100 ms without them on the 2017 TV, 51 ms with them, then
+ * 36 ms more for the second; lab/start_trace.mjs with STACKS, 2026-12-10). At the load it is laid out once, by the
+ * engine itself, the fonts in */
+export function atLoad(fn: () => void): void {
+    var done = false;
+    var timer = 0;
+    var once = function (): void {
+        if (!done) {
+            done = true;
+            // (the latest moment's timer, where the load came first: not left to run for nothing 2 s into the app)
+            clearTimeout(timer);
+            fn();
+        }
+    };
+    whenLoaded(once);
+    if (!done) {
+        timer = setTimeout(once, LOAD_LATEST_MS) as unknown as number;
+    }
+}
+
+/** An app out of sight is waited for this long at most (ms): atShown */
+var UNSEEN_MS = 1500;
+
+/** fn once: as the app comes into view, or UNSEEN_MS from now where it stays out of sight (started behind another
+ * app); at once where it is in view. A webOS TV shows an app only ~0.13 s after its page's load (its own start
+ * picture stands until then): what is drawn before that has not stood before anybody yet */
+export function atShown(fn: () => void): void {
+    if (!document.hidden) {
+        fn();
+        return;
+    }
+    var timer = 0;
+    var once = function (): void {
+        document.removeEventListener('visibilitychange', once);
+        clearTimeout(timer);
+        fn();
+    };
+    document.addEventListener('visibilitychange', once);
+    timer = setTimeout(once, UNSEEN_MS) as unknown as number;
 }
 
 /** Images with the class bd-fade fade in once loaded instead of popping in.

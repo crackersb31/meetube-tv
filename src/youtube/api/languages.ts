@@ -85,25 +85,39 @@ export function languages(): Language[] {
     return list;
 }
 
+/** Chinese as YouTube translates subtitles to it, by its script, which a reader cannot swap: "zh-Hans" for "zh-CN"
+ * (and "zh-SG", "zh-Hans-…"), "zh-Hant" for "zh-TW", "zh-HK", "zh-MO" (and "zh-Hant-…"); '' for a plain "zh" and any
+ * other language */
+export function chineseScript(code: string): string {
+    return code.indexOf('zh-') !== 0 ? '' : /^zh-(hant|tw|hk|mo)\b/i.test(code) ? 'zh-Hant' : 'zh-Hans';
+}
+
+/** The app's language as a subtitle language: its code, Chinese's its script's (YouTube has no "zh-CN" subtitles to
+ * translate to, only "zh-Hans") */
+export function ownSubtitles(): string {
+    return chineseScript(language()) || language();
+}
+
 /** The subtitle languages Settings lists as its own: the app's language (one of these: in its place), Danish,
  * English, those added from More languages (each once) */
 export function offeredLanguages(): string[] {
-    return once((ALWAYS.indexOf(language()) < 0 ? [language()] : []).concat(ALWAYS, prefs().captionLanguages));
+    return offered(ownSubtitles());
+}
+
+/** own, Danish, English and those added from More languages, each once */
+function offered(own: string): string[] {
+    return once((ALWAYS.indexOf(own) < 0 ? [own] : []).concat(ALWAYS, prefs().captionLanguages));
 }
 
 /** Settings' subtitle languages in order: the offered ones, the current one */
 export function subtitleLanguages(): string[] {
-    return withSet(prefs().captions);
+    return once(offeredLanguages().concat([prefs().captions]));
 }
 
-/** Settings' audio languages in order (Audio language): the offered ones, the one set */
+/** Settings' audio languages in order (Audio language): the offered ones, the one set; the app's language as it is
+ * spoken (a dub is chosen by its speech: Hong Kong's Chinese is zh-HK, not Traditional zh-Hant) */
 export function audioLanguages(): string[] {
-    return withSet(prefs().audioLanguage);
-}
-
-/** The offered languages, then the one set (if not among them; '' none) */
-function withSet(code: string): string[] {
-    return once(offeredLanguages().concat([code]));
+    return once(offered(language()).concat([prefs().audioLanguage]));
 }
 
 function once(codes: string[]): string[] {

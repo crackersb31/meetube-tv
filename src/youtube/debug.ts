@@ -12,7 +12,7 @@ import { identities, innertube, innertubeAs } from './api/youtube.js';
 import { keySources } from './api/onesie.js';
 import { sabrPolicies, sabrTried } from './api/sabr.js';
 import { Cast } from './cast.js';
-import { fakeNet } from './core/fake-net.js';
+import { fakeCut, fakeNet } from './core/fake-net.js';
 import { OwnPlayer, startFormats } from './player/own-player.js';
 import { pipelineStats } from './player/pipeline.js';
 import { preloadVideo } from './player/preload.js';
@@ -72,6 +72,16 @@ export function debugHooks(app: DebugApp): void {
     // asked for real), '403' (the same with HTTP 403), 'refuse' (the streams refused as for a video only YouTube's
     // player plays); '' (or anything else): all real again. Returns the mode set
     debug.fakeNet = fakeNet;
+    // fakeCut(s): the guest's media requests for bytes from s seconds into a video on answered HTTP 403 from now on, as
+    // a viewer's line was refused past about a minute (core/fake-net.ts; none or -1: all real again). Returns the point
+    // handOver(overlap?, soundNow?, up?): the playing video's engine hands its pipeline over as it plays to the
+    // account's streams, asked anew (own-player.ts debugHandOver: the handover's own code; overlap: each track's last
+    // segment sent again over itself; soundNow: another sound named in Settings follows 2 s on, not where the run ends;
+    // up: the format Auto starts that list with then follows in place); what came of it in __meetube.reply
+    debug.fakeCut = fakeCut;
+    debug.handOver = function (overlap?: boolean, soundNow?: boolean, up?: boolean): void {
+        toReply(app.own.debugHandOver(overlap, soundNow, up));
+    };
     // own: the app's player; tv: YouTube's TV app hidden in this one (player/tv-app.ts)
     // ahead(id): what a tile of video id resting in focus asks for ahead of its start (player/preload.ts)
     debug.ahead = function (id: string): void {

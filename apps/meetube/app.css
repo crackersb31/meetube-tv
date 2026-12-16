@@ -127,6 +127,15 @@
 .by-clock-colon:after { top: .64em; }
 .by-clock--pixel .by-clock-row { width: 3.36em; height: .96em; }
 .by-clock-pix, .by-clock-unlit, .by-clock-pix-colon { top: -.2em; width: .16em; height: .16em; }
+/* 12 hours (Settings › Screens › Time format): AM or PM small beside the digits. Segment's and Pixel's row then on a
+   line with it (as tall as the row: the clock no taller than in 24 hours), Flip's beside its cards, mid-height (its
+   hours' card two digits wide at 1-9 too: the clock does not move as the hour gains a digit), Day's on the digits' line */
+.by-clock--twelve .by-clock-row { display: inline-block; vertical-align: bottom; }
+.by-clock--twelve.by-clock--segment, .by-clock--twelve.by-clock--pixel { line-height: 1em; }
+.by-clock-half { display: inline-block; vertical-align: bottom; margin-left: .5em; font-size: .5em; line-height: 1; }
+.by-clock--flip .by-clock-half { vertical-align: top; line-height: 2.6em; }
+.by-clock--twelve .by-clock-card:first-child { min-width: 1.15em; text-align: center; }
+.by-clock--day .by-clock-half { vertical-align: baseline; }
 /* Day: the time, under it the day's line (its two nights' ends and the day between them) and the mark at now */
 .by-clock-time { display: block; line-height: 1em; }
 .by-clock-line { position: relative; width: 2.6em; height: .32em; margin: .1em auto 0; }

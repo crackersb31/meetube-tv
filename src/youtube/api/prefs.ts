@@ -8,6 +8,9 @@
 // volume: the level videos play at in the app's player (one of VOLUMES, %; 100: the video's own), below the TV's own
 // volume: for a sound system the TV's volume does not reach (an amplifier on the optical output). The phone and the
 // watch page's button change the player's level for as long as the app runs (own-player.ts takeVolume).
+// speed: the speed videos start at (SPEEDS; 1 normal). speedPerChannel, speedPerVideo: a speed chosen in the player is
+// kept for the video's channel, for the video (api/speeds.ts; both off: as before, for the videos after it while the
+// player stays open).
 // preload: prepare the focused tile's video (player/preload.ts).
 // history: report watched videos to YouTube (api/stats.ts).
 // captions: subtitle language turned on by default ('' none).
@@ -23,6 +26,8 @@
 // clock: the time of day in the top right corner of the app's screens (views/rail.ts), in one of CLOCK_STYLES (ui/clock.ts),
 // or 'off' (none there); the clock over a video takes the same style, the normal one where this is off (once on/off:
 // false reads as 'off', anything else not a style's name as the normal one).
+// clock12: the times of day in 12 hours with AM and PM ("1:05 PM": the clocks and every time of day the app writes,
+// core/time.ts twelveHour), not in 24 (issue #26); off by default.
 // videoClock: the time of day over a video in the app's player: 'off', 'left' or 'right' (the top corner).
 // chaptersPause: the video pauses while its chapters are picked from (Up in the app's player); off by default (it plays on).
 // quickJumps: a jump in a video lands in a window of its own, as a start does (player/dash.ts narrow).
@@ -60,6 +65,14 @@
 // homeIcon, homeName, homeColor: the app's logo, name and tile colour on the TV's home screen (ui/home-screen.ts; webOS).
 // chatMode, chatPosition, chatHeight, chatBottom, chatSide, chatPicture, chatBox, chatSize, chatBackground, chatTimes, chatAvatars, chatFade: where a
 // live stream's chat shows and how it looks (player/chat-settings.ts).
+// barTime: the time beside the player's bar for a video (Settings › Player › Time in the bar, player/osd.ts timeText):
+// 'length' (where it is and its length), 'remaining' (and its time still to play, with a minus), 'left' (and how long
+// it plays on at its speed) or 'ends' (and the time of day it ends at that speed).
+// homeContinue, homeNext, homeLater, homeNew: MeeTube's cards on the TV's home screen on Android (Settings › Screens ›
+// The TV's home screen, api/home-cards.ts), each kind on or off: videos left partway, the next video after one that
+// ended, Watch later's, new videos of the channels followed. homeRowSubs, homeRowHome, homeRowLater: MeeTube's own rows
+// there (Android TV 8+: api/home-rows.ts), Subscriptions', Home's and Watch later's; tvRows: the rows the viewer made
+// of a channel's or a playlist's videos (its Shortcut button).
 // channelBanner: the top of a channel's page: 'video' (its cover picture, and its video there while the focus rests on
 // Play mix: main.ts preloadFocused), 'cover' (the picture alone) or 'black' (a plain dark band, no picture loaded:
 // views/channel.ts, api/channel.ts channelAhead).
@@ -128,6 +141,10 @@ export interface Prefs {
     pip: boolean;
     /** The level videos play at in the app's player, % (one of VOLUMES; Settings › Playback › Volume) */
     volume: number;
+    /** The speed videos start at (one of SPEEDS; Settings › Playback › Playback speed) */
+    speed: number;
+    speedPerChannel: boolean;
+    speedPerVideo: boolean;
     /** Preview of the focused tile: 'off', 'muted' or 'sound' */
     previews: string;
     /** The top of a channel's page, behind its name: 'video' (its cover picture, and its video there while the focus
@@ -180,6 +197,18 @@ export interface Prefs {
     relatedHidden: boolean;
     /** Dislike counts from Return YouTube Dislike on the watch page (api/dislikes.ts) */
     dislikes: boolean;
+    /** The time beside the player's bar for a video: one of BAR_TIMES (player/osd.ts timeText) */
+    barTime: string;
+    /** Android: MeeTube's cards on the TV's home screen, each kind (api/home-cards.ts) */
+    homeContinue: boolean;
+    homeNext: boolean;
+    homeLater: boolean;
+    homeNew: boolean;
+    /** Android TV: MeeTube's own rows on the TV's home screen (api/home-rows.ts), and the viewer's own */
+    homeRowSubs: boolean;
+    homeRowHome: boolean;
+    homeRowLater: boolean;
+    tvRows: HomeRow[];
     /** A live stream's chat beside the picture (player/chat-view.ts) */
     liveChat: boolean;
     /** 'over' the picture, or 'beside' it (at chatSide) */
@@ -247,7 +276,7 @@ export interface Prefs {
     listSide: string;
     /** The clock in the corner of the app's screens: one of CLOCK_STYLES, or 'off' (views/rail.ts; main.ts tickClock) */
     clock: string;
-    /** The clock's hours: 12-hour with AM or PM, else 24-hour (ui/clock.ts) */
+    /** The times of day in 12 hours with AM and PM, not 24 (Settings › Screens › Time format: core/time.ts twelveHour) */
     clock12: boolean;
     /** The clock over a video in the app's player: 'off', 'left' or 'right' (player/own-player.ts) */
     videoClock: string;
@@ -427,6 +456,14 @@ export interface Prefs {
     shortsLast: string;
 }
 
+/** A row the viewer made on the TV's home screen (api/home-rows.ts): its id (the channel's or the playlist's), its name,
+ * the page of its videos */
+export interface HomeRow {
+    id: string;
+    title: string;
+    browseId: string;
+}
+
 /** A button's shortcut (api/shortcuts.ts): key (its key code), where it works ('everywhere', 'screens': not in the
  * player, 'player': only there) and what it does: an action's name, a channel's way with its id ('channel:videos:UC…')
  * or a playlist's ('playlist:shuffle:PL…'), those with what opens them (target) */
@@ -519,6 +556,13 @@ SHORTCUTS.push({ key: BUTTON.RED, where: 'everywhere', action: 'screenOff' },
  * ~3 dB down, 70 ~9, 50 ~18) */
 export var VOLUMES = [100, 90, 80, 70, 60, 50, 40, 30, 20, 10];
 
+/** The speeds videos play at (Playback speed, the player's menu: api/speeds.ts): 0.25 to 4 in 0.05 steps (issue #26),
+ * made from their hundredths, so one stored comes back as it is (1.15, not 1.1500000000000001) */
+export var SPEEDS: number[] = [];
+for (var hundredths = 25; hundredths <= 400; hundredths += 5) {
+    SPEEDS.push(hundredths / 100);
+}
+
 /** The subtitle sizes offered (Settings › Subtitle size, the player's Subtitles › Size): percentages of the stylesheet's
  * size, 20 to 150 in steps of 5, then 175 and 200 (as small as 20 %, no larger than 200) */
 export var CAPTION_SIZES = (function (): number[] {
@@ -536,10 +580,13 @@ export var MARGINS = [8, 16, 24, 32, 40, 48];
 
 /** What the top of a channel's page may show (Settings › Screens › Channel banner) */
 var BANNERS = ['video', 'cover', 'black'];
+/** barTime's choices, the first the default */
+var BAR_TIMES = ['length', 'remaining', 'left', 'ends'];
 
-var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, pip: true, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], pillOrder: [], pillHidden: [], shortsAuto: '', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, audioLanguage: '', captionStyle: 'words', captionSize: 100, captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
+var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, pip: true, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], pillOrder: [], pillHidden: [], shortsAuto: '', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', captionStyle: 'words', captionSize: 100, captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
     listLayout: 'stage', listPreview: 'sound', listAutoplay: true, listNumbers: 'charts', listDetails: true, listButtons: ['play', 'shuffle', 'repeat', 'save', 'shortcut'],
-    listCarryOn: true, listKeep: true, listNext: 0, listDown: 'row', listSide: 'over', clock: 'date', clock12: false, videoClock: 'off', chaptersPause: false, keyboard: 'app', songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', quickJumps: true, background: '', sidebar: '', highlight: '', text: '', sidebarText: '', sidebarFloat: '', tileFill: '', cardsFilled: false, inputs: '', buttons: '', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: '', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
+    listCarryOn: true, listKeep: true, listNext: 0, listDown: 'row', listSide: 'over', clock: 'date', clock12: false, videoClock: 'off', barTime: 'length', homeContinue: true, homeNext: true, homeLater: true, homeNew: true,
+    homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], chaptersPause: false, keyboard: 'app', songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', quickJumps: true, background: '', sidebar: '', highlight: '', text: '', sidebarText: '', sidebarFloat: '', tileFill: '', cardsFilled: false, inputs: '', buttons: '', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: '', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
     progressBar: '', progressLoaded: '', signColour: '', signColour2: '', signColour3: '', playerPanels: '', whoLook: 'dark', subsLayout: '', tileSizes: '', subsRelevant: true, logo: 'default', lookLogo: '', lookSign: '', homeIcon: 'default', homeName: '', homeColor: '', dearrow: '', aiList: '', aiMaybe: '', aiLabel: '', aiInSubs: false, aiChannels: [], aiNever: [],
     dearrowOptions: ['thumbnails', 'frames', 'tidy'], keyboardRecent: [], colourRecent: [], shortcuts: SHORTCUTS,
     screenOff: 'iris', castWakes: false, screenWake: 'any', dimAfter: 1, dimLevel: 70, versionCheck: 'notify',
@@ -640,12 +687,28 @@ export function prefs(): Prefs {
     }
     delete stored.channelVideo;
     delete stored.channelCover;
-    // (a subtitle size not offered: the stylesheet's own; a volume not offered: the video's own)
+    if (stored.tvRows !== undefined && !(stored.tvRows instanceof Array && (stored.tvRows as HomeRow[]).every(function (r) {
+        return !!r && typeof r.id === 'string' && typeof r.title === 'string' && typeof r.browseId === 'string';
+    }))) {
+        delete stored.tvRows;
+    }
+    ['homeContinue', 'homeNext', 'homeLater', 'homeNew', 'homeRowSubs', 'homeRowHome', 'homeRowLater'].forEach(function (name) {
+        if (typeof stored[name] !== 'boolean') {
+            delete stored[name];
+        }
+    });
+    if (BAR_TIMES.indexOf(stored.barTime as string) < 0) {
+        delete stored.barTime;
+    }
+    // (a subtitle size not offered: the stylesheet's own; a volume not offered: the video's own; a speed: normal)
     if (CAPTION_SIZES.indexOf(stored.captionSize as number) < 0) {
         delete stored.captionSize;
     }
     if (VOLUMES.indexOf(stored.volume as number) < 0) {
         delete stored.volume;
+    }
+    if (SPEEDS.indexOf(stored.speed as number) < 0) {
+        delete stored.speed;
     }
     // (a margin not offered: the default)
     if (MARGINS.indexOf(stored.autoHideLeft as number) < 0) {
@@ -748,6 +811,18 @@ export function setPrefs(changes: Partial<Prefs>): void {
     }
 }
 
+/** Whether an account is in use (not a guest, nor before any): what is its own is kept apart from the TV's */
+export function accountInUse(): boolean {
+    prefs();
+    return !!owner && owner !== 'guest';
+}
+
+/** The account whose settings are in use, by its key ('' before any has taken them, 'guest' a guest) */
+export function ownerNow(): string {
+    prefs();
+    return owner;
+}
+
 /** A store key of the account whose settings are in use (base itself while none has taken them): what else is each
  * account's own (api/suggest.ts recent searches) */
 export function ownKey(base: string): string {
@@ -805,7 +880,8 @@ export function ownerIs(account: string, language: string): { language: string }
  * subtitles per channel (api/channel-captions.ts), the streams it is reminded of (api/reminders.ts). The
  * first account takes the TV's from before (ownerIs). tests/youtube-own-tripwire checks that every key the app stores
  * is here or reviewed as the TV's */
-export var OWN_KEYS = ['youtube.recentSearches', 'youtube.lastVideo', 'youtube.looked', 'youtube.channelCaptions', 'youtube.reminders'];
+export var OWN_KEYS = ['youtube.recentSearches', 'youtube.lastVideo', 'youtube.looked', 'youtube.channelCaptions', 'youtube.reminders',
+    'youtube.channelSpeeds', 'youtube.videoSpeeds', 'youtube.homeCards'];
 
 /** The TV's OWN_KEYS from before become account's own (where it has none of its own yet) */
 function takeOwn(account: string): void {

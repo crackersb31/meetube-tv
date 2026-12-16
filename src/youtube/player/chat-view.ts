@@ -12,7 +12,7 @@
 // its author's picture show when Settings say (a picture is loaded only then). Only whole messages show: the oldest
 // goes when a new one does not fit, so the top is a clean edge (a panel's too); those kept come back when it has room.
 
-import { h, LAYOUT_HEIGHT, LAYOUT_WIDTH, setClass, toggleClass, translate } from '../core/dom.js';
+import { drawnAt, h, LAYOUT_HEIGHT, LAYOUT_WIDTH, setClass, toggleClass, translate } from '../core/dom.js';
 import { localClock } from '../core/time.js';
 import { ChatMessage, liveChat } from '../api/live-chat.js';
 import { ChatBox, prefs } from '../api/prefs.js';
@@ -666,8 +666,7 @@ export class ChatTicker {
         if (!this.widths.length) {
             return 0;
         }
-        var m = /matrix(3d)?\(([^)]*)\)/.exec(getComputedStyle(this.track).webkitTransform || '');
-        return m ? +m[2].split(',')[m[1] ? 12 : 4] || 0 : 0;
+        return drawnAt(this.track);
     }
 }
 
