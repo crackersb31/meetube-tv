@@ -1000,12 +1000,15 @@ function tileFillRules(color: string, follows: boolean): string {
     // the bottom, the colour changing smoothly)
     var back = follows ? 'background-color: var(--tint-hi, ' + away(color, 0.3) + '); background-image: linear-gradient(170deg, rgba(255, 255, 255, .07), rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, .5)); ' +
         '-webkit-transition: background-color .4s ease; ' : 'background: linear-gradient(160deg, ' + away(color, 0.38) + ', ' + away(color, 0.1) + '); ';
-    // (the panel starts under the picture, not behind it: a preview's video shows through the page there (NativeVideo); its
-    // top corners round, coming out from under the focus ring's round ones, where square ones stuck out. It ends with the
-    // tile: the row clips anything below, which cut its round corners square)
+    // (the panel starts under the picture, not behind it: a preview's video shows through the page there (NativeVideo). The
+    // focus ring's and the picture's bottom corners are square, the ring's sides going straight on into the panel's, one
+    // card. It ends with the tile: the row clips anything below, which cut its round corners square)
+    var ring = '.bd-page:not(.bd-page--bare) .bd-row:not(.bd-row--wide) .bd-ring:not(.bd-ring--round) .bd-ring-edge';
+    var square = ' { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }\n';
     return s + ' { z-index: 0; }\n' +
+        ring + square + s + ':not(.bd-tile--round) .bd-tile-frame' + square +
         s + ':before { content: \'\'; position: absolute; z-index: -1; left: -6px; right: -6px; top: 0; top: var(--fh, 0px); bottom: 0; ' +
-        'border-radius: 24px 24px 18px 18px; ' +
+        'border-radius: 0 0 18px 18px; ' +
         back + '}\n';
 }
 
