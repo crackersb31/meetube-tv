@@ -58,6 +58,7 @@ export var LANGUAGES: { code: string; name: string }[] = [
     { code: 'sr', name: 'Српски' },
     { code: 'uk', name: 'Українська' },
     { code: 'el', name: 'Ελληνικά' },
+    { code: 'ar', name: 'العربية' },
     { code: 'ja', name: '日本語' },
     { code: 'ko', name: '한국어' },
     { code: 'zh-Hans', name: '简体中文' }
@@ -67,6 +68,15 @@ var LANGUAGE_KEY = 'youtube.language';
 
 var code = known(load<string>(LANGUAGE_KEY) || 'en');
 var table: { [english: string]: string } = code === 'en' ? {} : readJson('lang/' + code + '.json') || {};
+/** A language read right to left: each paragraph takes the direction of its own text (app.css by-rtl), so it sits at
+ * the right and English titles at the left, while the screens keep their layout and the arrows move as they look; its
+ * texts start with a right-to-left mark, so one that begins with a Latin word (OK, YouTube) still reads from the right */
+var RTL = code === 'ar';
+var MARK = RTL ? '\u200f' : '';
+if (RTL) {
+    document.documentElement.className += ' by-rtl';
+    document.documentElement.lang = code;
+}
 
 /** code if the app has it, else English */
 function known(c: string): string {
@@ -88,7 +98,7 @@ export function readJson(path: string): any {
 
 /** text in the chosen language, {1}, {2}, {3} replaced by a, b, c */
 export function tr(text: string, a?: string | number, b?: string | number, c?: string | number): string {
-    var out = table[text] || text;
+    var out = table[text] ? MARK + table[text] : text;
     if (a !== undefined) {
         var values = [a, b, c];
         out = out.replace(/\{([123])\}/g, function (all, n) {
@@ -104,16 +114,19 @@ export function tr(text: string, a?: string | number, b?: string | number, c?: s
  * language with one form, as written */
 export function trn(text: string, n: number): string {
     var forms = (table[text] || text).split('|');
-    return forms[forms.length > 1 ? Math.min(forms.length - 1, pluralForm(code, n, forms.length)) : 0].replace(/\{1\}/g, String(n));
+    return (table[text] ? MARK : '') + forms[forms.length > 1 ? Math.min(forms.length - 1, pluralForm(code, n, forms.length)) : 0].replace(/\{1\}/g, String(n));
 }
 
 /** Which of count forms a whole number n takes in language c, by Unicode CLDR's plural rules (cardinal), its forms in
- * the order of its categories: one, two, few, many, other where it has them; Latvian zero, one, other */
+ * the order of its categories: one, two, few, many, other where it has them; Latvian zero, one, other; Arabic zero, one, two, few, many, other */
 export function pluralForm(c: string, n: number, count: number): number {
     var ten = n % 10;
     var hundred = n % 100;
     var teen = hundred >= 11 && hundred <= 19;
     var fewEnd = ten >= 2 && ten <= 4 && !(hundred >= 12 && hundred <= 14);
+    if (count >= 6 && c === 'ar') {
+        return n === 0 ? 0 : n === 1 ? 1 : n === 2 ? 2 : hundred >= 3 && hundred <= 10 ? 3 : hundred >= 11 ? 4 : 5;
+    }
     if (count >= 4 && c === 'sl') {
         return hundred === 1 ? 0 : hundred === 2 ? 1 : hundred === 3 || hundred === 4 ? 2 : 3;
     }

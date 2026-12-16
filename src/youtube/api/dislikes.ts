@@ -63,6 +63,7 @@ var COUNTS: { [code: string]: { steps: [number, string, string?, number?][]; mar
     ru: { steps: [[1e9, '\u00a0млрд'], [1e6, '\u00a0млн'], [1e3, '\u00a0тыс.']], mark: ',' },
     ja: { steps: [[1e8, '億'], [1e4, '万']], mark: '.' },
     ko: { steps: [[1e8, '억'], [1e4, '만'], [1e3, '천']], mark: '.' },
+    ar: { steps: [[1e9, '\u00a0مليار'], [1e6, '\u00a0مليون'], [1e3, '\u00a0ألف']], mark: '.' },
     ro: { steps: [[1e9, '\u00a0mld.'], [1e6, '\u00a0mil.'], [1e3, '\u00a0K']], mark: ',' },
     af: { steps: [[1e9, '\u00a0mjd'], [1e6, '\u00a0m.'], [1e3, '\u00a0k']], mark: ',' },
     az: { steps: [[1e9, '\u00a0mlrd'], [1e6, '\u00a0mln'], [1e3, 'K']], mark: ',' },

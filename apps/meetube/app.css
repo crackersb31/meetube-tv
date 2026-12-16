@@ -11,6 +11,14 @@
 .by-look-snap .by-feed-top:before, .by-look-snap .by-search-top:before, .by-look-snap .by-channel-top:before, .by-look-snap .by-subs-top:before,
 .by-look-snap .by-page-top:before { -webkit-transition: -webkit-transform .2s ease !important; }
 
+/* A language read right to left (core/i18n.ts): each paragraph reads in its own text's direction and aligns to its
+   start, Arabic at the right and English titles at the left; the layout stays, so no row turns round under the arrows */
+.by-rtl * { unicode-bidi: -webkit-plaintext; unicode-bidi: plaintext; }
+.by-rtl .by-settings-link, .by-rtl .by-settings-button, .by-rtl .by-settings-buttons .by-settings-item, .by-rtl .by-shortcut-overview { text-align: start; }
+.by-rtl .by-settings-middle { text-align: right; }
+.by-rtl .bd-row-title { text-align: left; }
+.by-rtl .by-suggestion-typed, .by-rtl .by-suggestion-rest { unicode-bidi: normal; }
+
 /* The hidden youtube.com page that API requests are sent from (api/youtube.ts) */
 .by-hidden { position: absolute; left: -9999px; top: 0; width: 10px; height: 10px; border: 0; }
 /* A screen standing by (core/dom.ts standsBy): drawn but below the screen's foot, where the stage cuts it off */
