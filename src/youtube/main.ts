@@ -2363,7 +2363,7 @@ function preloadFocused(): void {
     pageTimer = setTimeout(pageFocused, PAGE_REST_MS) as unknown as number;
     preloadTimer = setTimeout(function () {
         var p = prefs();
-        if (own.busy || tv.busy || document.hidden) {
+        if (own.busy || tv.busy || document.hidden || own.miniId) {
             return;
         }
         // A channel's Play mix: its preview in the banner after YouTube's delay, the header over it, as YouTube's
@@ -3402,6 +3402,13 @@ function pressKey(code: number): boolean {
     if (staysPut(code)) {
         return route(code);
     }
+    var mini = own.miniId;
+    if (mini && (code === KEY.PLAY || code === KEY.PLAY_PAUSE || code === KEY.STOP)) {
+        if (code === KEY.STOP || !own.comeBack(mini)) {
+            own.peekStop();
+        }
+        return true;
+    }
     unpressTile();
     var kept = stagePlaying();
     if (code !== KEY.OK && !kept) {
@@ -3602,7 +3609,7 @@ document.addEventListener('webOSRelaunch', function (e) {
 // Keep LG's screensaver away while a video plays (not one that stands: paused, given up on, at its end), and while
 // the screen is off (Screen off: the sound plays on, or the black is wanted as it is)
 function pictureRuns(): boolean {
-    return tv.busy || own.running || preview.playsWhole || screenIsOff();
+    return tv.busy || own.running || preview.playsWhole || !!own.miniId || screenIsOff();
 }
 initScreenSaver(pictureRuns);
 // Dim the screen after a wait without a key (Settings › Screen off), when no picture runs
@@ -3657,9 +3664,26 @@ own.onClosed = function () {
         if (own.kept(left)) {
             showOnStage(list, left, true);
         }
+    } else if (left && !leaving && (miniAsked || prefs().miniPlayer === 'back') && own.kept(left)) {
+        showMini(left);
     }
     updateMenu();
 };
+/** The Mini player button: the video closed as Back closes it, into the mini player */
+var miniAsked = false;
+own.onMini = function () {
+    miniAsked = true;
+    own.leave();
+    miniAsked = false;
+};
+
+/** The mini player (Settings › Previews › Mini player): the video closed by its controls' Mini player button (or Back,
+ * as the setting says) plays on in the bottom right corner while one browses, with its sound. Play brings it back full screen where it is, Stop closes it, as does another video or
+ * preview starting (own-player.ts peekStop: a tile's preview leaves it alone, none starts meanwhile) */
+var MINI = { left: 872, top: 480, width: 384, height: 216, right: 1256, bottom: 696 } as ClientRect;
+function showMini(id: string): void {
+    own.peekKept(id, MINI, true, function () { own.peekStop(); }, { mini: true });
+}
 // Progress in the app's player shows on the video's tiles on every screen at once (YouTube's rows update only on
 // refresh); only when YouTube records it (History on)
 own.onWatched = function (id, progress, t) {

@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Sekela i-MeeTube",
   "Scan a code with your phone camera": "Skena ikhodi ngekhamera yefoni yakho",
   "International": "Umhlaba wonke",
-  "India": "India"
+  "India": "India",
+  "Mini player": "Isidlali esincane",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Ividiyo iyaqhubeka ekhoneni ngenkathi uphequlula: Dlala iyibuyisa, Misa iyivala",
+  "Button": "Inkinobho",
+  "the Mini player button in the video's controls": "inkinobho yesidlali esincane ezilawulini zevidiyo",
+  "Button and Back": "Inkinobho ne-Emuva",
+  "Back in a playing video opens it too": "i-Emuva kuvidiyo edlalayo nayo iyasivula"
 }

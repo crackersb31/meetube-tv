@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Támogasd a MeeTube-ot",
   "Scan a code with your phone camera": "Olvass be egy kódot a telefonod kamerájával",
   "International": "Nemzetközi",
-  "India": "India"
+  "India": "India",
+  "Mini player": "Minilejátszó",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "A videó egy sarokban folytatódik, amíg böngészel: a Lejátszás visszahozza, a Leállítás bezárja",
+  "Button": "Gomb",
+  "the Mini player button in the video's controls": "a minilejátszó gombja a videó vezérlőin",
+  "Button and Back": "Gomb és Vissza",
+  "Back in a playing video opens it too": "a Vissza egy lejátszott videóban is megnyitja"
 }

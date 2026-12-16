@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Suportahan ang MeeTube",
   "Scan a code with your phone camera": "I-scan ang code gamit ang camera ng telepono mo",
   "International": "Internasyonal",
-  "India": "India"
+  "India": "India",
+  "Mini player": "Mini player",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Patuloy ang video sa isang sulok habang nagba-browse ka: ibinabalik ito ng Play, isinasara ng Stop",
+  "Button": "Button",
+  "the Mini player button in the video's controls": "ang button ng Mini player sa mga kontrol ng video",
+  "Button and Back": "Button at Bumalik",
+  "Back in a playing video opens it too": "binubuksan din ito ng Bumalik sa video na nagpe-play"
 }

@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Saidia MeeTube",
   "Scan a code with your phone camera": "Changanua msimbo kwa kamera ya simu yako",
   "International": "Kimataifa",
-  "India": "India"
+  "India": "India",
+  "Mini player": "Kicheza kidogo",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Video inaendelea kucheza kwenye kona unapovinjari: Cheza huirudisha, Simamisha huifunga",
+  "Button": "Kitufe",
+  "the Mini player button in the video's controls": "kitufe cha Kicheza kidogo kwenye vidhibiti vya video",
+  "Button and Back": "Kitufe na Nyuma",
+  "Back in a playing video opens it too": "Nyuma kwenye video inayocheza pia hukifungua"
 }

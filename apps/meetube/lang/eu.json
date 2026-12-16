@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Lagundu MeeTube",
   "Scan a code with your phone camera": "Eskaneatu kode bat telefonoaren kamerarekin",
   "International": "Nazioartekoa",
-  "India": "India"
+  "India": "India",
+  "Mini player": "Erreproduzigailu txikia",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Bideoak izkina batean jarraitzen du nabigatzen duzun bitartean: Erreproduzitu-k itzultzen du, Gelditu-k ixten du",
+  "Button": "Botoia",
+  "the Mini player button in the video's controls": "erreproduzigailu txikiaren botoia bideoaren kontroletan",
+  "Button and Back": "Botoia eta Atzera",
+  "Back in a playing video opens it too": "bideo bat erreproduzitzen ari denean Atzera-k ere irekitzen du"
 }

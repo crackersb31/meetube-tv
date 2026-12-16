@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Paremkite „MeeTube“",
   "Scan a code with your phone camera": "Nuskaitykite kodą telefono kamera",
   "International": "Tarptautinis",
-  "India": "Indija"
+  "India": "Indija",
+  "Mini player": "Mini grotuvas",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Vaizdo įrašas toliau groja kampe, kol naršote: Leisti jį grąžina, Stabdyti uždaro",
+  "Button": "Mygtukas",
+  "the Mini player button in the video's controls": "mini grotuvo mygtukas vaizdo įrašo valdikliuose",
+  "Button and Back": "Mygtukas ir Atgal",
+  "Back in a playing video opens it too": "Atgal leidžiamame vaizdo įraše jį taip pat atidaro"
 }

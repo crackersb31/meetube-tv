@@ -1353,5 +1353,11 @@
   "Support MeeTube": "支持 MeeTube",
   "Scan a code with your phone camera": "用手機相機掃描二維碼",
   "International": "國際",
-  "India": "印度"
+  "India": "印度",
+  "Mini player": "迷你播放器",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "瀏覽時影片在角落繼續播放：按播放鍵恢復全螢幕，按停止鍵關閉",
+  "Button": "按鈕",
+  "the Mini player button in the video's controls": "影片控制項中的迷你播放器按鈕",
+  "Button and Back": "按鈕和返回",
+  "Back in a playing video opens it too": "播放影片時按返回鍵也會開啟"
 }

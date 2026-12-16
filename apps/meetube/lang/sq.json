@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Mbështet MeeTube",
   "Scan a code with your phone camera": "Skano një kod me kamerën e telefonit",
   "International": "Ndërkombëtare",
-  "India": "India"
+  "India": "India",
+  "Mini player": "Luajtës i vogël",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Videoja vazhdon në një qoshe ndërsa shfleton: Luaj e kthen, Ndalo e mbyll",
+  "Button": "Butoni",
+  "the Mini player button in the video's controls": "butoni i luajtësit të vogël te kontrollet e videos",
+  "Button and Back": "Butoni dhe Prapa",
+  "Back in a playing video opens it too": "edhe Prapa në një video që luhet e hap"
 }

@@ -283,6 +283,12 @@ function cut(box: number[] | null, player: HTMLElement): void {
     if (canvas) {
         canvas.style.clipPath = hole;
     }
+    // (the mini player in its corner: the screens cut around it whole, rows passing under it partly drawn over it
+    // otherwise)
+    var app = document.getElementById('app');
+    if (app) {
+        app.style.clipPath = boxed && (' ' + player.className + ' ').indexOf(' by-player--mini ') >= 0 ? hole : '';
+    }
 }
 
 /** A format as sent */

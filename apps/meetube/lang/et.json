@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Toeta MeeTube'i",
   "Scan a code with your phone camera": "Skanni kood telefoni kaameraga",
   "International": "Rahvusvaheline",
-  "India": "India"
+  "India": "India",
+  "Mini player": "Minimängija",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Video mängib nurgas edasi, kui sirvid: Esita toob selle tagasi, Stopp sulgeb",
+  "Button": "Nupp",
+  "the Mini player button in the video's controls": "minimängija nupp video juhtnuppudes",
+  "Button and Back": "Nupp ja Tagasi",
+  "Back in a playing video opens it too": "ka Tagasi mängivas videos avab selle"
 }

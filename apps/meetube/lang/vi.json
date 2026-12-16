@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Ủng hộ MeeTube",
   "Scan a code with your phone camera": "Quét mã bằng camera điện thoại",
   "International": "Quốc tế",
-  "India": "Ấn Độ"
+  "India": "Ấn Độ",
+  "Mini player": "Trình phát mini",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Video tiếp tục phát ở góc khi bạn duyệt: Phát đưa nó trở lại, Dừng đóng nó",
+  "Button": "Nút",
+  "the Mini player button in the video's controls": "nút Trình phát mini trong phần điều khiển video",
+  "Button and Back": "Nút và Quay lại",
+  "Back in a playing video opens it too": "Quay lại khi video đang phát cũng mở nó"
 }

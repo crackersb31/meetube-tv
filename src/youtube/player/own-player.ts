@@ -428,6 +428,9 @@ export interface PeekLook {
     square?: boolean;
     stage?: boolean;
     under?: boolean;
+    /** The mini player (Settings › Mini player): the closed video playing on in a corner while one browses; a tile's
+     * preview leaves it alone (peekStop spare), the page cut around it whole (android/native.ts cut) */
+    mini?: boolean;
     /** Called once, as the preview's video is displayed (it plays; its picture's copy over it until it moves): what
      * the page showed in its place may give way then, not before (shows) */
     began?: () => void;
@@ -461,6 +464,8 @@ export class OwnPlayer {
     onShown: (shown: boolean) => void = function () { return undefined; };
     /** Closed (Back, the end) */
     onClosed: () => void = function () { return undefined; };
+    /** The Mini player button: main.ts closes the video into the mini player */
+    onMini: () => void = function () { return undefined; };
     /** A video watched (one reported to History; not a Short) left in any way (closed, another played, the app sent to
      * the background): where it stopped, its length (s) and the video that would follow it (the TV's home screen's
      * cards on Android: api/home-cards.ts). Null: none asked for */
@@ -802,6 +807,8 @@ export class OwnPlayer {
     /** A tile preview playing in this player's video (small, at the tile; the app keeps the keys). OK on the tile
      * takes it over as it plays, then switches to the target format. */
     private peek: Taken | null = null;
+    /** The preview is the mini player (PeekLook.mini) */
+    private mini = false;
     /** The preview stopped by itself: at its end (ended), or failing */
     private peekEnded: (ended: boolean) => void = function () { return undefined; };
     /** A ring over the preview's corners to round them like the tile's (the TV's video layer draws square) */
@@ -1140,6 +1147,7 @@ export class OwnPlayer {
             },
             subtitles: function () { self.watch.panel.open(tr('Subtitles'), function () { return self.subtitleLines(); }); },
             settings: function () { self.settingsPanel(); },
+            mini: function () { self.onMini(); },
             chat: function () { self.flipChat(); },
             chatState: function () {
                 var info = self.watch.details;
@@ -1445,6 +1453,9 @@ export class OwnPlayer {
         toggleClass(this.el, 'by-player--under', !!look.under);
         toggleClass(this.ring, 'by-peek-ring--on', !look.square);
         toggleClass(this.ring, 'by-peek-ring--stage', !!look.stage);
+        this.mini = !!look.mini;
+        toggleClass(this.el, 'by-player--mini', this.mini);
+        toggleClass(this.ring, 'by-peek-ring--mini', this.mini);
         setShown(this.el, true);
     }
 
@@ -1585,14 +1596,19 @@ export class OwnPlayer {
 
     /** Stop the preview (pipeline kept for the next video, or left playing to go where a start in another kind said so:
      * leaveFor; tile picture back); returns its position (s; 0: none) */
-    peekStop(): number {
+    peekStop(spareMini?: boolean): number {
         var peek = this.peek;
-        if (!peek) {
+        if (!peek || spareMini && this.mini) {
             return 0;
         }
         // Not shown yet: the time may still be the previous video's
         var t = this.video.style.display === 'none' ? 0 : timeOf(this.video);
         note('preview stop', peek.id + ' at ' + t.toFixed(1));
+        // (the mini player's video resumes where the mini player stopped, kept to resume LEFT_MS from now)
+        var left = this.left;
+        if (this.mini && left && left.want.id === peek.id && t > 0) {
+            this.left = { want: copied(left.want, { t: t }), at: Date.now() };
+        }
         this.peek = null;
         // (not where its pipeline goes with it, for a start in another kind: let go as it plays, pipeline.ts leaveFor)
         if (!leavesNow()) {
@@ -1642,6 +1658,11 @@ export class OwnPlayer {
     }
 
     /** Whether a preview of id is playing (OK on its tile takes it over) */
+    /** The video the mini player plays ('' none) */
+    get miniId(): string {
+        return this.mini && this.peek ? this.peek.id : '';
+    }
+
     peeking(id: string): boolean {
         return !!this.peek && this.peek.id === id && this.video.style.display !== 'none' && !this.video.ended;
     }
@@ -1669,6 +1690,9 @@ export class OwnPlayer {
         toggleClass(this.el, 'by-player--under', false);
         toggleClass(this.ring, 'by-peek-ring--on', false);
         toggleClass(this.ring, 'by-peek-ring--stage', false);
+        this.mini = false;
+        toggleClass(this.el, 'by-player--mini', false);
+        toggleClass(this.ring, 'by-peek-ring--mini', false);
     }
 
     /** The video element's box for a picture w by h (px): the room it has (the player's whole box as the stylesheet has
@@ -1740,7 +1764,9 @@ export class OwnPlayer {
 
     /** The video the viewer recently closed ('' none) */
     get leftId(): string {
-        return this.left && Date.now() - this.left.at <= LEFT_MS ? this.left.want.id : '';
+        // (also while it plays on in the mini player, however long: OK takes it over)
+        var left = this.left;
+        return left && (Date.now() - left.at <= LEFT_MS || this.mini && !!this.peek && this.peek.id === left.want.id) ? left.want.id : '';
     }
 
     /** The video the viewer closed last, where it stopped (null: none, or it ended): a shortcut continues it */

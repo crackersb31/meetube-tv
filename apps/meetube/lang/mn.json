@@ -1354,5 +1354,11 @@
   "Support MeeTube": "MeeTube-г дэмжих",
   "Scan a code with your phone camera": "Утасныхаа камераар кодыг уншуулна уу",
   "International": "Олон улсын",
-  "India": "Энэтхэг"
+  "India": "Энэтхэг",
+  "Mini player": "Жижиг тоглуулагч",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Таныг үзэж байхад видео буланд үргэлжлэн тоглоно: Тоглуулах буцаана, Зогсоох хаана",
+  "Button": "Товч",
+  "the Mini player button in the video's controls": "видеоны удирдлага дахь жижиг тоглуулагчийн товч",
+  "Button and Back": "Товч ба Буцах",
+  "Back in a playing video opens it too": "тоглож буй видеонд Буцах ч мөн нээнэ"
 }

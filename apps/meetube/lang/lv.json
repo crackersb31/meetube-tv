@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Atbalsti MeeTube",
   "Scan a code with your phone camera": "Noskenē kodu ar tālruņa kameru",
   "International": "Starptautiski",
-  "India": "Indija"
+  "India": "Indija",
+  "Mini player": "Minidzinējs",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Video turpina atskaņoties stūrī, kamēr pārlūkojat: Atskaņot to atgriež, Apturēt aizver",
+  "Button": "Poga",
+  "the Mini player button in the video's controls": "minidzinēja poga video vadīklās",
+  "Button and Back": "Poga un Atpakaļ",
+  "Back in a playing video opens it too": "arī Atpakaļ atskaņotā video to atver"
 }

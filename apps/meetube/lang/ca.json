@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Dona suport a MeeTube",
   "Scan a code with your phone camera": "Escaneja un codi amb la càmera del mòbil",
   "International": "Internacional",
-  "India": "Índia"
+  "India": "Índia",
+  "Mini player": "Minireproductor",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "El vídeo continua en un racó mentre navegues: Reprodueix el torna, Atura el tanca",
+  "Button": "Botó",
+  "the Mini player button in the video's controls": "el botó del minireproductor als controls del vídeo",
+  "Button and Back": "Botó i Enrere",
+  "Back in a playing video opens it too": "Enrere en un vídeo en reproducció també l'obre"
 }

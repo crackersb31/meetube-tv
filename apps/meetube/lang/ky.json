@@ -1354,5 +1354,11 @@
   "Support MeeTube": "MeeTube'ду колдоо",
   "Scan a code with your phone camera": "Кодду телефондун камерасы менен скандаңыз",
   "International": "Эл аралык",
-  "India": "Индия"
+  "India": "Индия",
+  "Mini player": "Мини ойноткуч",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Карап жүргөндө видео бурчта ойной берет: Ойнотуу аны кайтарат, Токтотуу жабат",
+  "Button": "Баскыч",
+  "the Mini player button in the video's controls": "видео башкаруусундагы мини ойноткуч баскычы",
+  "Button and Back": "Баскыч жана Артка",
+  "Back in a playing video opens it too": "ойноп жаткан видеодо Артка да аны ачат"
 }

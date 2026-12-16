@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Susține MeeTube",
   "Scan a code with your phone camera": "Scanează un cod cu camera telefonului",
   "International": "Internațional",
-  "India": "India"
+  "India": "India",
+  "Mini player": "Mini player",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Videoclipul continuă într-un colț cât navighezi: Redare îl readuce, Stop îl închide",
+  "Button": "Buton",
+  "the Mini player button in the video's controls": "butonul Mini player din comenzile videoclipului",
+  "Button and Back": "Buton și Înapoi",
+  "Back in a playing video opens it too": "Înapoi într-un videoclip redat îl deschide și el"
 }

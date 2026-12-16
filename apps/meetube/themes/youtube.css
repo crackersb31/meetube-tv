@@ -232,10 +232,10 @@ html, body { background: #0f0f0f; }
    apart and together again at every press, all its tiles painted anew (the TV, 2026-12-16: a third more drawing, 35
    frames lost in a walk of 16 presses against 29) */
 .bd-page-content, .bd-row-strip, .bd-ring, .bd-ring-edge { will-change: transform; }
-@-webkit-keyframes by-pop { 0% { -webkit-transform: scale(.94); } 100% { -webkit-transform: scale(1); } }
-@-webkit-keyframes by-pop2 { 0% { -webkit-transform: scale(.94); } 100% { -webkit-transform: scale(1); } }
-.bd-ring--pop .bd-ring-edge { -webkit-animation: by-pop .16s ease-out; }
-.bd-ring--pop2 .bd-ring-edge { -webkit-animation: by-pop2 .16s ease-out; }
+@-webkit-keyframes by-pop { 0% { -webkit-transform: scale(.9); } 60% { -webkit-transform: scale(1.04); } 100% { -webkit-transform: scale(1); } }
+@-webkit-keyframes by-pop2 { 0% { -webkit-transform: scale(.9); } 60% { -webkit-transform: scale(1.04); } 100% { -webkit-transform: scale(1); } }
+.bd-ring--pop .bd-ring-edge { -webkit-animation: by-pop .22s ease-out; }
+.bd-ring--pop2 .bd-ring-edge { -webkit-animation: by-pop2 .22s ease-out; }
 /* OK down on a video tile (main.ts pressTile): it gives a little at once (not animated: a layer of its own for that) */
 .by-tile--pressed { -webkit-transform: scale(.97); -webkit-transition: none; }
 /* A tile's preview: the focus ring over the video's corners (the TV's video layer draws them square) */

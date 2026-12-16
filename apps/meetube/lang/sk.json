@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Podporte MeeTube",
   "Scan a code with your phone camera": "Naskenujte kód fotoaparátom telefónu",
   "International": "Medzinárodné",
-  "India": "India"
+  "India": "India",
+  "Mini player": "Mini prehrávač",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Video hrá ďalej v rohu, kým prehliadate: Prehrať ho vráti, Stop ho zavrie",
+  "Button": "Tlačidlo",
+  "the Mini player button in the video's controls": "tlačidlo mini prehrávača v ovládaní videa",
+  "Button and Back": "Tlačidlo a Späť",
+  "Back in a playing video opens it too": "Späť v prehrávanom videu ho otvorí tiež"
 }

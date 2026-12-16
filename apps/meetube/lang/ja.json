@@ -1354,5 +1354,11 @@
   "Support MeeTube": "MeeTubeを支援",
   "Scan a code with your phone camera": "スマートフォンのカメラでコードを読み取ってください",
   "International": "海外",
-  "India": "インド"
+  "India": "インド",
+  "Mini player": "ミニプレーヤー",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "閲覧中も動画が隅で再生を続けます。再生で元に戻り、停止で閉じます",
+  "Button": "ボタン",
+  "the Mini player button in the video's controls": "動画のコントロールにあるミニプレーヤーボタン",
+  "Button and Back": "ボタンと戻る",
+  "Back in a playing video opens it too": "再生中の動画で戻るを押しても開きます"
 }

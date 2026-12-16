@@ -237,7 +237,7 @@ export class TileRow {
         // its row was first focused had its tiles drawn anew then, and those of the rows after it
         translate(this.strip, 0, 0);
 
-        this.strip.style.height = this.stripHeight() + 'px';
+        this.sizeStrip();
         this.el.appendChild(this.strip);
         var self = this;
         takesPointer(this.el, function (target) {
@@ -367,7 +367,7 @@ export class TileRow {
         toggleClass(this.el, 'bd-row--big', shape !== this.options.shape);
         this.step = shape.w + this.layout.gap;
         this.screen = Math.ceil(LAYOUT_WIDTH / this.step);
-        this.strip.style.height = this.stripHeight() + 'px';
+        this.sizeStrip();
         for (var i = 0; i < this.tiles.length; i++) {
             var tile = this.tiles[i];
             if (tile) {
@@ -394,7 +394,7 @@ export class TileRow {
         var big = this.options.bigShape && bigUnder !== undefined && bigUnder !== this.options.bigUnder;
         if (big) {
             this.options.bigUnder = bigUnder;
-            this.strip.style.height = this.stripHeight() + 'px';
+            this.sizeStrip();
         }
         if (under === l.under && head === l.head) {
             return;
@@ -409,7 +409,7 @@ export class TileRow {
         if (under === l.under) {
             return;
         }
-        this.strip.style.height = this.stripHeight() + 'px';
+        this.sizeStrip();
         for (var i = 0; i < this.tiles.length; i++) {
             var box = this.tiles[i] ? this.tiles[i]!.box : null;
             if (box) {
@@ -418,10 +418,18 @@ export class TileRow {
         }
     }
 
-    /** The strip's height: its tiles (a wide one's, the tallest), the room under them, the room above them */
-    private stripHeight(): number {
+    /** The strip's height: its tiles (a wide one's, the tallest), the room under them, the room above them; the room
+     * under as --under (the focused card's panel is that tall whatever its title's length: ui/theme.ts tileFillRules) */
+    private sizeStrip(): void {
         var big = this.shape !== this.options.shape && this.options.bigUnder !== undefined;
-        return Math.max(this.shape.h, this.options.wideShape ? this.options.wideShape.h : 0) + (big ? this.options.bigUnder! : this.layout.under) + ROOM_ABOVE;
+        var under = big ? this.options.bigUnder! : this.layout.under;
+        this.strip.style.height = Math.max(this.shape.h, this.options.wideShape ? this.options.wideShape.h : 0) + under + ROOM_ABOVE + 'px';
+        // (none on a list's page, its text beside the picture: the panel as tall as the tile)
+        if (under > 0) {
+            this.strip.style.setProperty('--under', under + 'px');
+        } else {
+            this.strip.style.removeProperty('--under');
+        }
     }
 
     /** screens: screens of images kept from the margin (0: none, the row is

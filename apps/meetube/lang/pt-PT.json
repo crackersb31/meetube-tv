@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Apoiar o MeeTube",
   "Scan a code with your phone camera": "Leia um código com a câmara do telemóvel",
   "International": "Internacional",
-  "India": "Índia"
+  "India": "Índia",
+  "Mini player": "Minileitor",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "O vídeo continua num canto enquanto navega: Reproduzir trá-lo de volta, Parar fecha-o",
+  "Button": "Botão",
+  "the Mini player button in the video's controls": "o botão Minileitor nos controlos do vídeo",
+  "Button and Back": "Botão e Voltar",
+  "Back in a playing video opens it too": "Voltar num vídeo em reprodução também o abre"
 }

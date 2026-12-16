@@ -73,6 +73,8 @@ export interface WatchActions {
     channel(page: Page): void;
     subtitles(): void;
     settings(): void;
+    /** The video on in the mini player, in a corner of the screens (main.ts showMini) */
+    mini(): void;
     /** A live stream's chat (danmaku) on or off, its button beside Save */
     chat(): void;
     /** Whether the chat is on (null: no live chat here, its button away) */
@@ -351,6 +353,8 @@ export class WatchPage {
         // Last in the group, as on YouTube
         add(group, this.subtitlesButton, function () { self.actions.subtitles(); });
         right.appendChild(group);
+        // (Settings › Previews › Mini player: Off takes it away)
+        add(right, icon('miniplayer', 'by-watch-button by-watch-icon'), function () { self.actions.mini(); }, function () { return prefs().miniPlayer !== 'off'; });
         add(right, icon('settings', 'by-watch-button by-watch-icon'), function () { self.actions.settings(); });
         var m = metrics().watch;
         this.stack = new RowStack('by-watch-related', rowHeight(m.tile, true, m.rows), m.focusTop);

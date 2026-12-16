@@ -1017,6 +1017,8 @@ function tileFillRules(color: string, follows: boolean): string {
     return s + ' { z-index: 0; }\n' +
         ring + square + s + ':not(.bd-tile--round) .bd-tile-frame' + square +
         s + ':before { content: \'\'; position: absolute; z-index: -1; left: -6px; right: -6px; top: 0; top: var(--fh, 0px); bottom: 0; ' +
+        // (as tall as the room under the tiles, a short title's card as tall as a long one's)
+        'bottom: auto; height: var(--under, calc(100% - var(--fh, 0px))); ' +
         'border-radius: 0 0 18px 18px; ' +
         back + '}\n';
 }

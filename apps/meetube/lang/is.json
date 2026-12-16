@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Styrktu MeeTube",
   "Scan a code with your phone camera": "Skannaðu kóða með myndavél símans",
   "International": "Alþjóðlegt",
-  "India": "Indland"
+  "India": "Indland",
+  "Mini player": "Smáspilari",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Myndskeiðið spilast áfram í horni á meðan þú vafrar: Spila sækir það aftur, Stöðva lokar því",
+  "Button": "Hnappur",
+  "the Mini player button in the video's controls": "smáspilarahnappurinn í stýringum myndskeiðsins",
+  "Button and Back": "Hnappur og Til baka",
+  "Back in a playing video opens it too": "Til baka í myndskeiði í spilun opnar hann líka"
 }

@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Tue MeeTubea",
   "Scan a code with your phone camera": "Skannaa koodi puhelimen kameralla",
   "International": "Kansainvälinen",
-  "India": "Intia"
+  "India": "Intia",
+  "Mini player": "Minisoitin",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Video jatkuu kulmassa, kun selaat: Toista palauttaa sen, Pysäytä sulkee sen",
+  "Button": "Painike",
+  "the Mini player button in the video's controls": "minisoittimen painike videon säätimissä",
+  "Button and Back": "Painike ja Takaisin",
+  "Back in a playing video opens it too": "myös Takaisin toistuvassa videossa avaa sen"
 }

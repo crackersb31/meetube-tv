@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Støt MeeTube",
   "Scan a code with your phone camera": "Scan en kode med din telefons kamera",
   "International": "International",
-  "India": "Indien"
+  "India": "Indien",
+  "Mini player": "Miniafspiller",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Videoen spiller videre i et hjørne, mens du browser: Afspil henter den tilbage, Stop lukker den",
+  "Button": "Knap",
+  "the Mini player button in the video's controls": "miniafspillerknappen i videoens kontroller",
+  "Button and Back": "Knap og Tilbage",
+  "Back in a playing video opens it too": "Tilbage i en video, der afspilles, åbner den også"
 }

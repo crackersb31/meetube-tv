@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Поддржи го MeeTube",
   "Scan a code with your phone camera": "Скенирај код со камерата на телефонот",
   "International": "Меѓународно",
-  "India": "Индија"
+  "India": "Индија",
+  "Mini player": "Мини плеер",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Видеото продолжува во аголот додека прелистувате: Пушти го враќа, Стоп го затвора",
+  "Button": "Копче",
+  "the Mini player button in the video's controls": "копчето за мини плеер во контролите на видеото",
+  "Button and Back": "Копче и Назад",
+  "Back in a playing video opens it too": "Назад во видео што се репродуцира исто така го отвора"
 }

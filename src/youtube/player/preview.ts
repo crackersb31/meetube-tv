@@ -223,7 +223,8 @@ export class TilePreview {
         }
         clearTimeout(this.timer);
         clearTimeout(this.fadeTimer);
-        var t = this.player.peekStop();
+        // (the mini player plays on: main.ts closes it itself)
+        var t = this.player.peekStop(true);
         if (t > 0) {
             this.left = { id: this.id, t: t, at: Date.now() };
         }

@@ -1697,6 +1697,11 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 { value: 'muted', name: tr('Without sound'), note: '' },
                 { value: 'off', name: tr('Off'), note: '' }
             ]),
+            pref(tr('Mini player'), tr('The video plays on in a corner while you browse: Play brings it back, Stop closes it'), pic('clear_watch_history'), 'miniPlayer', [
+                { value: 'button', name: tr('Button'), note: tr('the Mini player button in the video\'s controls') },
+                { value: 'back', name: tr('Button and Back'), note: tr('Back in a playing video opens it too') },
+                { value: 'off', name: tr('Off'), note: '' }
+            ]),
             tr('Playlist page')
         ] as (Setting | string)[]).concat(listPage(), homeScreen()) },
         { title: tr('Filters'), settings: filters(brand.type) },

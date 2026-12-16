@@ -1354,5 +1354,11 @@
   "Support MeeTube": "MeeTube-a dəstək ol",
   "Scan a code with your phone camera": "Kodu telefon kameranla skan et",
   "International": "Beynəlxalq",
-  "India": "Hindistan"
+  "India": "Hindistan",
+  "Mini player": "Mini pleyer",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Siz baxarkən video küncdə oynamağa davam edir: Oynat onu geri qaytarır, Dayan bağlayır",
+  "Button": "Düymə",
+  "the Mini player button in the video's controls": "videonun idarəetməsindəki Mini pleyer düyməsi",
+  "Button and Back": "Düymə və Geri",
+  "Back in a playing video opens it too": "oynayan videoda Geri də onu açır"
 }

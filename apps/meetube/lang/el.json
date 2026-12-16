@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Υποστήριξε το MeeTube",
   "Scan a code with your phone camera": "Σάρωσε έναν κωδικό με την κάμερα του κινητού σου",
   "International": "Διεθνώς",
-  "India": "Ινδία"
+  "India": "Ινδία",
+  "Mini player": "Μίνι πρόγραμμα αναπαραγωγής",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Το βίντεο συνεχίζει σε μια γωνία όσο περιηγείστε: η Αναπαραγωγή το επαναφέρει, η Διακοπή το κλείνει",
+  "Button": "Κουμπί",
+  "the Mini player button in the video's controls": "το κουμπί μίνι προγράμματος στα χειριστήρια του βίντεο",
+  "Button and Back": "Κουμπί και Πίσω",
+  "Back in a playing video opens it too": "και το Πίσω σε βίντεο που παίζει το ανοίγει"
 }

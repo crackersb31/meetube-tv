@@ -1354,5 +1354,11 @@
   "Support MeeTube": "Podprite MeeTube",
   "Scan a code with your phone camera": "Skenirajte kodo s kamero telefona",
   "International": "Mednarodno",
-  "India": "Indija"
+  "India": "Indija",
+  "Mini player": "Mini predvajalnik",
+  "The video plays on in a corner while you browse: Play brings it back, Stop closes it": "Video se med brskanjem predvaja naprej v kotu: Predvajaj ga vrne, Ustavi ga zapre",
+  "Button": "Gumb",
+  "the Mini player button in the video's controls": "gumb mini predvajalnika v kontrolnikih videa",
+  "Button and Back": "Gumb in Nazaj",
+  "Back in a playing video opens it too": "tudi Nazaj v predvajanem videu ga odpre"
 }
