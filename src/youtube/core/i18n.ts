@@ -59,7 +59,8 @@ export var LANGUAGES: { code: string; name: string }[] = [
     { code: 'uk', name: 'Українська' },
     { code: 'el', name: 'Ελληνικά' },
     { code: 'ja', name: '日本語' },
-    { code: 'ko', name: '한국어' }
+    { code: 'ko', name: '한국어' },
+    { code: 'zh-Hans', name: '简体中文' }
 ];
 
 var LANGUAGE_KEY = 'youtube.language';
