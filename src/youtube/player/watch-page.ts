@@ -72,6 +72,10 @@ export interface WatchActions {
     channel(page: Page): void;
     subtitles(): void;
     settings(): void;
+    /** A live stream's chat (danmaku) on or off, its button beside Save */
+    chat(): void;
+    /** Whether the chat is on (null: no live chat here, its button away) */
+    chatState(): boolean | null;
     /** Sets the player's volume (0-100, with sound) */
     volume(level: number): void;
     /** The sound's settings for the video playing (the Sound panel's lines) */
@@ -154,6 +158,7 @@ export class WatchPage {
     private likeNote = h('div', 'by-watch-count');
     private dislikeNote = h('div', 'by-watch-count');
     private saveButton: HTMLElement;
+    private chatButton: HTMLElement;
     private volumeButton: HTMLElement;
     /** Index of the speaker among the buttons */
     private volumeAt = 0;
@@ -263,6 +268,7 @@ export class WatchPage {
         this.likeButton = icon('like', 'by-watch-button by-watch-icon');
         this.dislikeButton = icon('dislike', 'by-watch-button by-watch-icon');
         this.saveButton = icon('save', 'by-watch-button by-watch-icon');
+        this.chatButton = icon('danmaku', 'by-watch-button by-watch-icon');
         /** Usable test for a button that needs this field of the details */
         var has = function (key: keyof WatchInfo): () => boolean {
             return function () { return !!(self.info && self.info[key]); };
@@ -329,6 +335,8 @@ export class WatchPage {
         this.commentsAt = this.buttons.count;
         add(group, icon('comments', 'by-watch-button by-watch-icon'), function () { self.openComments(); }, has('comments'));
         add(group, this.saveButton, function () { self.savePanel(); }, function () { return !!self.info; });
+        add(group, this.chatButton, function () { self.actions.chat(); self.drawChat(); },
+            function () { return !!(self.info && self.info.chat); });
         // Last in the group, as on YouTube
         add(group, this.subtitlesButton, function () { self.actions.subtitles(); });
         right.appendChild(group);
@@ -503,6 +511,7 @@ export class WatchPage {
         setSrc(this.avatar, info.avatar);
         this.drawRows();
         this.buttons.draw();
+        this.drawChat();
         this.drawAccount();
     }
 
@@ -678,6 +687,11 @@ export class WatchPage {
         toggleClass(this.subtitlesButton, 'by-watch-button--on', on);
     }
 
+    /** Marks the chat (danmaku) button on or off, as the player's chat is now */
+    drawChat(): void {
+        toggleClass(this.chatButton, 'by-watch-button--on', prefs().liveChat);
+    }
+
     /** Target of a pending jump (fraction of the length; -1 none) */
     setMarker(share: number): void {
         setShown(this.marker, share >= 0);
@@ -709,6 +723,8 @@ export class WatchPage {
         // The subscription may have changed on the channel page meanwhile, Dislike counts in Settings
         this.drawAccount();
         this.drawMeta();
+        this.drawChat();
+        this.buttons.draw();
         this.askDislikes();
         this.arm();
         this.onShown(true);

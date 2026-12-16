@@ -306,6 +306,11 @@
 .by-chat-ticker, .by-chat-one { position: absolute; display: none; white-space: nowrap; }
 .by-chat--ticker .by-chat-ticker, .by-chat--one .by-chat-one { display: block; }
 .by-chat-tick { display: inline-block; }
+/* Danmaku: the messages fly across the whole picture in lanes (player/chat-view.ts) */
+.by-chat-danmaku { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: none; }
+.by-chat--danmaku .by-chat-danmaku { display: block; }
+.by-chat--danmaku .by-chat-list { display: none; }
+.by-chat-fly { position: absolute; left: 0; white-space: nowrap; will-change: transform; }
 .by-chat-one-line { overflow: hidden; text-overflow: ellipsis; }
 /* Live chat settings (player/chat-settings.ts): over the player, or over everything with its example behind it */
 .by-chatset { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 12; }

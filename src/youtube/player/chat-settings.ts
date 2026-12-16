@@ -21,7 +21,7 @@ import { ChatView, FIRST_BOX } from './chat-view.js';
 interface ChatSetting {
     label: string;
     name: 'liveChat' | 'chatMode' | 'chatPosition' | 'chatHeight' | 'chatBottom' | 'chatSide' | 'chatPicture' | 'chatSize' | 'chatBackground' | 'chatTimes' |
-        'chatAvatars' | 'chatFade' | '';
+        'chatAvatars' | 'chatFade' | 'danmakuSpeed' | 'danmakuArea' | 'danmakuAuthor' | 'danmakuColor' | 'danmakuShade' | '';
     values: { value: boolean | string | number; name: string }[];
     shown?: (p: Prefs) => boolean;
     extra?: boolean;
@@ -43,8 +43,9 @@ var MOST = { w: LAYOUT_WIDTH - 2 * EDGE, h: LAYOUT_HEIGHT - 2 * EDGE };
  * the picture at the bottom or beside it at the bottom or top (the bottom styles) */
 var beside = function (p: Prefs): boolean { return p.chatMode === 'beside'; };
 var over = function (p: Prefs): boolean { return !beside(p); };
-var atSide = function (p: Prefs): boolean { return over(p) && ['bottom', 'custom'].indexOf(p.chatPosition) < 0; };
+var atSide = function (p: Prefs): boolean { return over(p) && ['right', 'left'].indexOf(p.chatPosition) >= 0; };
 var ownBox = function (p: Prefs): boolean { return over(p) && p.chatPosition === 'custom'; };
+var asDanmaku = function (p: Prefs): boolean { return over(p) && p.chatPosition === 'danmaku'; };
 var asStrip = function (p: Prefs): boolean { return beside(p) ? p.chatSide === 'bottom' || p.chatSide === 'top' : p.chatPosition === 'bottom'; };
 /** The example authors' pictures: a circle of this colour each, with the name's first letter */
 var EXAMPLE_COLOURS = ['#5e35b1', '#00897b', '#e65100', '#3949ab', '#c2185b'];
@@ -55,7 +56,8 @@ function chatSettings(): ChatSetting[] {
         { label: tr('Live chat'), name: 'liveChat', values: [{ value: true, name: tr('On') }, { value: false, name: tr('Off') }] },
         { label: tr('Mode'), name: 'chatMode', values: [{ value: 'over', name: tr('Over the picture') }, { value: 'beside', name: tr('Beside the picture') }] },
         { label: tr('Position'), name: 'chatPosition', values: [{ value: 'right', name: tr('Right') }, { value: 'left', name: tr('Left') },
-            { value: 'bottom', name: tr('Bottom') }, { value: 'custom', name: tr('Custom') }], shown: over },
+            { value: 'bottom', name: tr('Bottom') }, { value: 'danmaku', name: tr('Danmaku') },
+            { value: 'custom', name: tr('Custom') }], shown: over },
         { label: tr('Position'), name: 'chatSide', values: [{ value: 'right', name: tr('Right') }, { value: 'left', name: tr('Left') },
             { value: 'bottom', name: tr('Bottom') }, { value: 'top', name: tr('Top') }], shown: beside },
         { label: tr('Height'), name: 'chatHeight', values: [{ value: 'full', name: tr('Full') }, { value: 'tall', name: tr('Tall') },
@@ -65,6 +67,17 @@ function chatSettings(): ChatSetting[] {
         { label: tr('Picture'), name: 'chatPicture', values: [{ value: 'fit', name: tr('Fit') }, { value: 'fill', name: tr('Fill') }],
             shown: function (p) { return beside(p) && asStrip(p) && p.chatBottom !== 'band'; } },
         { label: tr('Move and resize'), name: '', values: [], shown: ownBox },
+        { label: tr('Danmaku speed'), name: 'danmakuSpeed', values: [{ value: 'slow', name: tr('Slow') },
+            { value: 'normal', name: tr('Normal') }, { value: 'fast', name: tr('Fast') }], shown: asDanmaku },
+        { label: tr('Danmaku area'), name: 'danmakuArea', values: [{ value: '25', name: '25%' },
+            { value: '50', name: '50%' }, { value: '75', name: '75%' }, { value: '100', name: '100%' }], shown: asDanmaku },
+        { label: tr('Danmaku colour'), name: 'danmakuColor', values: [{ value: 'white', name: tr('White') },
+            { value: 'yellow', name: tr('Yellow') }, { value: 'cyan', name: tr('Cyan') },
+            { value: 'pink', name: tr('Pink') }, { value: 'green', name: tr('Green') }], shown: asDanmaku },
+        { label: tr('Show authors'), name: 'danmakuAuthor', values: [{ value: true, name: tr('On') },
+            { value: false, name: tr('Off') }], shown: asDanmaku },
+        { label: tr('Danmaku background'), name: 'danmakuShade', values: [{ value: true, name: tr('On') },
+            { value: false, name: tr('Off') }], shown: asDanmaku },
         { label: tr('Size'), name: 'chatSize', values: [{ value: 'tiny', name: tr('Very small') }, { value: 'small', name: tr('Small') },
             { value: 'normal', name: tr('Medium') }, { value: 'large', name: tr('Large') }] },
         { label: tr('Background'), name: 'chatBackground', values: [{ value: 'bubbles', name: tr('Bubbles') }, { value: 'panel', name: tr('One panel') },

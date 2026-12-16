@@ -1044,6 +1044,12 @@ html, body { background: #0f0f0f; }
 .by-chat--small .by-chat-line { margin-top: 6px; padding: 6px 12px; }
 .by-chat--large .by-chat-line { margin-top: 10px; padding: 10px 16px; }
 .by-chat-line--paid { background: rgba(255, 78, 69, .85); }
+/* Danmaku over the picture: the whole screen, the messages as text with a shadow, no box */
+.by-chat--danmaku { top: 0; left: 0; right: 0; bottom: 0; width: auto; }
+.by-chat-fly { padding: 2px 6px; font-weight: 500; text-shadow: 0 1px 3px rgba(0, 0, 0, .9), 0 0 6px rgba(0, 0, 0, .6); }
+.by-chat-fly--shade { padding: 3px 12px; border-radius: 999px; background: rgba(0, 0, 0, .45); text-shadow: none; }
+.by-chat-fly--paid { border-radius: 8px; background: rgba(255, 78, 69, .85); text-shadow: none; }
+.by-chat-fly--paid .by-chat-author { color: #fff; }
 .by-chat-author { margin-right: 10px; font-weight: 500; color: #aaa; }
 .by-chat-line--paid .by-chat-author { color: #fff; }
 .by-chat-amount { margin-right: 10px; font-weight: 700; }

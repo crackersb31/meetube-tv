@@ -1038,6 +1038,11 @@ export class OwnPlayer {
             },
             subtitles: function () { self.watch.panel.open(tr('Subtitles'), function () { return self.subtitleLines(); }); },
             settings: function () { self.settingsPanel(); },
+            chat: function () { self.flipChat(); },
+            chatState: function () {
+                var info = self.watch.details;
+                return self.streams && self.streams.live && info && info.chat ? prefs().liveChat : null;
+            },
             volume: function (level: number) {
                 self.setVolume(level, false);
                 self.onVolume();
@@ -5236,6 +5241,8 @@ export class OwnPlayer {
                 lines.push({ label: tr('Picture in picture'), under: tr('A small window over the screen'), action: function () { enterPip(); } });
             }
             if (s && s.live) {
+                flips(prefs().chatPosition === 'danmaku' && prefs().chatMode !== 'beside' ? tr('Danmaku') : tr('Live chat'),
+                    prefs().liveChat, function () { self.flipChat(); });
                 lines.push({ label: tr('Live chat settings'), under: prefs().liveChat ? tr('On') : tr('Off'), action: function () { self.openChatSettings(); } });
             }
             if (self.listNow) {

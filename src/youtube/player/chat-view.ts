@@ -58,6 +58,7 @@ export class ChatView {
     private el: HTMLElement;
     private list: HTMLElement;
     private ticker: ChatTicker;
+    private danmaku: ChatDanmaku;
     private one: HTMLElement;
     /** The token for the next messages ('' stopped) */
     private token = '';
@@ -124,6 +125,7 @@ export class ChatView {
         this.el = player.appendChild(h('div', 'by-chat')) as HTMLElement;
         this.list = this.el.appendChild(h('div', 'by-chat-list')) as HTMLElement;
         this.ticker = new ChatTicker(this.el);
+        this.danmaku = new ChatDanmaku(this.el);
         this.one = this.el.appendChild(h('div', 'by-chat-one')) as HTMLElement;
         this.layout();
     }
@@ -144,11 +146,13 @@ export class ChatView {
         var own = box || (!this.beside && at === 'custom' ? p.chatBox : null);
         this.atTop = this.beside && at === 'top';
         var strip = at === 'bottom' || this.atTop;
-        var kind = this.kind = own ? 'own' : strip ? 'strip' : this.beside ? 'beside' : 'side';
+        var danmaku = !this.beside && at === 'danmaku';
+        var kind = this.kind = own ? 'own' : danmaku ? 'danmaku' : strip ? 'strip' : this.beside ? 'beside' : 'side';
         var style = BOTTOM_STYLES.indexOf(p.chatBottom) >= 0 ? p.chatBottom : BOTTOM_STYLES[0];
         setClass(this.el, 'by-chat' + (at === 'left' ? ' by-chat--left' : '') +
             (kind === 'beside' ? ' by-chat--beside' : '') + (kind === 'side' && (p.chatHeight === 'full' || p.chatHeight === 'half') ? ' by-chat--' + p.chatHeight : '') +
             (strip ? ' by-chat--bottom by-chat--' + style + (this.atTop ? ' by-chat--top' : '') : '') + (own ? ' by-chat--custom' : '') +
+            (danmaku ? ' by-chat--danmaku' : '') +
             (p.chatSize !== 'normal' ? ' by-chat--' + p.chatSize : '') + (p.chatBackground !== 'bubbles' ? ' by-chat--' + p.chatBackground : '') +
             (this.arranging ? ' by-chat--arranging' : ''));
         var s = this.el.style;
@@ -172,7 +176,7 @@ export class ChatView {
             s.width = wide + 'px';
             s.top = (this.atTop ? BESIDE_BORDER : BESIDE_BORDER + tall + BESIDE_GAP) + 'px';
         }
-        var mode = strip && style !== 'band' ? style : 'list';
+        var mode = danmaku ? 'danmaku' : strip && style !== 'band' ? style : 'list';
         var made = p.chatSize + (p.chatTimes ? ' times' : '') + (p.chatAvatars ? ' pictures' : '');
         this.most = strip ? BAND : KEPT;
         if (mode !== this.mode || made !== this.made) {
@@ -181,7 +185,7 @@ export class ChatView {
             this.remake();
         }
         // (held: covered or paused, nothing joins the ticker)
-        this.strip = mode === 'ticker' && !this.held && this.on ? this.el.clientWidth : 0;
+        this.strip = (mode === 'ticker' || mode === 'danmaku') && !this.held && this.on ? this.el.clientWidth : 0;
         this.top = this.on ? this.el.offsetTop : 0;
         this.height = this.on ? this.el.offsetHeight : 0;
         this.makeRoom();
@@ -205,7 +209,7 @@ export class ChatView {
      * as it needs, or, where that would take its top off the screen (a column the whole height), shorter instead; the
      * subtitles above a strip moved with it; then whole lines again */
     lift(): void {
-        var top = this.on && this.height && this.controls ? this.controls() : 0;
+        var top = this.on && this.height && this.controls && this.kind !== 'danmaku' ? this.controls() : 0;
         var by = top ? Math.max(0, this.top + this.height + ABOVE_CONTROLS - top) : 0;
         if (by === this.lifted) {
             return;
@@ -397,6 +401,10 @@ export class ChatView {
             if (this.strip) {
                 this.ticker.add(m, this.strip);
             }
+        } else if (this.mode === 'danmaku') {
+            if (this.strip) {
+                this.danmaku.add(m, this.strip);
+            }
         } else {
             this.showOne(m);
         }
@@ -410,6 +418,7 @@ export class ChatView {
         this.oneNext = null;
         this.list.innerHTML = '';
         this.ticker.clear();
+        this.danmaku.clear();
         this.one.innerHTML = '';
         this.refill();
         if (this.mode === 'one' && this.recent.length) {
@@ -666,6 +675,112 @@ export class ChatTicker {
 var TICKER_PACE = 110;
 var TICKER_CATCH_UP = 0.05;
 var TICKER_FASTEST = 240;
+
+
+/** Danmaku: the messages fly across the picture from right to left in lanes, Bilibili style (a CSS transition each:
+ * the TV's compositor moves them), a lane taking the next message once the last one's tail has entered; when every
+ * lane is busy the message waits its turn, and a long wait drops the oldest waiting */
+export class ChatDanmaku {
+    private box: HTMLElement;
+    /** When each lane's last message has fully entered (ms), and the messages waiting for a lane */
+    private freeAt: number[] = [];
+    private waiting: ChatMessage[] = [];
+    private timer = 0;
+    private width = 0;
+
+    constructor(parent: HTMLElement) {
+        this.box = parent.appendChild(h('div', 'by-chat-danmaku')) as HTMLElement;
+    }
+
+    /** m flies in a lane (width: the screen's width, layout units) */
+    add(m: ChatMessage, width: number): void {
+        this.width = width;
+        this.waiting.push(m);
+        if (this.waiting.length > DANMAKU_WAITING) {
+            this.waiting.splice(0, this.waiting.length - DANMAKU_WAITING);
+        }
+        this.launch();
+    }
+
+    clear(): void {
+        clearTimeout(this.timer);
+        this.timer = 0;
+        this.waiting = [];
+        this.freeAt = [];
+        this.box.innerHTML = '';
+    }
+
+    /** Launches the waiting messages into free lanes, the rest when the next lane frees */
+    private launch(): void {
+        clearTimeout(this.timer);
+        this.timer = 0;
+        var now = Date.now();
+        var area = prefs().danmakuArea;
+        var pct = area === 'full' ? 100 : area === 'half' ? 50 : area === 'third' ? 25 : area === 'quarter' ? 25 : +area || 50;
+        var lanes = Math.max(1, Math.floor((LAYOUT_HEIGHT * pct / 100 - DANMAKU_TOP) / DANMAKU_LANE));
+        while (this.waiting.length) {
+            var lane = 0;
+            for (var i = 1; i < lanes; i++) {
+                if ((this.freeAt[i] || 0) < (this.freeAt[lane] || 0)) {
+                    lane = i;
+                }
+            }
+            var wait = (this.freeAt[lane] || 0) - now;
+            if (wait > 0) {
+                var self = this;
+                this.timer = setTimeout(function () { self.launch(); }, wait) as unknown as number;
+                return;
+            }
+            this.fly(this.waiting.shift() as ChatMessage, lane, now);
+        }
+    }
+
+    /** One message across its lane, taken away past the left edge */
+    private fly(m: ChatMessage, lane: number, now: number): void {
+        var item = lineOf('div', 'by-chat-fly', m);
+        if (!prefs().danmakuAuthor) {
+            var author = item.querySelector('.by-chat-author');
+            if (author) {
+                item.removeChild(author);
+            }
+        }
+        var pace = prefs().danmakuSpeed === 'slow' ? DANMAKU_SLOW : prefs().danmakuSpeed === 'fast' ? DANMAKU_FAST : DANMAKU_PACE;
+        if (!m.amount) {
+            item.style.color = DANMAKU_COLOURS[prefs().danmakuColor] || '';
+            if (prefs().danmakuShade) {
+                item.className += ' by-chat-fly--shade';
+            }
+        }
+        item.style.top = (DANMAKU_TOP + lane * DANMAKU_LANE) + 'px';
+        var s = item.style;
+        s.webkitTransition = 'none';
+        translate(item, this.width, 0);
+        this.box.appendChild(item);
+        var w = item.offsetWidth;
+        this.freeAt[lane] = now + (w + DANMAKU_GAP) / pace * 1000;
+        var ms = (this.width + w) / pace * 1000;
+        // (read once, so the place above is laid out before the transition starts)
+        void item.offsetWidth;
+        s.webkitTransition = '-webkit-transform ' + (ms / 1000).toFixed(2) + 's linear';
+        translate(item, -w, 0);
+        setTimeout(function () {
+            if (item.parentNode) {
+                item.parentNode.removeChild(item);
+            }
+        }, ms + 200);
+    }
+}
+
+/** Danmaku: the lanes across the picture's top half (their height, layout units, and where the first starts), the
+ * pace (layout units a second), the gap a lane keeps behind a message's tail, and the most waiting for a lane */
+var DANMAKU_SLOW = 135;
+var DANMAKU_FAST = 270;
+var DANMAKU_LANE = 44;
+var DANMAKU_TOP = 24;
+var DANMAKU_PACE = 190;
+var DANMAKU_GAP = 90;
+var DANMAKU_WAITING = 24;
+var DANMAKU_COLOURS: { [name: string]: string } = { white: '', yellow: '#ffe45e', cyan: '#5ee7ff', pink: '#ff9ed2', green: '#8dff6a' };
 
 /** A message's element (tag; its class base, a Super Chat's base--paid too): its time and its author's picture when
  * Settings show them (made only then: a picture is a request), its author, a Super Chat's amount, then its text and
