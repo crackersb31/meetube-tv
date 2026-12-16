@@ -129,6 +129,8 @@ export class Rail implements KeyHandler {
     /** What the entries are drawn in, and how many of them are the app's (one's own come after: setPins) */
     private slide: HTMLElement;
     private fixed = 0;
+    /** Edit mode's first row in sight (scrollEdit) */
+    private editFirst = 0;
     /** The logo's menu is open with this entry focused (-1: closed) */
     private dropIndex = -1;
     /** Shows the focused section once the focus rests there */
@@ -704,11 +706,7 @@ export class Rail implements KeyHandler {
             // (Edit top pills' rows open: they take the place of these)
             var hide = !!this.sub;
             this.rows = this.order.concat(this.bottoms, this.makePills ? [PILLS, RESET] : [RESET]);
-            for (var r = 0; r < this.rows.length; r++) {
-                var row = this.rowEl(this.rows[r]);
-                row.style.top = m.editTop + r * m.editStep + 'px';
-                setShown(row, !hide);
-            }
+            this.scrollEdit();
             if (p) {
                 setShown(p.title, !hide);
                 setShown(p.hint, !hide);
@@ -756,6 +754,26 @@ export class Rail implements KeyHandler {
             }
         }
         this.shown = shown;
+    }
+
+    /** Edit mode's rows from the first in sight, as many as fit where the sidebar's entries go (its own entries added,
+     * more than that): the focused one kept in sight, those out of it hidden (Edit top pills' rows open: all hidden) */
+    private scrollEdit(): void {
+        var m = metrics().rail;
+        var fit = Math.max(1, Math.floor((m.bottom + m.step - m.editTop) / m.editStep));
+        var at = this.editing ? this.editing.at : 0;
+        if (at < this.editFirst) {
+            this.editFirst = at;
+        } else if (at >= this.editFirst + fit) {
+            this.editFirst = at - fit + 1;
+        }
+        this.editFirst = Math.max(0, Math.min(this.editFirst, this.rows.length - fit));
+        for (var r = 0; r < this.rows.length; r++) {
+            var row = this.rowEl(this.rows[r]);
+            var place = r - this.editFirst;
+            row.style.top = m.editTop + place * m.editStep + 'px';
+            setShown(row, !this.sub && place >= 0 && place < fit);
+        }
     }
 
     /** Edit mode's parts: the screen dimmed behind it, its title, the keys' hints, the line's row, Reset's row and an
@@ -936,6 +954,10 @@ export class Rail implements KeyHandler {
 
     private mark(): void {
         var e = this.editing;
+        // (edit mode's rows scrolled to the one focused)
+        if (e && this.rows.length) {
+            this.scrollEdit();
+        }
         // (covered: its own class, the open or closed one's untouched; no string made at a key otherwise)
         setClass(this.el, this.covered ? 'by-rail by-rail--covered' : this.focused ? (e ? 'by-rail by-rail--open by-rail--edit' : 'by-rail by-rail--open') :
             this.shownOpen ? 'by-rail by-rail--open' : 'by-rail');
