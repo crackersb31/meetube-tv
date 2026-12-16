@@ -1332,5 +1332,8 @@
   "No rows of your own": "Ez duzu errenkadarik",
   "a channel's or a playlist's Shortcut button makes one": "kanal edo zerrenda baten \"Lasterbidea\" botoiak sortzen du",
   "Update": "Eguneratzea",
-  "Downloading version {1}: {2}%": "{1} bertsioa deskargatzen: % {2}"
+  "Downloading version {1}: {2}%": "{1} bertsioa deskargatzen: % {2}",
+  "Search channels": "Bilatu kanalak",
+  "No channel of your subscriptions has that name.": "Zure harpidetzetako kanal batek ere ez du izen hori.",
+  "Play all from here": "Erreproduzitu dena hemendik"
 }

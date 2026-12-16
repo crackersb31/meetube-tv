@@ -1332,5 +1332,8 @@
   "No rows of your own": "Своих рядов нет",
   "a channel's or a playlist's Shortcut button makes one": "его создаёт «Горячая кнопка» канала или плейлиста",
   "Update": "Обновление",
-  "Downloading version {1}: {2}%": "Загрузка версии {1}: {2}%"
+  "Downloading version {1}: {2}%": "Загрузка версии {1}: {2}%",
+  "Search channels": "Поиск каналов",
+  "No channel of your subscriptions has that name.": "Среди ваших подписок нет канала с таким названием.",
+  "Play all from here": "Воспроизвести всё отсюда"
 }

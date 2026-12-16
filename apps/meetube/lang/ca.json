@@ -1332,5 +1332,8 @@
   "No rows of your own": "No tens cap fila pròpia",
   "a channel's or a playlist's Shortcut button makes one": "el botó Drecera d'un canal o d'una llista en crea una",
   "Update": "Actualització",
-  "Downloading version {1}: {2}%": "S'està baixant la versió {1}: {2} %"
+  "Downloading version {1}: {2}%": "S'està baixant la versió {1}: {2} %",
+  "Search channels": "Cerca canals",
+  "No channel of your subscriptions has that name.": "Cap canal de les teves subscripcions no té aquest nom.",
+  "Play all from here": "Reprodueix-ho tot des d'aquí"
 }

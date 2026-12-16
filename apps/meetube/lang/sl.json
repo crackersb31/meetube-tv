@@ -1332,5 +1332,8 @@
   "No rows of your own": "Nimate lastnih vrstic",
   "a channel's or a playlist's Shortcut button makes one": "ustvari jo gumb Bližnjica kanala ali seznama predvajanja",
   "Update": "Posodobitev",
-  "Downloading version {1}: {2}%": "Prenašanje različice {1}: {2}%"
+  "Downloading version {1}: {2}%": "Prenašanje različice {1}: {2}%",
+  "Search channels": "Iskanje kanalov",
+  "No channel of your subscriptions has that name.": "Noben kanal med vašimi naročninami nima tega imena.",
+  "Play all from here": "Predvajaj vse od tu"
 }

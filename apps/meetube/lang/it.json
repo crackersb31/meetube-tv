@@ -1332,5 +1332,8 @@
   "No rows of your own": "Nessuna riga tua",
   "a channel's or a playlist's Shortcut button makes one": "il pulsante Scorciatoia di un canale o di una playlist ne crea una",
   "Update": "Aggiornamento",
-  "Downloading version {1}: {2}%": "Download della versione {1}: {2}%"
+  "Downloading version {1}: {2}%": "Download della versione {1}: {2}%",
+  "Search channels": "Cerca canali",
+  "No channel of your subscriptions has that name.": "Nessun canale delle tue iscrizioni ha questo nome.",
+  "Play all from here": "Riproduci tutto da qui"
 }

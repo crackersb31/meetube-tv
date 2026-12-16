@@ -1332,5 +1332,8 @@
   "No rows of your own": "Oma ridu pole",
   "a channel's or a playlist's Shortcut button makes one": "selle loob kanali või esitusloendi nupp Otsetee",
   "Update": "Värskendus",
-  "Downloading version {1}: {2}%": "Versiooni {1} allalaadimine: {2}%"
+  "Downloading version {1}: {2}%": "Versiooni {1} allalaadimine: {2}%",
+  "Search channels": "Otsi kanaleid",
+  "No channel of your subscriptions has that name.": "Ühelgi teie tellitud kanalil pole sellist nime.",
+  "Play all from here": "Esita kõik siit alates"
 }

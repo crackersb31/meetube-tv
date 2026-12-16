@@ -1332,5 +1332,8 @@
   "No rows of your own": "Savų eilučių nėra",
   "a channel's or a playlist's Shortcut button makes one": "ją sukuria kanalo ar grojaraščio mygtukas „Spartusis klavišas“",
   "Update": "Naujinimas",
-  "Downloading version {1}: {2}%": "Atsisiunčiama versija {1}: {2} %"
+  "Downloading version {1}: {2}%": "Atsisiunčiama versija {1}: {2} %",
+  "Search channels": "Ieškoti kanalų",
+  "No channel of your subscriptions has that name.": "Nė vienas jūsų prenumeruojamas kanalas neturi tokio pavadinimo.",
+  "Play all from here": "Leisti viską nuo čia"
 }

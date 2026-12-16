@@ -1332,5 +1332,8 @@
   "No rows of your own": "Aucune rangée à vous",
   "a channel's or a playlist's Shortcut button makes one": "le bouton Raccourci d'une chaîne ou d'une playlist en crée une",
   "Update": "Mise à jour",
-  "Downloading version {1}: {2}%": "Téléchargement de la version {1} : {2} %"
+  "Downloading version {1}: {2}%": "Téléchargement de la version {1} : {2} %",
+  "Search channels": "Rechercher des chaînes",
+  "No channel of your subscriptions has that name.": "Aucune chaîne de vos abonnements ne porte ce nom.",
+  "Play all from here": "Tout lire à partir d'ici"
 }

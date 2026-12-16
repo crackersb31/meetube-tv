@@ -1332,5 +1332,8 @@
   "No rows of your own": "自分の列はありません",
   "a channel's or a playlist's Shortcut button makes one": "チャンネルや再生リストの [ショートカット] ボタンで作成できます",
   "Update": "アップデート",
-  "Downloading version {1}: {2}%": "バージョン {1} をダウンロード中: {2}%"
+  "Downloading version {1}: {2}%": "バージョン {1} をダウンロード中: {2}%",
+  "Search channels": "チャンネルを検索",
+  "No channel of your subscriptions has that name.": "登録チャンネルにその名前のチャンネルはありません。",
+  "Play all from here": "ここからすべて再生"
 }

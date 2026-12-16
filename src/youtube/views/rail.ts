@@ -117,6 +117,10 @@ export class Rail implements KeyHandler {
     private rows: number[] = [];
     /** The section shown */
     private selected = 0;
+    /** The focus came to the rail and no other section was shown since: OK on the section shown is its again (onAgain) */
+    private stayed = false;
+    /** OK on the entry of the section already shown (as 1.x, Home pressed again: its feed fetched anew; main.ts) */
+    onAgain: ((id: string) => void) | null = null;
     /** Focus position: -1 the logo, else an item index */
     private at = 0;
     private focused = false;
@@ -348,6 +352,7 @@ export class Rail implements KeyHandler {
     setFocused(focused: boolean): void {
         if (focused !== this.focused) {
             this.focused = focused;
+            this.stayed = focused;
             // (edit mode left another way than Back, the voice key, a video: as Back, its changes kept)
             if (!focused && this.editing) {
                 this.finish();
@@ -409,7 +414,11 @@ export class Rail implements KeyHandler {
                 if (this.at < 0) {
                     this.openDrop();
                 } else {
+                    var again = this.stayed && this.at === this.selected && !this.editing ? this.items[this.at].id : '';
                     this.leave();
+                    if (again && this.onAgain) {
+                        this.onAgain(again);
+                    }
                 }
                 return true;
             case KEY.RIGHT:
@@ -521,6 +530,7 @@ export class Rail implements KeyHandler {
             return;
         }
         if (this.at >= 0 && this.at !== this.selected) {
+            this.stayed = false;
             this.selected = this.at;
             this.onSelect(this.items[this.at].id, rested);
             this.mark();

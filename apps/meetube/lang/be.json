@@ -1332,5 +1332,8 @@
   "No rows of your own": "Няма ўласных радкоў",
   "a channel's or a playlist's Shortcut button makes one": "яго стварае «Хуткая кнопка» канала або плэйліста",
   "Update": "Абнаўленне",
-  "Downloading version {1}: {2}%": "Спампоўванне версіі {1}: {2} %"
+  "Downloading version {1}: {2}%": "Спампоўванне версіі {1}: {2} %",
+  "Search channels": "Пошук каналаў",
+  "No channel of your subscriptions has that name.": "У вашых падпісках няма канала з такой назвай.",
+  "Play all from here": "Прайграць усё адсюль"
 }

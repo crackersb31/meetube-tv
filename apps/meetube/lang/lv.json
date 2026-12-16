@@ -1332,5 +1332,8 @@
   "No rows of your own": "Nav jūsu rindu",
   "a channel's or a playlist's Shortcut button makes one": "to izveido kanāla vai atskaņošanas saraksta poga “Saīsne”",
   "Update": "Atjauninājums",
-  "Downloading version {1}: {2}%": "Lejupielādē versiju {1}: {2}%"
+  "Downloading version {1}: {2}%": "Lejupielādē versiju {1}: {2}%",
+  "Search channels": "Meklēt kanālus",
+  "No channel of your subscriptions has that name.": "Nevienam no jūsu abonētajiem kanāliem nav šāda nosaukuma.",
+  "Play all from here": "Atskaņot visu no šejienes"
 }

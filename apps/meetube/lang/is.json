@@ -1332,5 +1332,8 @@
   "No rows of your own": "Engar eigin raðir",
   "a channel's or a playlist's Shortcut button makes one": "hnappurinn Flýtileið á rás eða spilunarlista býr eina til",
   "Update": "Uppfærsla",
-  "Downloading version {1}: {2}%": "Sækir útgáfu {1}: {2}%"
+  "Downloading version {1}: {2}%": "Sækir útgáfu {1}: {2}%",
+  "Search channels": "Leita að rásum",
+  "No channel of your subscriptions has that name.": "Engin rás í áskriftunum þínum ber þetta nafn.",
+  "Play all from here": "Spila allt héðan"
 }

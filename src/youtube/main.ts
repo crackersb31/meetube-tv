@@ -10,6 +10,7 @@
 // open pages. Back from a video returns to where it was picked; Back in the
 // rail goes to the start page, then exits. Debug hooks live in window.__meetube (debug.ts).
 
+import { TextPage } from './ui/text-page.js';
 import { afterFrame, atLoad, atShown, fadeInImages, h, isStandingBy, LAYOUT_HEIGHT, LAYOUT_WIDTH, standsBy, toggleClass } from './core/dom.js';
 import { lunaAsk } from './core/luna.js';
 import { screenAgain, signedAhead, takeScreenHdr } from './api/streams.js';
@@ -82,7 +83,7 @@ import { ChannelView, KnownChannel } from './views/channel.js';
 import { playerPlaylists, SettingsView } from './views/settings.js';
 import { BarPills, FeedOptions, FeedTexts, FeedView, KeptFeed, onFailed } from './views/videos.js';
 import { shuffle } from './views/list-stage.js';
-import { forgetWatched, noteWatched, startPicture, watchedAt } from './views/tiles.js';
+import { copied, forgetWatched, noteWatched, startPicture, watchedAt } from './views/tiles.js';
 import { SubscriptionsView } from './views/subscriptions.js';
 import { ShortcutPrompt, wayLines } from './views/shortcuts.js';
 import { LibraryView } from './views/library.js';
@@ -144,6 +145,13 @@ var RAIL: RailItem[] = [
 ];
 // A section shown by resting on its entry waits a moment before asking YouTube (the focus may move on); Right or OK: at once
 var menu = new Rail(RAIL, switchSection, leaveMenu, logoEntries, standsReady);
+// (OK on the sidebar's entry of the screen shown, Home's as 1.x: its feed fetched anew, as the Refresh shortcut)
+menu.onAgain = function (id) {
+    var view = sections[id];
+    if (view && view.refresh && view.refresh()) {
+        toast(tr('Refreshing…'));
+    }
+};
 // (the account's own order and hidden entries: Settings › Screens › Edit sidebar)
 menu.arrange(prefs().railOrder, prefs().railHidden);
 root.appendChild(stage);
@@ -287,6 +295,8 @@ interface Screen extends View {
     /** The screen whose filters its rows in sight pass ('' none) */
     filteredAs?: () => FilterScreen | '';
     focusedVideo?: () => Video | null;
+    /** The focused tile's row in its order (a grid: all its lines), for its menu's Play all from here */
+    focusedRow?: () => Video[];
     settled?: boolean;
     retry?(quiet?: boolean): boolean;
     /** The panel or picker open over it (null: none; core/pointer.ts) */
@@ -512,19 +522,69 @@ function libraryPlaylists(): Promise<Video[]> {
 }
 
 /** All subscribed channels, A-Z, as round tiles (Subscriptions' All); OK opens one */
-function openChannels(list: SubChannel[]): void {
+function openChannels(list: SubChannel[], title?: string): void {
     var byId: { [id: string]: SubChannel } = {};
     var videos: Video[] = list.filter(function (c) { return !c.recent; }).map(function (c) {
         var id = c.page.browseId + (c.page.params || '');
         byId[id] = c;
         return { id: id, title: c.title, channel: '', length: '', info: '', page: c.page, image: c.picture, round: true };
     });
-    var rows: Rows = { title: tr('All subscriptions'), next: '', shelves: [{ title: '', videos: videos, grid: true }] };
-    var grid: Screen = new FeedView(function () { return Promise.resolve(rows); }, feedTexts(tr('your subscriptions'), tr('No subscriptions yet.')),
+    var rows: Rows = { title: title || tr('All subscriptions'), next: '', shelves: [{ title: '', videos: videos, grid: true }] };
+    var grid: Screen = new FeedView(function () { return Promise.resolve(rows); }, feedTexts(tr('your subscriptions'),
+        title ? tr('No channel of your subscriptions has that name.') : tr('No subscriptions yet.')),
         function (v) { openSubChannel(byId[v.id]); }, subsGrid(pageOptions()));
     // (OK on a tile here opens the channel's page, not the tile's own: none is built ahead for it)
     grid.opensOwn = true;
     pushPage(grid);
+}
+
+/** The name typed last in Search channels (offered again the next time) */
+var channelsTyped = '';
+
+/** Subscriptions' Search channels (as 1.x's Filter channels): a name typed on a page over the screen, then the channels
+ * of list whose name has it (any case, accents left out) as All subscriptions' grid. Back on the keyboard closes it */
+function searchChannels(list: SubChannel[]): void {
+    var el = h('div', 'by-subs-search');
+    var typing = new TextPage(el);
+    var done = false;
+    var page: Screen = {
+        el: el,
+        show: function () {
+            el.style.display = '';
+            if (!typing.shown && !done) {
+                typing.open(tr('Search channels'), channelsTyped, true, function (text) {
+                    done = true;
+                    channelsTyped = text;
+                    closePage();
+                    if (text) {
+                        var name = folded(text);
+                        openChannels(list.filter(function (c) { return folded(c.title).indexOf(name) >= 0; }), '"' + text + '"');
+                    }
+                });
+            }
+        },
+        hide: function () {
+            el.style.display = 'none';
+        },
+        onKey: function (code) {
+            typing.onKey(code);
+            // (Back closed the keyboard: the page goes with it)
+            if (!typing.shown && !done) {
+                done = true;
+                closePage();
+            }
+            return true;
+        },
+        layer: function () { return typing.layer(); },
+        ownKeys: function () { return true; }
+    };
+    pushPage(page);
+}
+
+/** text to look a name up by: lower case, its accents left out where the browser can (webOS 1-2's cannot) */
+function folded(text: string): string {
+    var t = text as string & { normalize?: (form: string) => string };
+    return (t.normalize ? t.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : text).toLowerCase();
 }
 
 /** The topic pills the app offers in its order, and the topics among them that the sidebar can show instead */
@@ -632,6 +692,9 @@ function section(id: string): Screen {
                     pills: topPills(id),
                     tiles: 'topics'
                 });
+        if (id === 'subscriptions') {
+            (sections[id] as SubscriptionsView).onSearch = searchChannels;
+        }
         // (its rows are cut off at the rail's edge: themes/youtube.css)
         if (id !== 'search') {
             toggleClass(sections[id].el, 'by-section', true);
@@ -2610,7 +2673,15 @@ function route(code: number): boolean {
             // (where many channels' tiles show: its channel hidden)
             var where = opened.filteredAs ? opened.filteredAs() : '';
             var from = manyChannels(where) ? channelOf(video) : '';
-            openTileMenu(tileMenu, video, { play: play, open: openPage, hideRow: row ? { name: row, hide: function () { hideRow(row); } } : undefined,
+            // (the held tile's row from it on, as 1.x: OK held queues a search's results in the player's side list)
+            var tile = video;
+            var rest = (opened.focusedRow ? opened.focusedRow() : []).filter(function (v) { return !v.page && !v.movie; });
+            rest = rest.slice(Math.max(0, rest.map(function (v) { return v.id; }).indexOf(tile.id)));
+            var playAll = rest.length > 1 && rest[0].id === tile.id ? function () {
+                play(copied(tile, { list: rest.map(function (v) { return v.id; }),
+                    playlist: { title: tr('Queue'), count: rest.length, videos: rest, id: '' } }));
+            } : undefined;
+            openTileMenu(tileMenu, video, { play: play, open: openPage, playAll: playAll, hideRow: row ? { name: row, hide: function () { hideRow(row); } } : undefined,
                 hideChannel: from ? { name: from, hide: function () { hideChannel(from, opened, where); } } : undefined, aiChannel: aiItem(video, opened), removed: function (v) {
                 if (opened.removeVideo) {
                     opened.removeVideo(v.id);

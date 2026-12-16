@@ -1332,5 +1332,8 @@
   "No rows of your own": "Wala ka pang sariling row",
   "a channel's or a playlist's Shortcut button makes one": "gumagawa nito ang button na Shortcut ng isang channel o playlist",
   "Update": "Update",
-  "Downloading version {1}: {2}%": "Dina-download ang bersyon {1}: {2}%"
+  "Downloading version {1}: {2}%": "Dina-download ang bersyon {1}: {2}%",
+  "Search channels": "Maghanap ng channel",
+  "No channel of your subscriptions has that name.": "Walang channel sa iyong mga subscription na may ganoong pangalan.",
+  "Play all from here": "I-play lahat mula rito"
 }

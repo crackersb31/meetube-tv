@@ -773,3 +773,7 @@
 @keyframes by-glow-fade { 0% { opacity: 0; } 15%, 55% { opacity: 1; } 100% { opacity: 0; } }
 @-webkit-keyframes by-glow-turn { to { -webkit-transform: rotate(360deg); } }
 @keyframes by-glow-turn { to { transform: rotate(360deg); } }
+
+/* Subscriptions' Search channels (main.ts searchChannels): the typing page's own layer; the row's search button */
+.by-subs-search { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; }
+.by-subs-find-icon { display: inline-block; width: 30px; height: 30px; vertical-align: middle; }

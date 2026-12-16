@@ -412,6 +412,12 @@ export class SearchView implements View {
         return this.focused && this.at === 'rows' && row ? this.tiles.video(row.focused) : null;
     }
 
+    /** The focused tile's row in its order */
+    focusedRow(): Video[] {
+        var row = this.stack.row;
+        return this.focused && this.at === 'rows' && row ? this.tiles.videosOf(row) : [];
+    }
+
     filteredAs(): FilterScreen | '' {
         return 'search';
     }

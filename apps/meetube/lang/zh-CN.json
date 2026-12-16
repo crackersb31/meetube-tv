@@ -1418,5 +1418,8 @@
   "Slow": "慢",
   "Fast": "快",
   "Cyan": "青色",
-  "Pink": "粉色"
+  "Pink": "粉色",
+  "Search channels": "搜索频道",
+  "No channel of your subscriptions has that name.": "你订阅的频道中没有这个名称。",
+  "Play all from here": "从这里开始全部播放"
 }

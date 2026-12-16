@@ -1332,5 +1332,8 @@
   "No rows of your own": "Ingen egne rækker",
   "a channel's or a playlist's Shortcut button makes one": "en kanals eller en playlistes Genvej-knap laver en",
   "Update": "Opdatering",
-  "Downloading version {1}: {2}%": "Henter version {1}: {2} %"
+  "Downloading version {1}: {2}%": "Henter version {1}: {2} %",
+  "Search channels": "Søg i kanaler",
+  "No channel of your subscriptions has that name.": "Ingen kanal blandt dine abonnementer har det navn.",
+  "Play all from here": "Afspil alle herfra"
 }

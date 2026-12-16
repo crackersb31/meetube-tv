@@ -1332,5 +1332,8 @@
   "No rows of your own": "Немате својих редова",
   "a channel's or a playlist's Shortcut button makes one": "прави га дугме Пречица канала или плејлисте",
   "Update": "Ажурирање",
-  "Downloading version {1}: {2}%": "Преузима се верзија {1}: {2}%"
+  "Downloading version {1}: {2}%": "Преузима се верзија {1}: {2}%",
+  "Search channels": "Претражи канале",
+  "No channel of your subscriptions has that name.": "Ниједан канал у вашим претплатама нема тај назив.",
+  "Play all from here": "Пусти све одавде"
 }

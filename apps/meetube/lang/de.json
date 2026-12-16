@@ -1332,5 +1332,8 @@
   "No rows of your own": "Keine eigenen Reihen",
   "a channel's or a playlist's Shortcut button makes one": "die Schaltfläche „Schnelltaste“ eines Kanals oder einer Playlist legt eine an",
   "Update": "Update",
-  "Downloading version {1}: {2}%": "Version {1} wird heruntergeladen: {2} %"
+  "Downloading version {1}: {2}%": "Version {1} wird heruntergeladen: {2} %",
+  "Search channels": "Kanäle suchen",
+  "No channel of your subscriptions has that name.": "Keiner deiner abonnierten Kanäle hat diesen Namen.",
+  "Play all from here": "Alle ab hier abspielen"
 }

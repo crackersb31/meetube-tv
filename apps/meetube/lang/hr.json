@@ -1332,5 +1332,8 @@
   "No rows of your own": "Nemate vlastitih redaka",
   "a channel's or a playlist's Shortcut button makes one": "gumb Prečac kanala ili popisa za reprodukciju stvara jedan",
   "Update": "Ažuriranje",
-  "Downloading version {1}: {2}%": "Preuzimanje verzije {1}: {2} %"
+  "Downloading version {1}: {2}%": "Preuzimanje verzije {1}: {2} %",
+  "Search channels": "Pretraži kanale",
+  "No channel of your subscriptions has that name.": "Nijedan kanal u vašim pretplatama nema taj naziv.",
+  "Play all from here": "Reproduciraj sve odavde"
 }

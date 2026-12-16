@@ -1332,5 +1332,8 @@
   "No rows of your own": "O‘z qatorlaringiz yo‘q",
   "a channel's or a playlist's Shortcut button makes one": "kanal yoki pleylistdagi Tezkor tugma uni yaratadi",
   "Update": "Yangilash",
-  "Downloading version {1}: {2}%": "{1} versiyasi yuklab olinmoqda: {2}%"
+  "Downloading version {1}: {2}%": "{1} versiyasi yuklab olinmoqda: {2}%",
+  "Search channels": "Kanallarni qidirish",
+  "No channel of your subscriptions has that name.": "Obunalaringizda bunday nomli kanal yoʻq.",
+  "Play all from here": "Shu yerdan hammasini ijro etish"
 }

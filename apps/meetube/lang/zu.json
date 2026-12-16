@@ -1332,5 +1332,8 @@
   "No rows of your own": "Awunayo imigqa yakho",
   "a channel's or a playlist's Shortcut button makes one": "inkinobho ethi Isinqamuleli yesiteshi noma yohlu lokudlalayo iyawenza",
   "Update": "Isibuyekezo",
-  "Downloading version {1}: {2}%": "Ilanda inguqulo {1}: {2}%"
+  "Downloading version {1}: {2}%": "Ilanda inguqulo {1}: {2}%",
+  "Search channels": "Sesha iziteshi",
+  "No channel of your subscriptions has that name.": "Asikho isiteshi kokubhalisile esinalelo gama.",
+  "Play all from here": "Dlala konke kusukela lapha"
 }

@@ -1332,5 +1332,8 @@
   "No rows of your own": "Bạn chưa có hàng riêng nào",
   "a channel's or a playlist's Shortcut button makes one": "nút Phím tắt của một kênh hoặc danh sách phát sẽ tạo hàng",
   "Update": "Cập nhật",
-  "Downloading version {1}: {2}%": "Đang tải xuống phiên bản {1}: {2}%"
+  "Downloading version {1}: {2}%": "Đang tải xuống phiên bản {1}: {2}%",
+  "Search channels": "Tìm kênh",
+  "No channel of your subscriptions has that name.": "Không có kênh nào trong danh sách đăng ký của bạn có tên đó.",
+  "Play all from here": "Phát tất cả từ đây"
 }

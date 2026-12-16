@@ -1332,5 +1332,8 @@
   "No rows of your own": "Inga egna rader",
   "a channel's or a playlist's Shortcut button makes one": "en kanals eller en spellistas Genväg-knapp skapar en",
   "Update": "Uppdatering",
-  "Downloading version {1}: {2}%": "Laddar ned version {1}: {2}%"
+  "Downloading version {1}: {2}%": "Laddar ned version {1}: {2}%",
+  "Search channels": "Sök kanaler",
+  "No channel of your subscriptions has that name.": "Ingen kanal bland dina prenumerationer har det namnet.",
+  "Play all from here": "Spela upp alla härifrån"
 }

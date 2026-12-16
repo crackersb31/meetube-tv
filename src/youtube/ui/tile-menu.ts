@@ -26,6 +26,8 @@ export interface TileMenuActions {
     kept(video: Video): void;
     /** The tile is in a named row on Home (its name): its menu ends with Hide rows named so (api/filters.ts) */
     hideRow?: { name: string; hide: () => void };
+    /** The tile's row from it on, to play as a queue: its menu begins with Play all from here */
+    playAll?: () => void;
     /** The tile's channel (its name) on a filtered screen but its own page: its menu ends with Hide videos from it */
     hideChannel?: { name: string; hide: () => void };
     /** The tile's channel (its name) while Settings › Add-ons › AiSList is on: its menu ends with Mark as an AI channel,
@@ -44,6 +46,9 @@ export function openTileMenu(panel: SidePanel, video: Video, actions: TileMenuAc
             var ask = askIn(item.command, ASKED_FIRST);
             return { label: item.title, stay: saves(item) || !!ask, action: function () { act(panel, video, item, actions, ask); } };
         });
+        if (actions.playAll) {
+            lines.unshift({ label: tr('Play all from here'), action: actions.playAll });
+        }
         if (hide) {
             lines.push({ label: tr('Hide rows named "{1}"', hide.name), action: hide.hide });
         }

@@ -1331,5 +1331,8 @@
   "No rows of your own": "尚無你自己的區塊",
   "a channel's or a playlist's Shortcut button makes one": "可透過頻道或播放清單的「快速鍵」按鈕建立",
   "Update": "更新",
-  "Downloading version {1}: {2}%": "正在下載版本 {1}：{2}%"
+  "Downloading version {1}: {2}%": "正在下載版本 {1}：{2}%",
+  "Search channels": "搜尋頻道",
+  "No channel of your subscriptions has that name.": "你訂閱的頻道中沒有這個名稱。",
+  "Play all from here": "從這裡開始全部播放"
 }

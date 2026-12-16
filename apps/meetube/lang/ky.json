@@ -1332,5 +1332,8 @@
   "No rows of your own": "Өз катарларыңыз жок",
   "a channel's or a playlist's Shortcut button makes one": "аны каналдын же ойнотмо тизменин «Тез баскыч» баскычы түзөт",
   "Update": "Жаңыртуу",
-  "Downloading version {1}: {2}%": "{1} версиясы жүктөлүүдө: {2}%"
+  "Downloading version {1}: {2}%": "{1} версиясы жүктөлүүдө: {2}%",
+  "Search channels": "Каналдарды издөө",
+  "No channel of your subscriptions has that name.": "Жазылууларыңызда мындай аталыштагы канал жок.",
+  "Play all from here": "Бул жерден баарын ойнотуу"
 }

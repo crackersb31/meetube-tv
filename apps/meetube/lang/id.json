@@ -1332,5 +1332,8 @@
   "No rows of your own": "Belum ada baris milik Anda",
   "a channel's or a playlist's Shortcut button makes one": "tombol Pintasan di channel atau playlist membuatnya",
   "Update": "Update",
-  "Downloading version {1}: {2}%": "Mendownload versi {1}: {2}%"
+  "Downloading version {1}: {2}%": "Mendownload versi {1}: {2}%",
+  "Search channels": "Cari channel",
+  "No channel of your subscriptions has that name.": "Tidak ada channel di langganan Anda dengan nama itu.",
+  "Play all from here": "Putar semua dari sini"
 }

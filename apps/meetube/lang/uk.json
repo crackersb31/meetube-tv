@@ -1332,5 +1332,8 @@
   "No rows of your own": "Немає власних рядів",
   "a channel's or a playlist's Shortcut button makes one": "його створює кнопка «Швидка дія» каналу або плейлиста",
   "Update": "Оновлення",
-  "Downloading version {1}: {2}%": "Завантаження версії {1}: {2}%"
+  "Downloading version {1}: {2}%": "Завантаження версії {1}: {2}%",
+  "Search channels": "Пошук каналів",
+  "No channel of your subscriptions has that name.": "Серед ваших підписок немає каналу з такою назвою.",
+  "Play all from here": "Відтворити все звідси"
 }

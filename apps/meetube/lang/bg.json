@@ -1332,5 +1332,8 @@
   "No rows of your own": "Нямате свои редове",
   "a channel's or a playlist's Shortcut button makes one": "създава се с бутона „Бърза команда“ на канал или плейлист",
   "Update": "Актуализация",
-  "Downloading version {1}: {2}%": "Изтегля се версия {1}: {2}%"
+  "Downloading version {1}: {2}%": "Изтегля се версия {1}: {2}%",
+  "Search channels": "Търсене на канали",
+  "No channel of your subscriptions has that name.": "Няма канал с това име сред абонаментите ви.",
+  "Play all from here": "Пускане на всички оттук"
 }

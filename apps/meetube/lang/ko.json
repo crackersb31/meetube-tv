@@ -1332,5 +1332,8 @@
   "No rows of your own": "내 줄 없음",
   "a channel's or a playlist's Shortcut button makes one": "채널 또는 재생목록의 단축키 버튼으로 만들 수 있습니다",
   "Update": "업데이트",
-  "Downloading version {1}: {2}%": "버전 {1} 다운로드 중: {2}%"
+  "Downloading version {1}: {2}%": "버전 {1} 다운로드 중: {2}%",
+  "Search channels": "채널 검색",
+  "No channel of your subscriptions has that name.": "구독 중인 채널 중 해당 이름의 채널이 없습니다.",
+  "Play all from here": "여기서부터 모두 재생"
 }

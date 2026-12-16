@@ -58,6 +58,10 @@ export class LibraryView extends FeedHost implements View {
         return this.feed.focusedVideo();
     }
 
+    focusedRow(): Video[] {
+        return this.feed.focusedRow();
+    }
+
     onKey(code: number): boolean {
         return this.feed.onKey(code);
     }

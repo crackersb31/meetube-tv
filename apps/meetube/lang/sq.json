@@ -1332,5 +1332,8 @@
   "No rows of your own": "Asnjë rresht yti",
   "a channel's or a playlist's Shortcut button makes one": "butoni Shkurtore i një kanali ose i një luajliste krijon një të tillë",
   "Update": "Përditësimi",
-  "Downloading version {1}: {2}%": "Po shkarkohet versioni {1}: {2}%"
+  "Downloading version {1}: {2}%": "Po shkarkohet versioni {1}: {2}%",
+  "Search channels": "Kërko kanale",
+  "No channel of your subscriptions has that name.": "Asnjë kanal nga abonimet tuaja nuk ka këtë emër.",
+  "Play all from here": "Luaj të gjitha që nga këtu"
 }

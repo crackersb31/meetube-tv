@@ -1332,5 +1332,8 @@
   "No rows of your own": "Kendi satırınız yok",
   "a channel's or a playlist's Shortcut button makes one": "bir kanalın veya oynatma listesinin Kısayol düğmesi bir tane oluşturur",
   "Update": "Güncelleme",
-  "Downloading version {1}: {2}%": "{1} sürümü indiriliyor: %{2}"
+  "Downloading version {1}: {2}%": "{1} sürümü indiriliyor: %{2}",
+  "Search channels": "Kanallarda ara",
+  "No channel of your subscriptions has that name.": "Aboneliklerinizde bu ada sahip bir kanal yok.",
+  "Play all from here": "Buradan itibaren tümünü oynat"
 }

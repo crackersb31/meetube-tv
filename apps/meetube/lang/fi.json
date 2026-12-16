@@ -1332,5 +1332,8 @@
   "No rows of your own": "Ei omia rivejä",
   "a channel's or a playlist's Shortcut button makes one": "kanavan tai soittolistan Pikakuvake-painike tekee sellaisen",
   "Update": "Päivitys",
-  "Downloading version {1}: {2}%": "Ladataan versiota {1}: {2} %"
+  "Downloading version {1}: {2}%": "Ladataan versiota {1}: {2} %",
+  "Search channels": "Hae kanavia",
+  "No channel of your subscriptions has that name.": "Millään tilaamallasi kanavalla ei ole tätä nimeä.",
+  "Play all from here": "Toista kaikki tästä alkaen"
 }

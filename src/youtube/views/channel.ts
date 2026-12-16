@@ -280,6 +280,10 @@ export class ChannelView extends FeedHost implements View {
         return this.at === 'rows' ? this.feed.focusedVideo() : null;
     }
 
+    focusedRow(): Video[] {
+        return this.at === 'rows' ? this.feed.focusedRow() : [];
+    }
+
     /** The panel open over it (null: none; the pointer's layer: core/pointer.ts) */
     layer(): HTMLElement | null {
         return this.panel.layer();

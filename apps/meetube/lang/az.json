@@ -1332,5 +1332,8 @@
   "No rows of your own": "Öz sıranız yoxdur",
   "a channel's or a playlist's Shortcut button makes one": "kanalın və ya pleylistin Qısayol düyməsi onu yaradır",
   "Update": "Yeniləmə",
-  "Downloading version {1}: {2}%": "{1} versiyası endirilir: {2}%"
+  "Downloading version {1}: {2}%": "{1} versiyası endirilir: {2}%",
+  "Search channels": "Kanalları axtar",
+  "No channel of your subscriptions has that name.": "Abunəliklərinizdə bu adda kanal yoxdur.",
+  "Play all from here": "Buradan hamısını oynat"
 }

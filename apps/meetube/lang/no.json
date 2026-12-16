@@ -1332,5 +1332,8 @@
   "No rows of your own": "Ingen egne rader",
   "a channel's or a playlist's Shortcut button makes one": "Snarvei-knappen på en kanal eller spilleliste lager en",
   "Update": "Oppdatering",
-  "Downloading version {1}: {2}%": "Laster ned versjon {1}: {2}%"
+  "Downloading version {1}: {2}%": "Laster ned versjon {1}: {2}%",
+  "Search channels": "Søk i kanaler",
+  "No channel of your subscriptions has that name.": "Ingen kanal blant abonnementene dine har det navnet.",
+  "Play all from here": "Spill av alle herfra"
 }

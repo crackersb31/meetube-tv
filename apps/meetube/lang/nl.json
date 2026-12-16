@@ -1332,5 +1332,8 @@
   "No rows of your own": "Geen eigen rijen",
   "a channel's or a playlist's Shortcut button makes one": "de knop Sneltoets van een kanaal of afspeellijst maakt er een",
   "Update": "Update",
-  "Downloading version {1}: {2}%": "Versie {1} downloaden: {2}%"
+  "Downloading version {1}: {2}%": "Versie {1} downloaden: {2}%",
+  "Search channels": "Kanalen zoeken",
+  "No channel of your subscriptions has that name.": "Geen van je geabonneerde kanalen heeft die naam.",
+  "Play all from here": "Alles vanaf hier afspelen"
 }

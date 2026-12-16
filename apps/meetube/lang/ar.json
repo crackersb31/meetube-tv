@@ -1418,5 +1418,8 @@
   "Your rows": "صفوفك",
   "Rows of a channel's or a playlist's videos": "صفوف من فيديوهات قناة أو قائمة تشغيل",
   "No rows of your own": "لا توجد صفوف خاصة بك",
-  "a channel's or a playlist's Shortcut button makes one": "زر \"اختصار\" في قناة أو قائمة تشغيل ينشئ واحدًا"
+  "a channel's or a playlist's Shortcut button makes one": "زر \"اختصار\" في قناة أو قائمة تشغيل ينشئ واحدًا",
+  "Search channels": "البحث في القنوات",
+  "No channel of your subscriptions has that name.": "لا توجد قناة في اشتراكاتك بهذا الاسم.",
+  "Play all from here": "تشغيل الكل من هنا"
 }

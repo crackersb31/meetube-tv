@@ -1332,5 +1332,8 @@
   "No rows of your own": "Niciun rând propriu",
   "a channel's or a playlist's Shortcut button makes one": "butonul Comandă rapidă al unui canal sau playlist creează unul",
   "Update": "Actualizare",
-  "Downloading version {1}: {2}%": "Se descarcă versiunea {1}: {2}%"
+  "Downloading version {1}: {2}%": "Se descarcă versiunea {1}: {2}%",
+  "Search channels": "Caută canale",
+  "No channel of your subscriptions has that name.": "Niciun canal din abonamentele tale nu are acest nume.",
+  "Play all from here": "Redă tot de aici"
 }

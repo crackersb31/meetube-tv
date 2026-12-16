@@ -1,4 +1,5 @@
-// Subscriptions' channels in a column at the side, as YouTube's TV app lists them: "All", YouTube's first-listed
+// Subscriptions' channels in a column at the side, as YouTube's TV app lists them: "Search channels" (as 1.x's filter
+// box over the list: OK types a name, views/subscriptions.ts), "All", YouTube's first-listed
 // channels, its "A-Z" label, then every channel A to Z; each a round picture and its name, a blue dot on the picture
 // of one with new videos. A heavy user has over 300 channels, so it works as a tile row does (ui/tile-row.ts): an
 // item is built when it first nears the view and stays; only the items near the view are drawn, and only those
@@ -16,6 +17,8 @@ import { metrics } from '../ui/theme.js';
 
 /** Items drawn beyond those in sight, above and below (the list slides an item a step; a held key several) */
 var AROUND = 3;
+/** The items before the channels: "Search channels" (0) and "All" (1) */
+var LEAD = 2;
 
 /** An item as built: its element, its picture and dot (null: "All" has none), whether its picture is asked for */
 interface Item {
@@ -29,13 +32,13 @@ export class ChannelColumn {
     el: HTMLElement;
     private list: HTMLElement;
     private label: HTMLElement;
-    /** The channels in YouTube's order, its first-listed ones before the rest; item i is channels[i - 1] (item 0: "All") */
+    /** The channels in YouTube's order, its first-listed ones before the rest; item i is channels[i - LEAD] */
     private channels: SubChannel[] = [];
     /** How many of them are the first-listed ones, and whether the label stands after them */
     private first = 0;
     private labelled = false;
-    /** The focused item */
-    at = 0;
+    /** The focused item ("All" at first) */
+    at = 1;
     /** The items built so far, by index, and the range drawn: from, up to not including to */
     private items: (Item | undefined)[] = [];
     private from = 0;
@@ -58,29 +61,36 @@ export class ChannelColumn {
         this.set([]);
     }
 
-    /** How many items it has ("All" and the channels) */
+    /** How many items it has ("Search channels", "All" and the channels) */
     get count(): number {
-        return this.channels.length + 1;
+        return this.channels.length + LEAD;
     }
 
-    /** The focused item's channel (null: "All") */
+    /** The focused item's channel (null: "All", or "Search channels") */
     get channel(): SubChannel | null {
-        return this.channels[this.at - 1] || null;
+        return this.channels[this.at - LEAD] || null;
+    }
+
+    /** The focus is on "Search channels" */
+    get searching(): boolean {
+        return this.at === 0;
     }
 
     /** Lists channels (in YouTube's order: its first-listed ones, then all of them A-Z under the label). The focus
      * follows the channel it is on: to where the list has it in the same part (among the first ones, or in A-Z), else
-     * to its other place (one no longer among the first is still in A-Z); to "All" only if the list has it nowhere */
+     * to its other place (one no longer among the first is still in A-Z); to "All" only if the list has it nowhere (or
+     * it was on "Search channels": it stays there) */
     set(channels: SubChannel[]): void {
         var m = metrics().subs;
         var was = this.channel;
+        var searching = this.searching;
         var first = channels.filter(function (c) { return c.recent; }).length;
         var at = 0;
         var other = 0;
         for (var n = 0; was && n < channels.length && !at; n++) {
             if (channelKey(channels[n]) === channelKey(was)) {
-                at = channels[n].recent === was.recent ? n + 1 : 0;
-                other = other || n + 1;
+                at = channels[n].recent === was.recent ? n + LEAD : 0;
+                other = other || n + LEAD;
             }
         }
         at = at || other;
@@ -96,9 +106,9 @@ export class ChannelColumn {
         this.channels = channels;
         this.first = first;
         this.labelled = first < channels.length;
-        this.at = at;
+        this.at = searching ? 0 : at || 1;
         this.label.style.display = this.labelled ? '' : 'none';
-        this.label.style.top = (first + 1) * m.item + 'px';
+        this.label.style.top = (first + LEAD) * m.item + 'px';
         this.list.style.height = this.top(this.count) + 'px';
         this.draw();
     }
@@ -165,7 +175,7 @@ export class ChannelColumn {
      * the rest */
     private top(i: number): number {
         var m = metrics().subs;
-        return i * m.item + (this.labelled && i > this.first ? m.label : 0);
+        return i * m.item + (this.labelled && i >= this.first + LEAD ? m.label : 0);
     }
 
     /** Moves the list for the focused item, draws the items that came near the view (built on their first time), lets
@@ -203,21 +213,22 @@ export class ChannelColumn {
         }
     }
 
-    /** Builds item i in its place, not drawn yet: "All" with its list icon, or a channel's picture, dot and name */
+    /** Builds item i in its place, not drawn yet: "Search channels" with its search icon, "All" with its list icon, or
+     * a channel's picture, dot and name */
     private build(i: number): Item {
-        var c = this.channels[i - 1];
+        var c = this.channels[i - LEAD];
         var el = h('div', 'by-subs-item');
         var picture: HTMLImageElement | null = null;
         var dot: HTMLElement | null = null;
         el.style.top = this.top(i) + 'px';
         el.style.display = 'none';
         if (!c) {
-            el.appendChild(icon('list', 'by-subs-item-icon'));
+            el.appendChild(icon(i ? 'list' : 'search', 'by-subs-item-icon'));
         } else {
             picture = el.appendChild(h('img', 'by-subs-item-picture')) as HTMLImageElement;
             dot = el.appendChild(h('div', 'by-subs-item-dot')) as HTMLElement;
         }
-        el.appendChild(h('div', 'by-subs-item-name', c ? c.title : tr('All')));
+        el.appendChild(h('div', 'by-subs-item-name', c ? c.title : i ? tr('All') : tr('Search channels')));
         this.list.appendChild(el);
         return this.items[i] = { el: el, picture: picture, dot: dot, pictured: false };
     }
@@ -230,7 +241,7 @@ export class ChannelColumn {
         }
         item.pictured = on;
         if (on) {
-            setSrc(item.picture, this.channels[i - 1].picture);
+            setSrc(item.picture, this.channels[i - LEAD].picture);
         } else {
             item.picture.removeAttribute('src');
         }
@@ -240,7 +251,7 @@ export class ChannelColumn {
     private dot(i: number): void {
         var dot = (this.items[i] as Item).dot;
         if (dot) {
-            dot.style.display = this.dotted[channelKey(this.channels[i - 1])] ? '' : 'none';
+            dot.style.display = this.dotted[channelKey(this.channels[i - LEAD])] ? '' : 'none';
         }
     }
 }

@@ -1332,5 +1332,8 @@
   "No rows of your own": "Žádné vlastní řádky",
   "a channel's or a playlist's Shortcut button makes one": "vytvoří ho tlačítko Zkratka u kanálu nebo playlistu",
   "Update": "Aktualizace",
-  "Downloading version {1}: {2}%": "Stahuje se verze {1}: {2} %"
+  "Downloading version {1}: {2}%": "Stahuje se verze {1}: {2} %",
+  "Search channels": "Hledat kanály",
+  "No channel of your subscriptions has that name.": "Žádný kanál z vašich odběrů nemá tento název.",
+  "Play all from here": "Přehrát vše odsud"
 }

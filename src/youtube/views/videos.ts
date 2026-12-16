@@ -1274,6 +1274,13 @@ export class FeedView implements View {
         return this.focused && this.at === 'rows' && row ? this.tiles.video(row.focused) : null;
     }
 
+    /** The focused tile's row in its order (the grid's lines: all its videos) */
+    focusedRow(): Video[] {
+        var row = this.stack.row;
+        return !this.focused || this.at !== 'rows' || !row ? [] : this.list ? this.playable() :
+            this.grid && !this.onLead() ? this.grid.videos : this.tiles.videosOf(row as TileRow);
+    }
+
     /** Keys on the tabs: Left/Right move along them, OK fetches one, Down returns to the grid */
     private tabKey(code: number): boolean {
         var self = this;

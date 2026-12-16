@@ -1332,5 +1332,8 @@
   "No rows of your own": "Huna safu zako mwenyewe",
   "a channel's or a playlist's Shortcut button makes one": "kitufe cha Njia ya mkato cha kituo au orodha ya video huunda moja",
   "Update": "Sasisho",
-  "Downloading version {1}: {2}%": "Inapakua toleo {1}: {2}%"
+  "Downloading version {1}: {2}%": "Inapakua toleo {1}: {2}%",
+  "Search channels": "Tafuta vituo",
+  "No channel of your subscriptions has that name.": "Hakuna kituo katika usajili wako chenye jina hilo.",
+  "Play all from here": "Cheza zote kuanzia hapa"
 }

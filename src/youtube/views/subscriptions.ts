@@ -35,6 +35,7 @@ import { prefs } from '../api/prefs.js';
 import { Pills } from '../ui/pills.js';
 import { bareTop, channelsHidden, metrics, subsLayout, topHidden } from '../ui/theme.js';
 import { ROOM_ABOVE } from '../ui/tile-row.js';
+import { icon } from '../ui/icons.js';
 import { ChannelColumn } from './channel-column.js';
 import { copied, watchedAt } from './tiles.js';
 import { FeedHost, FeedLines, FeedOptions, FeedTexts, FeedView } from './videos.js';
@@ -171,6 +172,9 @@ export class SubscriptionsView extends FeedHost implements View {
     private steppedAt = 0;
     /** Right or OK came before the chosen channel's list: the focus goes into it as it is drawn */
     private entering = false;
+    /** Search channels (the column's first item, the row's search button): a name typed, the channels that have it
+     * listed (main.ts searchChannels), from every subscribed channel */
+    onSearch: ((channels: SubChannel[]) => void) | null = null;
 
     /** load: YouTube's rows (with the channels); open: OK on a tile; openChannel: a channel's page; openAll:
      * every subscribed channel; ahead: the focus rests on a channel of the row at the top; listed: YouTube was asked
@@ -267,6 +271,9 @@ export class SubscriptionsView extends FeedHost implements View {
                     self.pick();
                 }
                 self.go('channels');
+                if (column.searching) {
+                    self.search();
+                }
                 return {};
             }
             var part: Place = self.strip.contains(target) ? 'channels' : self.head.contains(target) ? 'pills' :
@@ -476,6 +483,10 @@ export class SubscriptionsView extends FeedHost implements View {
         return this.at === 'rows' && this.inSight ? this.inSight.focusedVideo() : null;
     }
 
+    focusedRow(): Video[] {
+        return this.at === 'rows' && this.inSight ? this.inSight.focusedRow() : [];
+    }
+
     /** The filters of the list in sight (a channel's own: subsChannel) */
     filteredAs(): FilterScreen | '' {
         return this.inSight ? this.inSight.filteredAs() : 'subs';
@@ -529,8 +540,14 @@ export class SubscriptionsView extends FeedHost implements View {
                         this.pick();
                     }
                     return true;
-                case KEY.RIGHT:
                 case KEY.OK:
+                    if ((this.column as ChannelColumn).searching) {
+                        this.search();
+                        return true;
+                    }
+                    this.enter();
+                    return true;
+                case KEY.RIGHT:
                     this.enter();
                     return true;
             }
@@ -1075,6 +1092,9 @@ export class SubscriptionsView extends FeedHost implements View {
             el.appendChild(h('div', 'by-subs-name', c.title));
             self.strip.appendChild(self.channelPills.add(el, function () { self.openChannel(self.current(c)); }));
         });
+        var find = h('div', 'by-subs-channel by-subs-all by-subs-find');
+        find.appendChild(icon('search', 'by-subs-find-icon'));
+        this.strip.appendChild(this.channelPills.add(find, function () { self.search(); }));
         var all = h('div', 'by-subs-channel by-subs-all');
         setText(all, tr('All'));
         // (the newest list: the row may be of the one before)
@@ -1114,6 +1134,14 @@ export class SubscriptionsView extends FeedHost implements View {
         }
         column.setLabel(this.all && this.all.channelsLabel || 'A-Z');
         this.drawDots();
+    }
+
+    /** Search channels: every subscribed channel handed to onSearch (the newest list: the row's may be of the one before) */
+    private search(): void {
+        var all = this.all && this.all.channels;
+        if (this.onSearch) {
+            this.onSearch(all || []);
+        }
     }
 
     /** Prefetches the focused channel's page once the focus rests on it (as for tiles) */

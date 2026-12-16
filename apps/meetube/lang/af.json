@@ -1332,5 +1332,8 @@
   "No rows of your own": "Geen eie rye nie",
   "a channel's or a playlist's Shortcut button makes one": "'n kanaal of snitlys se Kortpad-knoppie maak een",
   "Update": "Bywerking",
-  "Downloading version {1}: {2}%": "Besig om weergawe {1} af te laai: {2}%"
+  "Downloading version {1}: {2}%": "Besig om weergawe {1} af te laai: {2}%",
+  "Search channels": "Soek kanale",
+  "No channel of your subscriptions has that name.": "Geen kanaal van jou intekeninge het daardie naam nie.",
+  "Play all from here": "Speel alles van hier af"
 }

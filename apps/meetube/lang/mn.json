@@ -1332,5 +1332,8 @@
   "No rows of your own": "Таны мөр алга",
   "a channel's or a playlist's Shortcut button makes one": "суваг эсвэл тоглуулах жагсаалтын «Товчлол» товч үүнийг үүсгэнэ",
   "Update": "Шинэчлэл",
-  "Downloading version {1}: {2}%": "{1} хувилбарыг татаж байна: {2}%"
+  "Downloading version {1}: {2}%": "{1} хувилбарыг татаж байна: {2}%",
+  "Search channels": "Суваг хайх",
+  "No channel of your subscriptions has that name.": "Таны захиалгад ийм нэртэй суваг алга.",
+  "Play all from here": "Эндээс бүгдийг тоглуулах"
 }

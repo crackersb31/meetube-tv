@@ -1332,5 +1332,8 @@
   "No rows of your own": "Non tes filas propias",
   "a channel's or a playlist's Shortcut button makes one": "o botón Atallo dunha canle ou dunha lista crea unha",
   "Update": "Actualización",
-  "Downloading version {1}: {2}%": "Descargando a versión {1}: {2} %"
+  "Downloading version {1}: {2}%": "Descargando a versión {1}: {2} %",
+  "Search channels": "Buscar canles",
+  "No channel of your subscriptions has that name.": "Ningunha canle das túas subscricións ten ese nome.",
+  "Play all from here": "Reproducir todo desde aquí"
 }

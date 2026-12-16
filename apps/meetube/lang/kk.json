@@ -1332,5 +1332,8 @@
   "No rows of your own": "Өз қатарларыңыз жоқ",
   "a channel's or a playlist's Shortcut button makes one": "оны арнаның не ойнату тізімінің «Жылдам түйме» түймесі жасайды",
   "Update": "Жаңарту",
-  "Downloading version {1}: {2}%": "{1} нұсқасы жүктелуде: {2}%"
+  "Downloading version {1}: {2}%": "{1} нұсқасы жүктелуде: {2}%",
+  "Search channels": "Арналарды іздеу",
+  "No channel of your subscriptions has that name.": "Жазылымдарыңызда мұндай атаумен арна жоқ.",
+  "Play all from here": "Осы жерден бәрін ойнату"
 }
