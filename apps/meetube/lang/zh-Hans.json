@@ -1333,5 +1333,15 @@
   "the video stops, as the app goes off the screen": "应用离开屏幕时视频停止",
   "this is version {1}": "当前版本 {1}",
   "{1} · OK to skip": "{1} · 按 OK 跳过",
-  "…": "…"
+  "…": "…",
+  "Danmaku": "弹幕",
+  "Danmaku speed": "弹幕速度",
+  "Danmaku area": "弹幕区域",
+  "Danmaku colour": "弹幕颜色",
+  "Danmaku background": "弹幕背景",
+  "Show authors": "显示发送者",
+  "Slow": "慢",
+  "Fast": "快",
+  "Cyan": "青色",
+  "Pink": "粉色"
 }
