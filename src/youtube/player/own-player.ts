@@ -91,7 +91,7 @@ import { liveAskIn, liveNear, LiveWait } from './live-wait.js';
 import { CountedVideo, frameCounts, noteFlat, StatsBox } from './stats-box.js';
 import { stillCover } from './still-cover.js';
 import { UpNext } from './up-next.js';
-import { fitIn, Rect } from './video.js';
+import { fitAs, fitIn, Rect, VIDEO_FITS } from './video.js';
 import { noticeChip, setNotice, SoundNow, WatchPage } from './watch-page.js';
 
 /** How long a prepared start (startOf) waits for SponsorBlock's segments, and a start once its streams are in (they
@@ -1691,7 +1691,12 @@ export class OwnPlayer {
         }
         this.fitShape = shape;
         var room = this.besideRoom || this.chat.room();
-        var at = this.shortsOn ? shortsBox(w, h) : pictureBox(w, h, room) || room;
+        // (Zoom's choice on the whole screen alone: not a Short, nor beside the chat or a playlist; cut at the player's
+        // edges, the element's box its own: stretched by the browser too, where it fits pictures in)
+        var fill = !this.shortsOn && !room ? prefs().videoFit : '';
+        toggleClass(this.el, 'by-player--fill', !!fill);
+        s.objectFit = fill === 'stretch' ? 'fill' : '';
+        var at = this.shortsOn ? shortsBox(w, h) : fill ? fitAs(fill, WHOLE, w, h) : pictureBox(w, h, room) || room;
         if (at) {
             box(this.video, at.left, at.top, at.width, at.height);
         } else if (this.fitted) {
@@ -5927,6 +5932,16 @@ export class OwnPlayer {
                     self.pickAudio(track as AudioTrack);
                 });
             }
+            if (!self.shortsOn) {
+                opens(tr('Zoom'), fitName(prefs().videoFit), function () {
+                    return VIDEO_FITS.map(function (fit) {
+                        return { label: fitName(fit), chosen: prefs().videoFit === fit, back: true, action: function () {
+                            setPref('videoFit', fit);
+                            self.refit();
+                        } };
+                    });
+                });
+            }
             if (self.speedWorks !== false && !self.normalOnly(s)) {
                 opens(tr('Speed'), speedName(self.speed), function () { return self.speedLines(); });
             }
@@ -6841,6 +6856,7 @@ export class OwnPlayer {
         this.captionAsked = false;
         // (the size chosen, here or in Settings)
         this.subtitleView.setSize(prefs().captionSize);
+        this.subtitleView.setLook(prefs().captionColour, prefs().captionBack);
         this.subtitleView.show(null);
         this.watch.setSubtitles(!!c);
         this.loadCaption();
@@ -7360,6 +7376,11 @@ export class OwnPlayer {
         var want = this.want;
         if (document.hidden) {
             this.peekStop();
+            // (Settings › Playback › Background audio: a playing video plays on, the shell's player keeping it, its
+            // sound alone; the next one waits for the app to come back, its start needing frames a hidden page has not)
+            if (want && !this.held && prefs().backgroundAudio && effectsWork()) {
+                return;
+            }
             if (want) {
                 // (paused by the viewer or a phone; not one at its end with the next one counting down, which comes
                 // back to its countdown)
@@ -7542,6 +7563,11 @@ function triedOut(s: Streams): Format[] {
  * there would only cost what it drops) */
 function quickJumps(): boolean {
     return prefs().quickJumps && !android();
+}
+
+/** A choice of Zoom's by its name (VIDEO_FITS) */
+function fitName(fit: string): string {
+    return fit === 'fill' ? tr('Fill the screen') : fit === 'stretch' ? tr('Stretch') : fit === 'zoom' ? tr('Zoom in') : tr('Fit');
 }
 
 /** The shape of the video an element holds: its width by its height (0: none yet) */

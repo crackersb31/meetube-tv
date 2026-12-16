@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Usuń z paska bocznego",
   "Added to the sidebar": "Dodano do paska bocznego",
   "Removed from the sidebar": "Usunięto z paska bocznego",
-  "Hold OK: delete": "Przytrzymaj OK: usuń"
+  "Hold OK: delete": "Przytrzymaj OK: usuń",
+  "Fill the screen": "Wypełnij ekran",
+  "Stretch": "Rozciągnij",
+  "Background audio": "Dźwięk w tle",
+  "Subtitle colour": "Kolor napisów",
+  "Subtitle background": "Tło napisów",
+  "Cyan": "Cyjan",
+  "Dark": "Ciemne",
+  "Light": "Jasne",
+  "Opacity": "Krycie"
 }

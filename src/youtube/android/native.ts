@@ -52,6 +52,9 @@ export interface VideoShell {
     /** The picture's box (the page's 1280 by 720 units; it may reach past the screen), and whether it shows (else
      * dark) */
     box(left: number, top: number, width: number, height: number, shown: boolean): void;
+    /** The picture takes the box's shape (the player's Settings › Zoom › Stretch), else fitted in it; a shell built
+     * before it has none */
+    stretch?(on: boolean): void;
     /** At most s loaded ahead of the picture (0: as usual): a video loaded before its start */
     hold(s: number): void;
     /** The live stream playing has ended (the player asked YouTube): it plays out what it has and ends */
@@ -920,10 +923,14 @@ export class NativeEngine implements LivePlays {
             box = [left, top, width, height];
         }
         var shown = s.display !== 'none' && p.visibility !== 'hidden';
-        var now = left + ' ' + top + ' ' + width + ' ' + height + ' ' + shown + ' ' + box.join(' ');
+        var stretch = s.objectFit === 'fill';
+        var now = left + ' ' + top + ' ' + width + ' ' + height + ' ' + shown + ' ' + box.join(' ') + ' ' + stretch;
         if (now !== this.placed) {
             this.placed = now;
             cut(shown ? box : null, player);
+            if (this.shell.stretch) {
+                this.shell.stretch(stretch);
+            }
             this.shell.box(left, top, width, height, shown);
         }
     }

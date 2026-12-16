@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Remover da barra lateral",
   "Added to the sidebar": "Adicionado à barra lateral",
   "Removed from the sidebar": "Removido da barra lateral",
-  "Hold OK: delete": "Manter OK: eliminar"
+  "Hold OK: delete": "Manter OK: eliminar",
+  "Fill the screen": "Preencher o ecrã",
+  "Stretch": "Esticar",
+  "Background audio": "Áudio em segundo plano",
+  "Subtitle colour": "Cor das legendas",
+  "Subtitle background": "Fundo das legendas",
+  "Cyan": "Ciano",
+  "Dark": "Escuro",
+  "Light": "Claro",
+  "Opacity": "Opacidade"
 }

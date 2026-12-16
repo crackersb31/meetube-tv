@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Poista sivupalkista",
   "Added to the sidebar": "Lisätty sivupalkkiin",
   "Removed from the sidebar": "Poistettu sivupalkista",
-  "Hold OK: delete": "Pidä OK: poista"
+  "Hold OK: delete": "Pidä OK: poista",
+  "Fill the screen": "Täytä näyttö",
+  "Stretch": "Venytä",
+  "Background audio": "Ääni taustalla",
+  "Subtitle colour": "Tekstityksen väri",
+  "Subtitle background": "Tekstityksen tausta",
+  "Cyan": "Syaani",
+  "Dark": "Tumma",
+  "Light": "Vaalea",
+  "Opacity": "Peittävyys"
 }

@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Kendu alboko barratik",
   "Added to the sidebar": "Alboko barrara gehitu da",
   "Removed from the sidebar": "Alboko barratik kendu da",
-  "Hold OK: delete": "Eutsi OK: ezabatu"
+  "Hold OK: delete": "Eutsi OK: ezabatu",
+  "Fill the screen": "Bete pantaila",
+  "Stretch": "Luzatu",
+  "Background audio": "Audioa atzeko planoan",
+  "Subtitle colour": "Azpitituluen kolorea",
+  "Subtitle background": "Azpitituluen atzeko planoa",
+  "Cyan": "Zian",
+  "Dark": "Iluna",
+  "Light": "Argia",
+  "Opacity": "Opakutasuna"
 }

@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Aus der Seitenleiste entfernen",
   "Added to the sidebar": "Zur Seitenleiste hinzugefügt",
   "Removed from the sidebar": "Aus der Seitenleiste entfernt",
-  "Hold OK: delete": "OK halten: löschen"
+  "Hold OK: delete": "OK halten: löschen",
+  "Fill the screen": "Bildschirm füllen",
+  "Stretch": "Strecken",
+  "Background audio": "Ton im Hintergrund",
+  "Subtitle colour": "Untertitelfarbe",
+  "Subtitle background": "Untertitelhintergrund",
+  "Cyan": "Cyan",
+  "Dark": "Dunkel",
+  "Light": "Hell",
+  "Opacity": "Deckkraft"
 }

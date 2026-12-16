@@ -18,6 +18,25 @@ export function fitIn(room: Rect, w: number, h: number): Rect {
     return { left: room.left + Math.round((room.width - width) / 2), top: room.top + Math.round((room.height - height) / 2), width: width, height: height };
 }
 
+/** How a video can fill the screen (the player's Settings › Zoom), its first fitted whole: 'fill' covers the screen,
+ * its edges cut; 'stretch' takes the screen's shape; 'zoom' is fill's a third bigger, which cuts a film's own black
+ * bars inside a 16:9 picture (issues #15, #16) */
+export var VIDEO_FITS = ['', 'fill', 'stretch', 'zoom'];
+
+/** The box of a picture w by h in room as fit has it (VIDEO_FITS; '' fitIn), in the room's middle */
+export function fitAs(fit: string, room: Rect, w: number, h: number): Rect {
+    if (fit === 'stretch') {
+        return { left: room.left, top: room.top, width: room.width, height: room.height };
+    }
+    if (fit !== 'fill' && fit !== 'zoom') {
+        return fitIn(room, w, h);
+    }
+    var grow = Math.max(room.width / w, room.height / h) * (fit === 'zoom' ? 4 / 3 : 1);
+    var width = Math.round(w * grow);
+    var height = Math.round(h * grow);
+    return { left: room.left + Math.round((room.width - width) / 2), top: room.top + Math.round((room.height - height) / 2), width: width, height: height };
+}
+
 /** Stop; removing the source frees the hardware decoder (placement kept). playing: not paused first, where the video
  * plays (the load ends it all the same): the 2017 LG TV lets a playing pipeline go in ~0.3 s, 12 times of 14, but
  * takes a full second for one that was paused (half the time when paused in the same turn, every time once it has

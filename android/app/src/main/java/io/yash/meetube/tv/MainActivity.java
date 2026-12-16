@@ -127,6 +127,9 @@ public class MainActivity extends Activity {
      * into it (the page is not paused for it: the video plays on) */
     private boolean pipOnHome;
     private boolean pipping;
+    /** The viewer's Background audio setting (the page says it): a playing video's sound goes on with the app off the
+     * screen, the page and the player kept running (the page lets the player go itself where nothing plays) */
+    private volatile boolean playOnHome;
     /** The part only this app's build has (null: none) */
     private Extra extra;
     /** A YouTube link another app opened the app with, until the page has asked for it (Shell.link) */
@@ -144,6 +147,8 @@ public class MainActivity extends Activity {
         void destroy();
         /** A video plays on the whole screen (the small window may take it), and its shape (width, height) */
         boolean pipReady();
+        /** A video is loaded and not paused */
+        boolean playing();
         int[] pipShape();
         /** The small window is there or gone */
         void pip(boolean on);
@@ -273,8 +278,9 @@ public class MainActivity extends Activity {
             letGo();
             told("end", "");
         }
-        // The page hears visibilitychange (hidden) and stops what plays (not in the small window: the video plays on)
-        if (!pipping) {
+        // The page hears visibilitychange (hidden) and stops what plays (not in the small window: the video plays on;
+        // nor where its sound plays on)
+        if (!pipping && !playsOn()) {
             web.onPause();
         }
     }
@@ -298,6 +304,11 @@ public class MainActivity extends Activity {
         if (pipOnHome && !listening) {
             enterPip();
         }
+    }
+
+    /** A video plays that Background audio keeps on with the app off the screen */
+    private boolean playsOn() {
+        return playOnHome && extra != null && extra.playing();
     }
 
     /** The video goes on in a small window over what the viewer goes to (Android 8.0 and up, where the device has one) */
@@ -341,12 +352,16 @@ public class MainActivity extends Activity {
         if (!listening && (leaving || isFinishing())) {
             showHomeLogo();
         }
-        // (the small window was closed: the page stops what plays, as it does when the app is off the screen)
+        // (the small window was closed: the page stops what plays, as it does when the app is off the screen; not a
+        // video whose sound plays on)
         pipping = false;
-        web.onPause();
+        boolean on = playsOn();
+        if (!on) {
+            web.onPause();
+        }
         // (the home screen's rows of the app's are asked for anew by a job from here on, where it has any: HomeRefresh)
         HomeCards.jobAsRows(this);
-        if (extra != null) {
+        if (extra != null && !on) {
             extra.stop();
         }
     }
@@ -747,10 +762,14 @@ public class MainActivity extends Activity {
             case KeyEvent.KEYCODE_DPAD_UP: return 38;
             case KeyEvent.KEYCODE_DPAD_RIGHT: return 39;
             case KeyEvent.KEYCODE_DPAD_DOWN: return 40;
+            // (a gamepad's A and B, as a PlayStation pad's Cross and Circle: OK and Back here, Android's own fallback
+            // to them never comes, the web view taking the button itself; issue #17)
+            case KeyEvent.KEYCODE_BUTTON_A:
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_NUMPAD_ENTER: return 13;
             // Esc: Back on the PC's keyboard in the emulator
+            case KeyEvent.KEYCODE_BUTTON_B:
             case KeyEvent.KEYCODE_BACK:
             case KeyEvent.KEYCODE_ESCAPE: return 461;
             case KeyEvent.KEYCODE_CHANNEL_UP:
@@ -772,7 +791,10 @@ public class MainActivity extends Activity {
             case KeyEvent.KEYCODE_MEDIA_STOP: return 413;
             case KeyEvent.KEYCODE_INFO: return 457;
             // A search key (the Assistant key never comes: the system keeps it)
-            case KeyEvent.KEYCODE_SEARCH: return 10084;
+            case KeyEvent.KEYCODE_SEARCH:
+            // (a remote's voice key, where the device's system leaves it to the app: a box without Google's Assistant,
+            // issue #23)
+            case KeyEvent.KEYCODE_VOICE_ASSIST: return 10084;
             default: return 0;
         }
     }
@@ -1242,6 +1264,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void pipOnHome(boolean on) {
             pipOnHome = on;
+        }
+
+        @JavascriptInterface
+        public void playOnHome(boolean on) {
+            playOnHome = on;
         }
 
         /** The viewer asks for it from the player's menu */

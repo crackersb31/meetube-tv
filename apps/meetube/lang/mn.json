@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Хажуугийн самбараас хасах",
   "Added to the sidebar": "Хажуугийн самбарт нэмлээ",
   "Removed from the sidebar": "Хажуугийн самбараас хаслаа",
-  "Hold OK: delete": "OK дарж барих — устгах"
+  "Hold OK: delete": "OK дарж барих — устгах",
+  "Fill the screen": "Дэлгэцийг дүүргэх",
+  "Stretch": "Сунгах",
+  "Background audio": "Арын дуу",
+  "Subtitle colour": "Хадмалын өнгө",
+  "Subtitle background": "Хадмалын дэвсгэр",
+  "Cyan": "Цэнхэр ногоон",
+  "Dark": "Бараан",
+  "Light": "Цайвар",
+  "Opacity": "Тунгалаг бус байдал"
 }

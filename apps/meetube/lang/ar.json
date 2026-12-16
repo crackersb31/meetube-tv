@@ -1427,5 +1427,17 @@
   "Remove from the sidebar": "إزالة من الشريط الجانبي",
   "Added to the sidebar": "تمت الإضافة إلى الشريط الجانبي",
   "Removed from the sidebar": "تمت الإزالة من الشريط الجانبي",
-  "Hold OK: delete": "اضغط مطولًا على OK: حذف"
+  "Hold OK: delete": "اضغط مطولًا على OK: حذف",
+  "Fill the screen": "ملء الشاشة",
+  "Stretch": "تمديد",
+  "Background audio": "الصوت في الخلفية",
+  "Subtitle colour": "لون الترجمة",
+  "Subtitle background": "خلفية الترجمة",
+  "What Home does in a playing video": "ما يفعله زر الصفحة الرئيسية أثناء تشغيل فيديو",
+  "its sound plays on, the picture gone": "يستمر الصوت وتختفي الصورة",
+  "The colour of subtitles in MeeTube's player": "لون الترجمة في مشغّل MeeTube",
+  "What is behind subtitles in MeeTube's player": "ما يظهر خلف الترجمة في مشغّل MeeTube",
+  "more of the video shows through": "يظهر المزيد من الفيديو من خلفها",
+  "an outline keeps the text readable": "إطار حول النص يبقيه مقروءًا",
+  "Opacity": "العتامة"
 }

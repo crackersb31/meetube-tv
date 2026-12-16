@@ -1427,5 +1427,17 @@
   "Remove from the sidebar": "从侧边栏移除",
   "Added to the sidebar": "已添加到侧边栏",
   "Removed from the sidebar": "已从侧边栏移除",
-  "Hold OK: delete": "长按确定键：删除"
+  "Hold OK: delete": "长按确定键：删除",
+  "Fill the screen": "填满屏幕",
+  "Stretch": "拉伸",
+  "Background audio": "后台播放声音",
+  "Subtitle colour": "字幕颜色",
+  "Subtitle background": "字幕背景",
+  "What Home does in a playing video": "播放视频时按主页键的效果",
+  "its sound plays on, the picture gone": "声音继续播放，画面隐藏",
+  "The colour of subtitles in MeeTube's player": "MeeTube 播放器中字幕的颜色",
+  "What is behind subtitles in MeeTube's player": "MeeTube 播放器中字幕背后的内容",
+  "more of the video shows through": "透出更多视频画面",
+  "an outline keeps the text readable": "文字描边，保持清晰可读",
+  "Opacity": "不透明度"
 }

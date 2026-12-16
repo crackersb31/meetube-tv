@@ -35,6 +35,8 @@
    by-section--behind), and the player with no video, out of the display */
 .by-app--trying .by-section:not(.by-settings):not(.by-section--behind), .by-app--trying-player .by-player { display: none; }
 .by-player video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+/* The player's Settings › Zoom: a picture bigger than the screen cut at its edges (own-player.ts fit) */
+.by-player--fill:not(.by-player--peek) { overflow: hidden; }
 /* Over the video until it moves, then faded out (own-player.ts uncoverOnMove): a video's thumbnail (cover crops the
    black bars of YouTube's 4:3 thumbnails; a preview's with the tile's corners; its background keeps the crop once the
    video shows under it, else the browser draws the picture on its layer stretched), a start's frame from the storyboard */

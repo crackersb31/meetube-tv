@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Verwyder uit die kantbalk",
   "Added to the sidebar": "By die kantbalk gevoeg",
   "Removed from the sidebar": "Uit die kantbalk verwyder",
-  "Hold OK: delete": "Hou OK: verwyder"
+  "Hold OK: delete": "Hou OK: verwyder",
+  "Fill the screen": "Vul die skerm",
+  "Stretch": "Rek",
+  "Background audio": "Klank in die agtergrond",
+  "Subtitle colour": "Onderskrifkleur",
+  "Subtitle background": "Onderskrifagtergrond",
+  "Cyan": "Siaan",
+  "Dark": "Donker",
+  "Light": "Lig",
+  "Opacity": "Ondeursigtigheid"
 }

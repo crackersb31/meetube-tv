@@ -154,6 +154,7 @@ export class ChatView {
             (strip ? ' by-chat--bottom by-chat--' + style + (this.atTop ? ' by-chat--top' : '') : '') + (own ? ' by-chat--custom' : '') +
             (danmaku ? ' by-chat--danmaku' : '') +
             (p.chatSize !== 'normal' ? ' by-chat--' + p.chatSize : '') + (p.chatBackground !== 'bubbles' ? ' by-chat--' + p.chatBackground : '') +
+            (p.chatBackground !== 'none' && p.chatOpacity !== 75 ? ' by-chat--a' + p.chatOpacity : '') +
             (this.arranging ? ' by-chat--arranging' : ''));
         var s = this.el.style;
         s.left = own ? own.x + 'px' : '';

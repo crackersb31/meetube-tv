@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Yon paneldan olib tashlash",
   "Added to the sidebar": "Yon panelga qoʻshildi",
   "Removed from the sidebar": "Yon paneldan olib tashlandi",
-  "Hold OK: delete": "OK ni bosib turish: oʻchirish"
+  "Hold OK: delete": "OK ni bosib turish: oʻchirish",
+  "Fill the screen": "Ekranni to‘ldirish",
+  "Stretch": "Cho‘zish",
+  "Background audio": "Fonda ovoz",
+  "Subtitle colour": "Subtitr rangi",
+  "Subtitle background": "Subtitr foni",
+  "Cyan": "Moviy",
+  "Dark": "To‘q",
+  "Light": "Och",
+  "Opacity": "Shaffofmaslik"
 }

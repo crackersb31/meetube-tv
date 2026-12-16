@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Fjern fra sidepanelet",
   "Added to the sidebar": "Føjet til sidepanelet",
   "Removed from the sidebar": "Fjernet fra sidepanelet",
-  "Hold OK: delete": "Hold OK: slet"
+  "Hold OK: delete": "Hold OK: slet",
+  "Fill the screen": "Udfyld skærmen",
+  "Stretch": "Stræk",
+  "Background audio": "Lyd i baggrunden",
+  "Subtitle colour": "Undertekstfarve",
+  "Subtitle background": "Undertekstbaggrund",
+  "Cyan": "Cyan",
+  "Dark": "Mørk",
+  "Light": "Lys",
+  "Opacity": "Uigennemsigtighed"
 }

@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Прибрати з бічної панелі",
   "Added to the sidebar": "Додано на бічну панель",
   "Removed from the sidebar": "Прибрано з бічної панелі",
-  "Hold OK: delete": "Утримати OK: видалити"
+  "Hold OK: delete": "Утримати OK: видалити",
+  "Fill the screen": "Заповнити екран",
+  "Stretch": "Розтягнути",
+  "Background audio": "Звук у фоні",
+  "Subtitle colour": "Колір субтитрів",
+  "Subtitle background": "Фон субтитрів",
+  "Cyan": "Блакитний",
+  "Dark": "Темний",
+  "Light": "Світлий",
+  "Opacity": "Непрозорість"
 }

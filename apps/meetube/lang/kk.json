@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Бүйірлік панельден алып тастау",
   "Added to the sidebar": "Бүйірлік панельге қосылды",
   "Removed from the sidebar": "Бүйірлік панельден алынды",
-  "Hold OK: delete": "OK басып тұру: жою"
+  "Hold OK: delete": "OK басып тұру: жою",
+  "Fill the screen": "Экранды толтыру",
+  "Stretch": "Созу",
+  "Background audio": "Фондағы дыбыс",
+  "Subtitle colour": "Субтитр түсі",
+  "Subtitle background": "Субтитр фоны",
+  "Cyan": "Көгілдір",
+  "Dark": "Күңгірт",
+  "Light": "Ашық",
+  "Opacity": "Мөлдірсіздік"
 }

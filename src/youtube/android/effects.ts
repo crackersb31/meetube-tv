@@ -55,6 +55,9 @@ export function applyPip(): void {
     if (a && typeof a.pipOnHome === 'function') {
         a.pipOnHome(prefs().pip);
     }
+    if (a && typeof a.playOnHome === 'function') {
+        a.playOnHome(prefs().backgroundAudio);
+    }
 }
 
 /** The video goes into the window now */

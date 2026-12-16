@@ -268,6 +268,9 @@ function soundEffects(): Setting[] {
     ].concat(pipWorks() ? [
         pref(tr('Picture in picture'), tr('What Home does in a video on the whole screen'), pic('clear_search_history'), 'pip',
             onOff(tr('the video goes on in a small window'), tr('the video stops, as the app goes off the screen')), applyPip)
+    ] : []).concat(effectsWork() ? [
+        pref(tr('Background audio'), tr('What Home does in a playing video'), pic('clear_search_history'), 'backgroundAudio',
+            onOff(tr('its sound plays on, the picture gone'), tr('the video stops, as the app goes off the screen')), applyPip)
     ] : []);
 }
 
@@ -1543,6 +1546,17 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
             pref(tr('Subtitle size'), tr('How big subtitles are in MeeTube\'s player'), pic('language'), 'captionSize', CAPTION_SIZES.map(function (size) {
                 return { value: size, name: size + ' %', note: size === 100 ? tr('as YouTube shows them') : '' };
             })),
+            pref(tr('Subtitle colour'), tr('The colour of subtitles in MeeTube\'s player'), pic('language'), 'captionColour', [
+                { value: '', name: tr('White'), note: '' },
+                { value: 'yellow', name: tr('Yellow'), note: '' },
+                { value: 'cyan', name: tr('Cyan'), note: '' },
+                { value: 'green', name: tr('Green'), note: '' }
+            ]),
+            pref(tr('Subtitle background'), tr('What is behind subtitles in MeeTube\'s player'), pic('language'), 'captionBack', [
+                { value: '', name: tr('Dark'), note: tr('as YouTube shows them') },
+                { value: 'light', name: tr('Light'), note: tr('more of the video shows through') },
+                { value: 'none', name: tr('None'), note: tr('an outline keeps the text readable') }
+            ]),
             audioLanguage(more)
         ] },
         { title: tr('Speed'), settings: [

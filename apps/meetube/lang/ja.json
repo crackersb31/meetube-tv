@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "サイドバーから削除",
   "Added to the sidebar": "サイドバーに追加しました",
   "Removed from the sidebar": "サイドバーから削除しました",
-  "Hold OK: delete": "OK 長押し：削除"
+  "Hold OK: delete": "OK 長押し：削除",
+  "Fill the screen": "画面いっぱいに表示",
+  "Stretch": "引き伸ばす",
+  "Background audio": "バックグラウンド再生（音声のみ）",
+  "Subtitle colour": "字幕の色",
+  "Subtitle background": "字幕の背景",
+  "Cyan": "シアン",
+  "Dark": "暗い",
+  "Light": "明るい",
+  "Opacity": "不透明度"
 }

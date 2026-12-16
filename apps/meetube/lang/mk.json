@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Отстрани од страничната лента",
   "Added to the sidebar": "Додадено во страничната лента",
   "Removed from the sidebar": "Отстрането од страничната лента",
-  "Hold OK: delete": "Задржи OK: избриши"
+  "Hold OK: delete": "Задржи OK: избриши",
+  "Fill the screen": "Пополни го екранот",
+  "Stretch": "Развлечи",
+  "Background audio": "Звук во заднина",
+  "Subtitle colour": "Боја на титловите",
+  "Subtitle background": "Позадина на титловите",
+  "Cyan": "Цијан",
+  "Dark": "Темна",
+  "Light": "Светла",
+  "Opacity": "Непроѕирност"
 }

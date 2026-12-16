@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Премахване от страничната лента",
   "Added to the sidebar": "Добавено в страничната лента",
   "Removed from the sidebar": "Премахнато от страничната лента",
-  "Hold OK: delete": "Задръжте OK: изтриване"
+  "Hold OK: delete": "Задръжте OK: изтриване",
+  "Fill the screen": "Запълване на екрана",
+  "Stretch": "Разтягане",
+  "Background audio": "Звук във фонов режим",
+  "Subtitle colour": "Цвят на субтитрите",
+  "Subtitle background": "Фон на субтитрите",
+  "Cyan": "Синьозелен",
+  "Dark": "Тъмен",
+  "Light": "Светъл",
+  "Opacity": "Непрозрачност"
 }

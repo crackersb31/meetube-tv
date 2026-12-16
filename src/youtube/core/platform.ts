@@ -12,6 +12,8 @@ export interface AndroidShell {
     canPip?(): boolean;
     pipOnHome?(on: boolean): void;
     pip?(): void;
+    /** Home keeps a playing video's sound on (Settings › Playback › Background audio) */
+    playOnHome?(on: boolean): void;
     /** The device's kind of processor ("arm64-v8a"), and a newer version of the app downloaded from the URL (one of its
      * own releases) and handed to Android's installer; window.meetubeUpdate(state, text) tells how it goes
      * (api/update.ts) */

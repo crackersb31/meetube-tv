@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Alisin sa sidebar",
   "Added to the sidebar": "Naidagdag sa sidebar",
   "Removed from the sidebar": "Naalis sa sidebar",
-  "Hold OK: delete": "Pindutin nang matagal ang OK: burahin"
+  "Hold OK: delete": "Pindutin nang matagal ang OK: burahin",
+  "Fill the screen": "Punuin ang screen",
+  "Stretch": "I-stretch",
+  "Background audio": "Audio sa background",
+  "Subtitle colour": "Kulay ng subtitle",
+  "Subtitle background": "Background ng subtitle",
+  "Cyan": "Cyan",
+  "Dark": "Madilim",
+  "Light": "Maliwanag",
+  "Opacity": "Opacity"
 }

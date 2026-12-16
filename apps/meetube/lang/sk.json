@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Odstrániť z bočného panela",
   "Added to the sidebar": "Pridané na bočný panel",
   "Removed from the sidebar": "Odstránené z bočného panela",
-  "Hold OK: delete": "Podržať OK: vymazať"
+  "Hold OK: delete": "Podržať OK: vymazať",
+  "Fill the screen": "Vyplniť obrazovku",
+  "Stretch": "Roztiahnuť",
+  "Background audio": "Zvuk na pozadí",
+  "Subtitle colour": "Farba titulkov",
+  "Subtitle background": "Pozadie titulkov",
+  "Cyan": "Azúrová",
+  "Dark": "Tmavé",
+  "Light": "Svetlé",
+  "Opacity": "Nepriehľadnosť"
 }

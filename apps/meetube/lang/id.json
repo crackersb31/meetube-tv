@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Hapus dari sidebar",
   "Added to the sidebar": "Ditambahkan ke sidebar",
   "Removed from the sidebar": "Dihapus dari sidebar",
-  "Hold OK: delete": "Tahan OK: hapus"
+  "Hold OK: delete": "Tahan OK: hapus",
+  "Fill the screen": "Penuhi layar",
+  "Stretch": "Rentangkan",
+  "Background audio": "Audio di latar belakang",
+  "Subtitle colour": "Warna subtitel",
+  "Subtitle background": "Latar subtitel",
+  "Cyan": "Sian",
+  "Dark": "Gelap",
+  "Light": "Terang",
+  "Opacity": "Opasitas"
 }

@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Fjarlægja af hliðarstikunni",
   "Added to the sidebar": "Bætt við hliðarstikuna",
   "Removed from the sidebar": "Fjarlægt af hliðarstikunni",
-  "Hold OK: delete": "Halda OK: eyða"
+  "Hold OK: delete": "Halda OK: eyða",
+  "Fill the screen": "Fylla skjáinn",
+  "Stretch": "Teygja",
+  "Background audio": "Hljóð í bakgrunni",
+  "Subtitle colour": "Litur texta",
+  "Subtitle background": "Bakgrunnur texta",
+  "Cyan": "Blágrænn",
+  "Dark": "Dökkt",
+  "Light": "Ljóst",
+  "Opacity": "Ógegnsæi"
 }

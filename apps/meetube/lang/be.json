@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Выдаліць з бакавой панэлі",
   "Added to the sidebar": "Дададзена на бакавую панэль",
   "Removed from the sidebar": "Выдалена з бакавой панэлі",
-  "Hold OK: delete": "Утрымаць OK: выдаліць"
+  "Hold OK: delete": "Утрымаць OK: выдаліць",
+  "Fill the screen": "Запоўніць экран",
+  "Stretch": "Расцягнуць",
+  "Background audio": "Гук у фоне",
+  "Subtitle colour": "Колер субцітраў",
+  "Subtitle background": "Фон субцітраў",
+  "Cyan": "Блакітны",
+  "Dark": "Цёмны",
+  "Light": "Светлы",
+  "Opacity": "Непразрыстасць"
 }

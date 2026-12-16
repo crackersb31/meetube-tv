@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Yan paneldən sil",
   "Added to the sidebar": "Yan panelə əlavə edildi",
   "Removed from the sidebar": "Yan paneldən silindi",
-  "Hold OK: delete": "OK-ni saxlayın: silin"
+  "Hold OK: delete": "OK-ni saxlayın: silin",
+  "Fill the screen": "Ekranı doldur",
+  "Stretch": "Uzat",
+  "Background audio": "Arxa fonda səs",
+  "Subtitle colour": "Altyazı rəngi",
+  "Subtitle background": "Altyazı fonu",
+  "Cyan": "Mavi-yaşıl",
+  "Dark": "Tünd",
+  "Light": "Açıq",
+  "Opacity": "Qeyri-şəffaflıq"
 }

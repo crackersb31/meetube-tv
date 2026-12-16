@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Ta bort från sidofältet",
   "Added to the sidebar": "Tillagd i sidofältet",
   "Removed from the sidebar": "Borttagen från sidofältet",
-  "Hold OK: delete": "Håll OK: radera"
+  "Hold OK: delete": "Håll OK: radera",
+  "Fill the screen": "Fyll skärmen",
+  "Stretch": "Sträck ut",
+  "Background audio": "Ljud i bakgrunden",
+  "Subtitle colour": "Textningsfärg",
+  "Subtitle background": "Textningsbakgrund",
+  "Cyan": "Cyan",
+  "Dark": "Mörk",
+  "Light": "Ljus",
+  "Opacity": "Opacitet"
 }

@@ -64,7 +64,7 @@
 // lookLogo, lookSign: the logo and the loading sign of the look chosen in Settings › Theme › Theme, shown on top of the
 // account's own and never written over them ('' the look names none: the account's own shows; ui/theme.ts setLook).
 // homeIcon, homeName, homeColor: the app's logo, name and tile colour on the TV's home screen (ui/home-screen.ts; webOS).
-// chatMode, chatPosition, chatHeight, chatBottom, chatSide, chatPicture, chatBox, chatSize, chatBackground, chatTimes, chatAvatars, chatFade: where a
+// chatMode, chatPosition, chatHeight, chatBottom, chatSide, chatPicture, chatBox, chatSize, chatBackground, chatOpacity, chatTimes, chatAvatars, chatFade: where a
 // live stream's chat shows and how it looks (player/chat-settings.ts).
 // barTime: the time beside the player's bar for a video (Settings › Screens › Time in the bar, player/osd.ts timeText):
 // 'length' (where it is and its length), 'remaining' (and its time still to play, with a minus), 'left' (and how long
@@ -100,6 +100,7 @@ import { KEY as BUTTON } from '../core/keys.js';
 import { oldEngine } from '../core/platform.js';
 import { forget, load, save } from '../core/store.js';
 import { LOADING_SIGNS } from '../ui/signs.js';
+import { VIDEO_FITS } from '../player/video.js';
 
 /** A box on the screen, in layout units (1280 x 720) */
 export interface ChatBox {
@@ -146,6 +147,9 @@ export interface Prefs {
     homeLook: string;
     /** Home in a video on the whole screen keeps it playing in a small window (the Android app, where the device has one) */
     pip: boolean;
+    /** Home in a playing video keeps its sound on, the picture gone (the Android app: Settings › Playback › Background
+     * audio, issue #27) */
+    backgroundAudio: boolean;
     /** The level videos play at in the app's player, % (one of VOLUMES; Settings › Playback › Volume) */
     volume: number;
     /** The speed videos start at (one of SPEEDS; Settings › Playback › Playback speed) */
@@ -188,6 +192,10 @@ export interface Prefs {
     /** Subtitles' size, a percentage of the stylesheet's (one of CAPTION_SIZES; Settings › Subtitle size, the player's
      * Subtitles › Size) */
     captionSize: number;
+    /** Subtitles' colour ('' white, else one of player/subtitles.ts CAPTION_COLOURS) and what is behind them ('' the dark
+     * box, 'light' a fainter one, 'none' an outline alone): Settings › Subtitle colour, Subtitle background (issue #18) */
+    captionColour: string;
+    captionBack: string;
     /** Languages added under Settings › Subtitles › More languages (Danish and English are always listed) */
     captionLanguages: string[];
     /** The sign while a video starts in the app's player: one of ui/spinner.ts LOADING_SIGNS ('off': none) */
@@ -242,6 +250,8 @@ export interface Prefs {
     chatSize: string;
     /** Behind its messages: 'bubbles' (one each), 'panel' (one behind them all) or 'none' (outlined text) */
     chatBackground: string;
+    /** How solid that background is, in % (75: as it was; 25, 50 or 90) */
+    chatOpacity: number;
     /** Each message's time, and its author's picture (a picture each from YouTube) */
     chatTimes: boolean;
     chatAvatars: boolean;
@@ -380,6 +390,8 @@ export interface Prefs {
     /** Subscriptions shows YouTube's own pick of the list ("Most relevant") in a row over it; false: the list alone
      * (views/subscriptions.ts) */
     subsRelevant: boolean;
+    /** How a video fills the screen (the player's Settings › Zoom: player/video.ts VIDEO_FITS; '' fitted whole) */
+    videoFit: string;
     /** The tiles' sizes, as kept (Settings › Theme › Tile size: ui/tile-sizes.ts; '' the default) */
     tileSizes: string;
     /** The account's own logo: a logo's id in ui/logo.ts LOGOS (one no longer listed: the first), the account's
@@ -539,7 +551,7 @@ export var HIGHEST = 4320;
  * version check (the app on this TV, not a person). Every other setting is each account's own (and the guest's): the
  * look, the player, the language, the shortcuts... (settings made by one user stay that user's: someone else who signs
  * in has their own) */
-var SHARED: { [name: string]: boolean } = { homeIcon: true, homeName: true, homeColor: true, versionCheck: true, equalizer: true, spatial: true, pip: true };
+var SHARED: { [name: string]: boolean } = { homeIcon: true, homeName: true, homeColor: true, versionCheck: true, equalizer: true, spatial: true, pip: true, backgroundAudio: true };
 
 /** The TV's store: the shared settings, and every setting from before they were each account's, until an account
  * takes them (ownerIs) */
@@ -595,11 +607,11 @@ var BANNERS = ['video', 'cover', 'black'];
 /** barTime's choices, the first the default */
 var BAR_TIMES = ['length', 'remaining', 'left', 'ends'];
 
-var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, pip: true, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: '', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', captionStyle: 'words', captionSize: 100, captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
+var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, pip: true, backgroundAudio: false, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: '', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', captionStyle: 'words', captionSize: 100, captionColour: '', captionBack: '', captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatOpacity: 75, chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
     listLayout: 'stage', listPreview: 'sound', listAutoplay: true, listNumbers: 'charts', listDetails: true, listButtons: ['play', 'shuffle', 'repeat', 'save', 'shortcut'],
     listCarryOn: true, listKeep: true, listNext: 0, listDown: 'row', listSide: 'over', clock: 'date', clock12: false, videoClock: 'off', videoClockBar: false, barTime: 'length', homeContinue: true, homeNext: true, homeLater: true, homeNew: true,
     homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], chaptersPause: false, keyboard: 'app', songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', quickJumps: true, background: '', sidebar: '', highlight: '', text: '', sidebarText: '', sidebarFloat: '', tileFill: '', cardsFilled: false, inputs: '', buttons: '', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: '', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
-    progressBar: '', progressLoaded: '', signColour: '', signColour2: '', signColour3: '', playerPanels: '', whoLook: 'dark', subsLayout: '', tileSizes: '', subsRelevant: true, logo: 'default', lookLogo: '', lookSign: '', homeIcon: 'default', homeName: '', homeColor: '', dearrow: '', aiList: '', aiMaybe: '', aiLabel: '', aiInSubs: false, aiChannels: [], aiNever: [],
+    progressBar: '', progressLoaded: '', signColour: '', signColour2: '', signColour3: '', playerPanels: '', whoLook: 'dark', subsLayout: '', tileSizes: '', subsRelevant: true, videoFit: '', logo: 'default', lookLogo: '', lookSign: '', homeIcon: 'default', homeName: '', homeColor: '', dearrow: '', aiList: '', aiMaybe: '', aiLabel: '', aiInSubs: false, aiChannels: [], aiNever: [],
     dearrowOptions: ['thumbnails', 'frames', 'tidy'], keyboardRecent: [], colourRecent: [], shortcuts: SHORTCUTS,
     screenOff: 'iris', castWakes: false, screenWake: 'any', dimAfter: 1, dimLevel: 70, versionCheck: 'notify',
     filterShorter: 0, filterLonger: 0, hideHome: [], hideSubs: [], hideSearch: [], hideChannel: [], hideLater: [], hideRelated: [], homeRows: [], hiddenRows: [],
@@ -758,14 +770,19 @@ export function prefs(): Prefs {
         delete stored.songBackground;
     }
     delete stored.bigTiles;
+    if (VIDEO_FITS.indexOf(stored.videoFit as string) < 0) {
+        delete stored.videoFit;
+    }
     if (typeof stored.tileSizes !== 'string') {
         delete stored.tileSizes;
     }
     var read: { [name: string]: unknown } = {};
     for (name in DEFAULTS) {
-        // The stored value, else the default (e.g. a setting added since)
+        // The stored value, else the default (e.g. a setting added since). Home look's '' is a choice of its own (As
+        // the app, which a Theme chosen sets), not the default: read as the default it came back as MeeTube's at every
+        // start (#30)
         var value = stored[name];
-        read[name] = value !== undefined && value !== null && value !== '' ? value : defaultOf(name);
+        read[name] = value !== undefined && value !== null && (value !== '' || name === 'homeLook') ? value : defaultOf(name);
     }
     kept = read as unknown as Prefs;
     return kept;

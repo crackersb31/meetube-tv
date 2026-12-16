@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Убрать с боковой панели",
   "Added to the sidebar": "Добавлено на боковую панель",
   "Removed from the sidebar": "Убрано с боковой панели",
-  "Hold OK: delete": "Удерживать OK: удалить"
+  "Hold OK: delete": "Удерживать OK: удалить",
+  "Fill the screen": "Заполнить экран",
+  "Stretch": "Растянуть",
+  "Background audio": "Звук в фоне",
+  "Subtitle colour": "Цвет субтитров",
+  "Subtitle background": "Фон субтитров",
+  "Cyan": "Голубой",
+  "Dark": "Тёмный",
+  "Light": "Светлый",
+  "Opacity": "Непрозрачность"
 }

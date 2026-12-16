@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Rimuovi dalla barra laterale",
   "Added to the sidebar": "Aggiunto alla barra laterale",
   "Removed from the sidebar": "Rimosso dalla barra laterale",
-  "Hold OK: delete": "Tieni premuto OK: elimina"
+  "Hold OK: delete": "Tieni premuto OK: elimina",
+  "Fill the screen": "Riempi lo schermo",
+  "Stretch": "Allunga",
+  "Background audio": "Audio in background",
+  "Subtitle colour": "Colore dei sottotitoli",
+  "Subtitle background": "Sfondo dei sottotitoli",
+  "Cyan": "Ciano",
+  "Dark": "Scuro",
+  "Light": "Chiaro",
+  "Opacity": "Opacità"
 }

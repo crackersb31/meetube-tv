@@ -20,7 +20,7 @@ import { ChatView, FIRST_BOX } from './chat-view.js';
  * it applies to the chat as set (none: always); extra: an on/off one Settings' note names only when on */
 interface ChatSetting {
     label: string;
-    name: 'liveChat' | 'chatMode' | 'chatPosition' | 'chatHeight' | 'chatBottom' | 'chatSide' | 'chatPicture' | 'chatSize' | 'chatBackground' | 'chatTimes' |
+    name: 'liveChat' | 'chatMode' | 'chatPosition' | 'chatHeight' | 'chatBottom' | 'chatSide' | 'chatPicture' | 'chatSize' | 'chatBackground' | 'chatOpacity' | 'chatTimes' |
         'chatAvatars' | 'chatFade' | 'danmakuSpeed' | 'danmakuArea' | 'danmakuAuthor' | 'danmakuColor' | 'danmakuShade' | '';
     values: { value: boolean | string | number; name: string }[];
     shown?: (p: Prefs) => boolean;
@@ -82,6 +82,8 @@ function chatSettings(): ChatSetting[] {
             { value: 'normal', name: tr('Medium') }, { value: 'large', name: tr('Large') }] },
         { label: tr('Background'), name: 'chatBackground', values: [{ value: 'bubbles', name: tr('Bubbles') }, { value: 'panel', name: tr('One panel') },
             { value: 'none', name: tr('Text only') }] },
+        { label: tr('Opacity'), name: 'chatOpacity', values: [{ value: 75, name: '75%' }, { value: 90, name: '90%' },
+            { value: 50, name: '50%' }, { value: 25, name: '25%' }], shown: function (p) { return p.chatBackground !== 'none'; } },
         { label: tr('Timestamps'), name: 'chatTimes', values: [{ value: false, name: tr('Off') }, { value: true, name: tr('On') }], extra: true },
         { label: tr('Avatars'), name: 'chatAvatars', values: [{ value: false, name: tr('Off') }, { value: true, name: tr('On') }], extra: true },
         { label: tr('Old messages'), name: 'chatFade', values: [{ value: 0, name: tr('Stay') }, { value: 15, name: tr('Fade after {1} s', 15) },

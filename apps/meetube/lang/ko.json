@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "사이드바에서 삭제",
   "Added to the sidebar": "사이드바에 추가됨",
   "Removed from the sidebar": "사이드바에서 삭제됨",
-  "Hold OK: delete": "OK 길게 누르기: 삭제"
+  "Hold OK: delete": "OK 길게 누르기: 삭제",
+  "Fill the screen": "화면 채우기",
+  "Stretch": "늘이기",
+  "Background audio": "백그라운드 오디오",
+  "Subtitle colour": "자막 색상",
+  "Subtitle background": "자막 배경",
+  "Cyan": "청록색",
+  "Dark": "어둡게",
+  "Light": "밝게",
+  "Opacity": "불투명도"
 }

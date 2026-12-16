@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Noņemt no sānjoslas",
   "Added to the sidebar": "Pievienots sānjoslai",
   "Removed from the sidebar": "Noņemts no sānjoslas",
-  "Hold OK: delete": "Turēt OK: dzēst"
+  "Hold OK: delete": "Turēt OK: dzēst",
+  "Fill the screen": "Aizpildīt ekrānu",
+  "Stretch": "Izstiept",
+  "Background audio": "Skaņa fonā",
+  "Subtitle colour": "Subtitru krāsa",
+  "Subtitle background": "Subtitru fons",
+  "Cyan": "Ciāna",
+  "Dark": "Tumšs",
+  "Light": "Gaišs",
+  "Opacity": "Necaurredzamība"
 }

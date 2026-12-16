@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Xóa khỏi thanh bên",
   "Added to the sidebar": "Đã thêm vào thanh bên",
   "Removed from the sidebar": "Đã xóa khỏi thanh bên",
-  "Hold OK: delete": "Giữ OK: xóa"
+  "Hold OK: delete": "Giữ OK: xóa",
+  "Fill the screen": "Lấp đầy màn hình",
+  "Stretch": "Kéo giãn",
+  "Background audio": "Âm thanh khi chạy nền",
+  "Subtitle colour": "Màu phụ đề",
+  "Subtitle background": "Nền phụ đề",
+  "Cyan": "Xanh lơ",
+  "Dark": "Tối",
+  "Light": "Sáng",
+  "Opacity": "Độ mờ đục"
 }

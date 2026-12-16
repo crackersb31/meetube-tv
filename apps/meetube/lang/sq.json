@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Hiq nga shiriti anësor",
   "Added to the sidebar": "U shtua në shiritin anësor",
   "Removed from the sidebar": "U hoq nga shiriti anësor",
-  "Hold OK: delete": "Mbaj OK: fshi"
+  "Hold OK: delete": "Mbaj OK: fshi",
+  "Fill the screen": "Mbush ekranin",
+  "Stretch": "Zgjat",
+  "Background audio": "Zëri në sfond",
+  "Subtitle colour": "Ngjyra e titrave",
+  "Subtitle background": "Sfondi i titrave",
+  "Cyan": "Cian",
+  "Dark": "E errët",
+  "Light": "E çelët",
+  "Opacity": "Opaciteti"
 }

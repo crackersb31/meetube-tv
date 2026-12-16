@@ -116,6 +116,9 @@ export class SubtitleTrack {
     }
 }
 
+/** Subtitles' colours besides white, by their name in Settings › Subtitle colour */
+export var CAPTION_COLOURS: { [name: string]: string } = { yellow: '#ffeb3b', cyan: '#4dd0e1', green: '#76ff03' };
+
 /**
  * Draws subtitle text into the overlay the app provides (an absolutely
  * positioned element above the video; its CSS places and styles the text).
@@ -152,6 +155,15 @@ export class SubtitleView {
                 this.text.style.setProperty('zoom', String(percent / 100));
             }
         }
+    }
+
+    /** The colour and what is behind the text (Settings › Subtitle colour, Subtitle background: CAPTION_COLOURS, '',
+     * 'light' or 'none'; '' the stylesheet's own) */
+    setLook(colour: string, back: string): void {
+        var s = this.text.style;
+        s.color = CAPTION_COLOURS[colour] || '';
+        s.background = back === 'none' ? 'none' : back === 'light' ? 'rgba(0, 0, 0, .35)' : '';
+        s.textShadow = back ? '0 0 4px #000, 0 0 4px #000, 2px 2px 3px #000' : '';
     }
 
     /** A sample shown while the video shows no subtitle (choosing a size: something to see it on); null: none */

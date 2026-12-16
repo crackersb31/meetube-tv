@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Uit de zijbalk verwijderen",
   "Added to the sidebar": "Aan de zijbalk toegevoegd",
   "Removed from the sidebar": "Uit de zijbalk verwijderd",
-  "Hold OK: delete": "OK ingedrukt houden: verwijderen"
+  "Hold OK: delete": "OK ingedrukt houden: verwijderen",
+  "Fill the screen": "Scherm vullen",
+  "Stretch": "Uitrekken",
+  "Background audio": "Geluid op de achtergrond",
+  "Subtitle colour": "Ondertitelkleur",
+  "Subtitle background": "Ondertitelachtergrond",
+  "Cyan": "Cyaan",
+  "Dark": "Donker",
+  "Light": "Licht",
+  "Opacity": "Dekking"
 }

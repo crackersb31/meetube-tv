@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Treu de la barra lateral",
   "Added to the sidebar": "S'ha afegit a la barra lateral",
   "Removed from the sidebar": "S'ha tret de la barra lateral",
-  "Hold OK: delete": "Mantén OK: suprimeix"
+  "Hold OK: delete": "Mantén OK: suprimeix",
+  "Fill the screen": "Omple la pantalla",
+  "Stretch": "Estira",
+  "Background audio": "Àudio en segon pla",
+  "Subtitle colour": "Color dels subtítols",
+  "Subtitle background": "Fons dels subtítols",
+  "Cyan": "Cian",
+  "Dark": "Fosc",
+  "Light": "Clar",
+  "Opacity": "Opacitat"
 }

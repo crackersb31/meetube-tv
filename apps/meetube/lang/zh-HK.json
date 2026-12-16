@@ -1340,5 +1340,14 @@
   "Remove from the sidebar": "從側邊欄移除",
   "Added to the sidebar": "已加入側邊欄",
   "Removed from the sidebar": "已從側邊欄移除",
-  "Hold OK: delete": "長按確定：刪除"
+  "Hold OK: delete": "長按確定：刪除",
+  "Fill the screen": "填滿螢幕",
+  "Stretch": "拉伸",
+  "Background audio": "背景播放聲音",
+  "Subtitle colour": "字幕顏色",
+  "Subtitle background": "字幕背景",
+  "Cyan": "青色",
+  "Dark": "深色",
+  "Light": "淺色",
+  "Opacity": "不透明度"
 }

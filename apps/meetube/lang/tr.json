@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Kenar çubuğundan kaldır",
   "Added to the sidebar": "Kenar çubuğuna eklendi",
   "Removed from the sidebar": "Kenar çubuğundan kaldırıldı",
-  "Hold OK: delete": "OK basılı tut: sil"
+  "Hold OK: delete": "OK basılı tut: sil",
+  "Fill the screen": "Ekranı doldur",
+  "Stretch": "Uzat",
+  "Background audio": "Arka planda ses",
+  "Subtitle colour": "Altyazı rengi",
+  "Subtitle background": "Altyazı arka planı",
+  "Cyan": "Camgöbeği",
+  "Dark": "Koyu",
+  "Light": "Açık",
+  "Opacity": "Opaklık"
 }

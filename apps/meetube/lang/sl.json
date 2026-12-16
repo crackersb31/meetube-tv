@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Odstrani iz stranske vrstice",
   "Added to the sidebar": "Dodano v stransko vrstico",
   "Removed from the sidebar": "Odstranjeno iz stranske vrstice",
-  "Hold OK: delete": "Pridrži OK: izbriši"
+  "Hold OK: delete": "Pridrži OK: izbriši",
+  "Fill the screen": "Zapolni zaslon",
+  "Stretch": "Raztegni",
+  "Background audio": "Zvok v ozadju",
+  "Subtitle colour": "Barva podnapisov",
+  "Subtitle background": "Ozadje podnapisov",
+  "Cyan": "Cian",
+  "Dark": "Temno",
+  "Light": "Svetlo",
+  "Opacity": "Neprosojnost"
 }

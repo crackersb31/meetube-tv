@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Elimină din bara laterală",
   "Added to the sidebar": "Adăugat în bara laterală",
   "Removed from the sidebar": "Eliminat din bara laterală",
-  "Hold OK: delete": "Ține apăsat OK: șterge"
+  "Hold OK: delete": "Ține apăsat OK: șterge",
+  "Fill the screen": "Umple ecranul",
+  "Stretch": "Întinde",
+  "Background audio": "Sunet în fundal",
+  "Subtitle colour": "Culoarea subtitrărilor",
+  "Subtitle background": "Fundalul subtitrărilor",
+  "Cyan": "Cyan",
+  "Dark": "Întunecat",
+  "Light": "Luminos",
+  "Opacity": "Opacitate"
 }

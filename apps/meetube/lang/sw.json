@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Ondoa kwenye upau wa pembeni",
   "Added to the sidebar": "Imeongezwa kwenye upau wa pembeni",
   "Removed from the sidebar": "Imeondolewa kwenye upau wa pembeni",
-  "Hold OK: delete": "Shikilia OK: futa"
+  "Hold OK: delete": "Shikilia OK: futa",
+  "Fill the screen": "Jaza skrini",
+  "Stretch": "Nyoosha",
+  "Background audio": "Sauti chinichini",
+  "Subtitle colour": "Rangi ya manukuu",
+  "Subtitle background": "Mandharinyuma ya manukuu",
+  "Cyan": "Samawati",
+  "Dark": "Giza",
+  "Light": "Angavu",
+  "Opacity": "Uangavu"
 }

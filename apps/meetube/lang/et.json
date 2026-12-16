@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Eemalda külgribalt",
   "Added to the sidebar": "Lisatud külgribale",
   "Removed from the sidebar": "Külgribalt eemaldatud",
-  "Hold OK: delete": "Hoia OK: kustuta"
+  "Hold OK: delete": "Hoia OK: kustuta",
+  "Fill the screen": "Täida ekraan",
+  "Stretch": "Venita",
+  "Background audio": "Heli taustal",
+  "Subtitle colour": "Subtiitrite värv",
+  "Subtitle background": "Subtiitrite taust",
+  "Cyan": "Tsüaan",
+  "Dark": "Tume",
+  "Light": "Hele",
+  "Opacity": "Läbipaistmatus"
 }

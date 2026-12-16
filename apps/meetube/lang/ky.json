@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Каптал тилкеден алып салуу",
   "Added to the sidebar": "Каптал тилкеге кошулду",
   "Removed from the sidebar": "Каптал тилкеден алынды",
-  "Hold OK: delete": "OK басып туруу — өчүрүү"
+  "Hold OK: delete": "OK басып туруу — өчүрүү",
+  "Fill the screen": "Экранды толтуруу",
+  "Stretch": "Чоюу",
+  "Background audio": "Фондогу үн",
+  "Subtitle colour": "Субтитрдин түсү",
+  "Subtitle background": "Субтитрдин фону",
+  "Cyan": "Көгүш",
+  "Dark": "Күңүрт",
+  "Light": "Ачык",
+  "Opacity": "Тунуксуздук"
 }

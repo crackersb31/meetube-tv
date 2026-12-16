@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Susa kubha eseceleni",
   "Added to the sidebar": "Kwengezwe kubha eseceleni",
   "Removed from the sidebar": "Kususiwe kubha eseceleni",
-  "Hold OK: delete": "Bamba u-OK: susa"
+  "Hold OK: delete": "Bamba u-OK: susa",
+  "Fill the screen": "Gcwalisa isikrini",
+  "Stretch": "Nweba",
+  "Background audio": "Umsindo ongemuva",
+  "Subtitle colour": "Umbala wemibhalo engezansi",
+  "Subtitle background": "Ingemuva lemibhalo engezansi",
+  "Cyan": "Okuluhlaza okwesibhakabhaka",
+  "Dark": "Okumnyama",
+  "Light": "Okukhanyayo",
+  "Opacity": "Ukungabonakali"
 }

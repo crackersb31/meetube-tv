@@ -1060,7 +1060,7 @@ export class SubscriptionsView extends FeedHost implements View {
         }
         // (YouTube lists its first channels again in A-Z: once each here)
         var first: { [key: string]: boolean } = {};
-        var row = list.filter(function (c) { return c.recent; });
+        var row = newFirst(list).filter(function (c) { return c.recent; });
         row.forEach(function (c) { first[channelKey(c)] = true; });
         row = row.concat(list.filter(function (c) { return !c.recent && c.fresh && !first[channelKey(c)]; })).slice(0, ROW_MAX);
         var key = row.map(function (c) { return c.title + (c.channel ? c.channel.browseId : ''); }).join('|');
@@ -1111,6 +1111,7 @@ export class SubscriptionsView extends FeedHost implements View {
      * the column on "All": that one waits while the screen shows, also under a video (the viewer comes back to the
      * tile played), until the screen is out of sight */
     private putColumn(list: SubChannel[]): void {
+        list = newFirst(list);
         var column = this.column as ChannelColumn;
         var key = list.map(function (c) { return (c.recent ? '+' : '') + c.title + (c.channel ? c.channel.browseId : ''); }).join('|');
         if (key !== this.shownChannels) {
@@ -1348,4 +1349,29 @@ function oneNamed(list: SubChannel[]): { [title: string]: string } {
         named[c.title] = named[c.title] === undefined || named[c.title] === key ? key : '';
     });
     return named;
+}
+
+/** The channels with new videos not looked at first, each once and among the first-listed (issue #14), then YouTube's
+ * other first-listed ones, then the A-Z list as it is (a channel looked at goes back to its place there alone with the
+ * next list: the order never changes under the viewer) */
+function newFirst(list: SubChannel[]): SubChannel[] {
+    var top: { [key: string]: boolean } = {};
+    var lead = list.filter(function (c) {
+        var key = channelKey(c);
+        if (!c.fresh || c.seen || top[key]) {
+            return false;
+        }
+        return top[key] = true;
+    }).map(function (c) {
+        if (c.recent) {
+            return c;
+        }
+        var first = {} as { [name: string]: unknown };
+        for (var name in c) {
+            first[name] = (c as unknown as { [name: string]: unknown })[name];
+        }
+        first.recent = true;
+        return first as unknown as SubChannel;
+    });
+    return lead.concat(list.filter(function (c) { return !c.recent || !top[channelKey(c)]; }));
 }

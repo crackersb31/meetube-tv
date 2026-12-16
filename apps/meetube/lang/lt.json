@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Pašalinti iš šoninės juostos",
   "Added to the sidebar": "Pridėta į šoninę juostą",
   "Removed from the sidebar": "Pašalinta iš šoninės juostos",
-  "Hold OK: delete": "Laikyti OK: ištrinti"
+  "Hold OK: delete": "Laikyti OK: ištrinti",
+  "Fill the screen": "Užpildyti ekraną",
+  "Stretch": "Ištempti",
+  "Background audio": "Garsas fone",
+  "Subtitle colour": "Subtitrų spalva",
+  "Subtitle background": "Subtitrų fonas",
+  "Cyan": "Žydra",
+  "Dark": "Tamsus",
+  "Light": "Šviesus",
+  "Opacity": "Neskaidrumas"
 }

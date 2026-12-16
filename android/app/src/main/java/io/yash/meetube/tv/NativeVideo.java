@@ -161,6 +161,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     private boolean shown;
     /** The app is in the picture-in-picture window: the picture's layer is over the page and fills the window */
     private boolean pipped;
+    /** The picture takes the box's shape, not fitted in it (the page's Zoom › Stretch) */
+    private boolean stretched;
     /** What the next report tells once: a failure, the video's keyframes, the video requests done (bytes and ms) */
     private String failure;
     private String failureText;
@@ -214,6 +216,11 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     @Override
     public boolean pipReady() {
         return load != 0 && shown && boxWidth >= LAYOUT_WIDTH - 10 && boxHeight >= 710 && player != null && player.getPlayWhenReady();
+    }
+
+    @Override
+    public boolean playing() {
+        return load != 0 && player != null && player.getPlayWhenReady();
     }
 
     /** The video's shape for the small window (width, height) */
@@ -355,11 +362,15 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         back.addView(surface, new FrameLayout.LayoutParams(whole));
         back.addView(curtain, new FrameLayout.LayoutParams(whole));
         ((ViewGroup) web.getParent()).addView(back, 0, whole);
-        back.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
-            if (pipped && (r - l != or - ol || b - t != ob - ot)) {
+        // (placed anew as either changes size, the one laid out last having the size the place is taken from: into the
+        // small window and out of it, where the picture stayed the window's size in the corner, issue #23)
+        View.OnLayoutChangeListener resized = (v, l, t, r, b, ol, ot, or, ob) -> {
+            if (r - l != or - ol || b - t != ob - ot) {
                 place();
             }
-        });
+        };
+        back.addOnLayoutChangeListener(resized);
+        web.addOnLayoutChangeListener(resized);
         player.setAudioAttributes(new AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true);
         player.setVideoSurfaceView(surface);
         // (on the app's thread, the player's: the equalizer goes onto its audio session)
@@ -563,7 +574,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             w = back.getWidth();
             h = back.getHeight();
         }
-        if (width > 0 && height > 0 && w > 0 && h > 0) {
+        if (width > 0 && height > 0 && w > 0 && h > 0 && !(stretched && !pipped)) {
             float shape = width / (float) height;
             if (w > h * shape) {
                 int fitted = Math.round(h * shape);
@@ -1225,6 +1236,11 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                 shown = show;
                 place();
             });
+        }
+
+        @JavascriptInterface
+        public void stretch(boolean on) {
+            main.post(() -> stretched = on);
         }
 
         @JavascriptInterface

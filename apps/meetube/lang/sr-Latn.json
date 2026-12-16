@@ -1341,5 +1341,14 @@
   "Remove from the sidebar": "Ukloni sa bočne trake",
   "Added to the sidebar": "Dodato na bočnu traku",
   "Removed from the sidebar": "Uklonjeno sa bočne trake",
-  "Hold OK: delete": "Drži OK: obriši"
+  "Hold OK: delete": "Drži OK: obriši",
+  "Fill the screen": "Popuni ekran",
+  "Stretch": "Razvuci",
+  "Background audio": "Zvuk u pozadini",
+  "Subtitle colour": "Boja titlova",
+  "Subtitle background": "Pozadina titlova",
+  "Cyan": "Cijan",
+  "Dark": "Tamna",
+  "Light": "Svetla",
+  "Opacity": "Neprozirnost"
 }

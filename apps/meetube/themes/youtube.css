@@ -1076,6 +1076,14 @@ html, body { background: #0f0f0f; }
 .by-chat--none .by-chat-author, .by-chat--none .by-chat-time { color: #ddd; }
 .by-chat--panel .by-chat-line--paid, .by-chat--none .by-chat-line--paid { padding: 6px 12px; border-radius: 10px; background: rgba(255, 78, 69, .85);
                                                                           text-shadow: none; }
+/* How solid the background is (Settings' Opacity; none at 75: the .72 above): each bubble (a Super Chat's keeps its
+   colour), the one panel, or the strip */
+.by-chat--a90:not(.by-chat--panel) .by-chat-line:not(.by-chat-line--paid), .by-chat--a90.by-chat--panel .by-chat-list,
+.by-chat--a90.by-chat--ticker, .by-chat--a90.by-chat--one { background: rgba(15, 15, 15, .9); }
+.by-chat--a50:not(.by-chat--panel) .by-chat-line:not(.by-chat-line--paid), .by-chat--a50.by-chat--panel .by-chat-list,
+.by-chat--a50.by-chat--ticker, .by-chat--a50.by-chat--one { background: rgba(15, 15, 15, .5); }
+.by-chat--a25:not(.by-chat--panel) .by-chat-line:not(.by-chat-line--paid), .by-chat--a25.by-chat--panel .by-chat-list,
+.by-chat--a25.by-chat--ticker, .by-chat--a25.by-chat--one { background: rgba(15, 15, 15, .25); }
 /* Faded: a message, or one at a time the whole strip */
 .by-chat-line--gone, .by-chat--faded { opacity: 0; -webkit-transition: opacity .6s ease; }
 
