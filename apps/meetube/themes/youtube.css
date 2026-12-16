@@ -227,6 +227,15 @@ html, body { background: #0f0f0f; }
 .bd-ring { position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; }
 .bd-ring-edge { width: 100%; height: 100%; box-sizing: border-box; border: 6px solid #f1f1f1; border-radius: 18px; }
 .bd-ring--round .bd-ring-edge { border-radius: 999px; }
+/* The ring pops onto the tile the focus comes to: up to its own size, never past it (a row cuts what stands out of it).
+   The ring alone, and it, the rows and the page each a layer kept for good: a tile scaled with it took the row's layer
+   apart and together again at every press, all its tiles painted anew (the TV, 2026-12-16: a third more drawing, 35
+   frames lost in a walk of 16 presses against 29) */
+.bd-page-content, .bd-row-strip, .bd-ring, .bd-ring-edge { will-change: transform; }
+@-webkit-keyframes by-pop { 0% { -webkit-transform: scale(.94); } 100% { -webkit-transform: scale(1); } }
+@-webkit-keyframes by-pop2 { 0% { -webkit-transform: scale(.94); } 100% { -webkit-transform: scale(1); } }
+.bd-ring--pop .bd-ring-edge { -webkit-animation: by-pop .16s ease-out; }
+.bd-ring--pop2 .bd-ring-edge { -webkit-animation: by-pop2 .16s ease-out; }
 /* OK down on a video tile (main.ts pressTile): it gives a little at once (not animated: a layer of its own for that) */
 .by-tile--pressed { -webkit-transform: scale(.97); -webkit-transition: none; }
 /* A tile's preview: the focus ring over the video's corners (the TV's video layer draws them square) */
@@ -867,6 +876,13 @@ html, body { background: #0f0f0f; }
    small and grey above what happened (a failure's level white and bold; the player's own steps around one all grey
    and smaller) */
 .by-settings-log { background: #0f0f0f; }
+/* Settings > About > Support MeeTube (views/donate-page.ts): two codes side by side on white, as a phone reads them */
+.by-donate { padding-top: 72px; box-sizing: border-box; text-align: center; }
+.by-donate-cards { margin-top: 32px; font-size: 0; }
+.by-donate-card { display: inline-block; margin: 0 16px; padding: 22px 22px 18px; border-radius: 24px; background: rgba(128, 128, 128, .18); }
+.by-donate-code { display: block; width: 320px; height: 340px; padding: 14px; box-sizing: border-box; border-radius: 16px; background: #fff; object-fit: contain; }
+.by-donate-name { margin-top: 16px; font-size: 24px; line-height: 30px; font-weight: 700; }
+.by-donate .by-donate-card .by-settings-summary { margin-top: 2px; }
 .by-settings-log .by-settings-title { left: 160px; }
 .by-settings-log-facts { left: 160px; top: 94px; width: 960px; font-size: 17px; line-height: 24px; color: #aaa; }
 .by-settings-log-hint { left: 160px; top: 122px; width: 960px; font-size: 17px; line-height: 24px; color: #aaa; }

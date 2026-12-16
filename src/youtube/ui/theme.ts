@@ -904,14 +904,19 @@ export function isTinting(): boolean {
 }
 
 /** Gives the page, its bars and the focused card's fill the colour of the focused video's picture (ui/tint.ts): a dark
- * shade for the page, a deeper, more saturated one for the card's panel, as variables the style's rules read */
+ * shade for the page, a deeper, more saturated one for the card's panel, as variables the style's rules read. Set on the
+ * parts that read them alone: on the root, which every element inherits from, each change restyled the whole page (30 to
+ * 55 ms on the TV, 2026-12-16). Not eased: each step of it drew the whole screen anew, and rows stuttered meanwhile */
 export function setTint(color: string): void {
     var x = toHsl(color);
-    var root = document.documentElement.style;
     // (a grey picture glows faintly, a colourful one fully)
     var grey = Math.min(1, x.s / 0.3);
-    root.setProperty('--tint', capped(x.h, Math.min(0.8, x.s * 1.3), 0.12 + 0.16 * grey, 0.07));
-    root.setProperty('--tint-hi', capped(x.h, Math.min(0.9, x.s * 1.5), 0.24 + 0.08 * grey, 0.09));
+    var rule = TINTED + ' { --tint: ' + capped(x.h, Math.min(0.8, x.s * 1.3), 0.12 + 0.16 * grey, 0.07) +
+        '; --tint-hi: ' + capped(x.h, Math.min(0.9, x.s * 1.5), 0.24 + 0.08 * grey, 0.09) + '; }';
+    tintStyle = tintStyle || document.head.appendChild(h('style')) as HTMLStyleElement;
+    if (tintStyle.textContent !== rule) {
+        tintStyle.textContent = rule;
+    }
 }
 
 /** hsl's colour at lightness l, darker where it would be brighter than most (a luminance): a yellow or a green as
@@ -937,16 +942,14 @@ function backgroundRules(color: string, light: boolean, style: string, picture: 
     var channels = (n >> 16 & 255) + ', ' + (n >> 8 & 255) + ', ' + (n & 255);
     var ring = ownText(light);
     // (and the Shorts screen's pieces over its video's corners, so they round it in the page's background whatever it is)
-    var bars = '.by-search-top, .by-langs, .by-feed-top, .by-question, .by-channel-top, .by-shortcuts, .by-subs-top, .by-page-top, .by-tilepage, ' +
-        '.by-settings-backdrop, .by-shorts-corner';
+    var bars = BARS;
     // (a style: the bars over the screens' tops and the pages over the app show the same picture as the page under
     // them, pinned to the screen, so no band shows where they are; measured on the TV, 2026-11-16: Home's walk no
     // slower. The open rail's shade is stretched open: its own colour, solid)
     return '.by-rail--open .by-rail-shade' + (style ? '' : ', ' + bars) +
         // (a channel's banner, until its picture is there: under the channel's white name and buttons, so a dark one)
         (light ? '' : ', .by-channel-banner') + ' { background-color: ' + color + '; }\n' +
-        (style ? bars + ' { background: ' + picture + '; background-attachment: fixed;' +
-            (style === 'tint' ? ' -webkit-transition: background-color .6s ease;' : '') + ' }\n' : '') +
+        (style ? bars + ' { background: ' + picture + '; background-attachment: fixed; }\n' : '') +
         // (a following page's bars at the screen's top: the picture drawn the page's size from the bar's corner, not pinned (the
         // pinned one is sized by the real screen, not this 1280 x 720 scaled to it, so each bar drew its own gradient and
         // ended in a hard line under it, seen on the TV 2026-12-11))
@@ -966,7 +969,7 @@ function backgroundRules(color: string, light: boolean, style: string, picture: 
             BANDS.replace(/,|$/g, ':before$&') + ' { content: \'\'; position: absolute; left: 0; top: 0; width: 1680px; height: 100%; z-index: -1; ' +
             'background: ' + picture + '; background-size: 1680px 720px; background-repeat: no-repeat; ' +
             '-webkit-transform: translate3d(calc(0px - var(--push, 0px)), 0, 0); will-change: transform; ' +
-            '-webkit-transition: -webkit-transform .2s ease, background-color .6s ease; }\n' : '') +
+            '-webkit-transition: -webkit-transform .2s ease; }\n' : '') +
         '.by-subs-dot { box-shadow: 0 0 0 3px ' + color + '; }\n' +
         '.by-subs-item-dot { box-shadow: 0 0 0 2px ' + color + '; }\n' +
         '.by-subs-pill--focused { box-shadow: 0 0 0 2px ' + color + ', 0 0 0 5px ' + ring + '; }\n' +
@@ -984,6 +987,12 @@ function backgroundRules(color: string, light: boolean, style: string, picture: 
 
 /** The bars across the screens' tops (backgroundRules; their snap: app.css by-look-snap) */
 var BANDS = '.by-feed-top, .by-search-top, .by-channel-top, .by-subs-top, .by-page-top';
+/** Every part over the app that shows the page's picture (backgroundRules) */
+var BARS = '.by-search-top, .by-langs, .by-feed-top, .by-question, .by-channel-top, .by-shortcuts, .by-subs-top, .by-page-top, .by-tilepage, ' +
+    '.by-settings-backdrop, .by-shorts-corner';
+/** What reads the followed video's colour, and the rule that gives it them (setTint) */
+var TINTED = '.by-canvas, ' + BARS + ', .bd-tile--focused, .by-colours-now, .by-colours-style-square';
+var tintStyle: HTMLStyleElement | null = null;
 
 /** A sidebar of its own colour: its strip's width while closed (short of the 98 px where a focused first tile's ring
  * begins: themes/youtube.css by-section) */
@@ -997,9 +1006,9 @@ var FLOAT_GAP = 14;
 function tileFillRules(color: string, follows: boolean): string {
     var s = '.bd-page:not(.bd-page--bare) .bd-row:not(.bd-row--wide) .bd-tile--focused';
     // (following the video: the panel is its colour (setTint), a little lighter at the top, deepening towards black at
-    // the bottom, the colour changing smoothly)
-    var back = follows ? 'background-color: var(--tint-hi, ' + away(color, 0.3) + '); background-image: linear-gradient(170deg, rgba(255, 255, 255, .07), rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, .5)); ' +
-        '-webkit-transition: background-color .4s ease; ' : 'background: linear-gradient(160deg, ' + away(color, 0.38) + ', ' + away(color, 0.1) + '); ';
+    // the bottom)
+    var back = follows ? 'background-color: var(--tint-hi, ' + away(color, 0.3) + '); background-image: linear-gradient(170deg, rgba(255, 255, 255, .07), rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, .5)); ' :
+        'background: linear-gradient(160deg, ' + away(color, 0.38) + ', ' + away(color, 0.1) + '); ';
     // (the panel starts under the picture, not behind it: a preview's video shows through the page there (NativeVideo). The
     // focus ring's and the picture's bottom corners are square, the ring's sides going straight on into the panel's, one
     // card. It ends with the tile: the row clips anything below, which cut its round corners square)

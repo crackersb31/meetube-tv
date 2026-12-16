@@ -175,6 +175,7 @@ export class TileRow {
     private ringH = 0;
     private ringRound = false;
     private ringShown = false;
+    private popped = false;
     /** Tile width and gap */
     private step: number;
     /** Tiles in view from the margin */
@@ -626,6 +627,7 @@ export class TileRow {
      * before its tiles exist is marked once they do */
     private markFocus(): void {
         var want = this.active && this.tiles[this.focusIndex] ? this.focusIndex : -1;
+        var moved = false;
         if (want !== this.marked) {
             var had = this.tiles[this.marked];
             if (had) {
@@ -635,11 +637,19 @@ export class TileRow {
                 toggleClass((this.tiles[want] as Tile).el, 'bd-tile--focused', true);
             }
             this.marked = want;
+            moved = want >= 0;
         }
         if (this.options.wideShape) {
             this.widen(want);
         }
         this.placeRing();
+        // (the ring pops onto the tile it came to: themes/youtube.css by-pop. The one ring moves from tile to tile, so its
+        // animation starts again by its other name)
+        if (moved && this.ring) {
+            this.popped = !this.popped;
+            toggleClass(this.ring, 'bd-ring--pop', this.popped);
+            toggleClass(this.ring, 'bd-ring--pop2', !this.popped);
+        }
     }
 
     /** Puts the focus ring around the marked tile's picture box (hidden while no tile is marked), by its transform;

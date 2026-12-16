@@ -2,7 +2,7 @@
    themes/<id>.css draws the look over it and over the base themes/base.css. */
 
 /* The page's own colour where one is chosen (ui/theme.ts pageLook): under the app, the size of the screen */
-.by-canvas { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; -webkit-transition: background-color .6s ease; }
+.by-canvas { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; }
 /* A look changing (theme.ts pageLook): the page and the bars over the screens' tops switch together, not eased */
 .by-look-snap .by-canvas, .by-look-snap .by-search-top, .by-look-snap .by-langs, .by-look-snap .by-feed-top, .by-look-snap .by-question,
 .by-look-snap .by-channel-top, .by-look-snap .by-shortcuts, .by-look-snap .by-subs-top, .by-look-snap .by-page-top, .by-look-snap .by-tilepage,

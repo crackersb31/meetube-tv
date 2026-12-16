@@ -1350,5 +1350,9 @@
   "Cyan": "シアン",
   "Dark": "暗い",
   "Light": "明るい",
-  "Opacity": "不透明度"
+  "Opacity": "不透明度",
+  "Support MeeTube": "MeeTubeを支援",
+  "Scan a code with your phone camera": "スマートフォンのカメラでコードを読み取ってください",
+  "International": "海外",
+  "India": "インド"
 }

@@ -72,6 +72,7 @@ import { IconPage } from './icon-page.js';
 import { TextSizePage } from './text-size-page.js';
 import { TileSizePage } from './tile-size-page.js';
 import { TileScreen } from '../ui/tile-sizes.js';
+import { DonatePage } from './donate-page.js';
 import { ProblemsPage, problemsHint, problemsTitle } from './problems-page.js';
 import { ShortcutHost, ShortcutsPage } from './shortcuts.js';
 import { SignPreview, signSays } from './sign-preview.js';
@@ -131,7 +132,7 @@ interface Setting {
 /** The pages of Settings' own, by the names it holds them under, in the order one is looked for before another (the
  * typing page opens over Colours and Filters: it is before them). A page not named here gets no key and is not
  * closed with Settings: one list, so a new page is added once */
-var SUBS = ['languages', 'chat', 'keys', 'log', 'typing', 'colours', 'icons', 'sizes', 'tileSizes'];
+var SUBS = ['languages', 'chat', 'keys', 'log', 'donate', 'typing', 'colours', 'icons', 'sizes', 'tileSizes'];
 
 /** A page of Settings' own over it: it takes every key while shown */
 interface SubPage {
@@ -2128,6 +2129,7 @@ export class SettingsView implements View {
     /** Shortcuts (built on first open); takes the keys while open */
     private keys: ShortcutsPage | null = null;
     private log: ProblemsPage | null = null;
+    private donate: DonatePage | null = null;
     /** The focus is leaving for the sidebar's edit mode (Edit sidebar): the place in Settings kept for its return */
     private forSidebar = false;
     /** The account's History & data group as shown */
@@ -2190,7 +2192,9 @@ export class SettingsView implements View {
         // About; under it Update and Check for new versions, in a build that has the service's address, and Latest
         // problems
         var problemsRow = problemsSetting(function () { self.openProblems(); });
-        this.addCategory({ title: tr('About'), settings: hasVersionCheck() ? [about(), updateSetting(), versionCheck(), problemsRow] : [about(), problemsRow] });
+        var donateRow = pageSetting(tr('Support MeeTube'), tr('Scan a code with your phone camera'), logoFile(LOGOS[0]), function () { self.openDonate(); },
+            tr('Open it'), function () { return 'Buy me a coffee · UPI'; });
+        this.addCategory({ title: tr('About'), settings: hasVersionCheck() ? [about(), donateRow, updateSetting(), versionCheck(), problemsRow] : [about(), donateRow, problemsRow] });
         this.drawFocus();
         // A logo that changes while a grid of logos shows (one chosen or removed, the account's picture come in,
         // another account): its tiles and ticks anew, the focus where it was
@@ -2575,6 +2579,11 @@ export class SettingsView implements View {
                 storageRefused() ? ['the TV\'s storage did not take a write (' + storageRefused() + '): what the app keeps may be gone at its next start'] : []);
         });
         this.log.open();
+    }
+
+    private openDonate(): void {
+        this.donate = this.donate || new DonatePage(this.el);
+        this.donate.open();
     }
 
     /** Shortcuts over the whole screen (in this screen, so hidden with it when a video starts over it) */

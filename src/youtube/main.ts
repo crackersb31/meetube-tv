@@ -247,8 +247,9 @@ var START_LATEST_MS = 15000;
 var PRELOAD_REST_MS = 1500;
 var preloadTimer = 0;
 var tintTimer = 0;
-/** How long focus rests on a tile before the page takes its colour (a look that follows the video) */
-var TINT_REST_MS = 120;
+/** How long focus rests on a tile before the page takes its colour (a look that follows the video): past the rows' .2 s
+ * slide. Sooner, the whole screen was drawn anew in the middle of it (measured on the TV, 2026-12-16) */
+var TINT_REST_MS = 280;
 /** Tries (half a second apart) to find the focused tile's colour when nothing is there yet: a cold start */
 var TINT_TRIES = 20;
 /** A focused video tile resting this long has its video loaded ahead, paused and hidden (readyFocused) */
