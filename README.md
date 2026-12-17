@@ -17,10 +17,7 @@ Clear glass, no ads, and videos that start the moment you press OK.
 
 [What's new](https://github.com/yashoncode/meetube-tv/releases/latest) · [All changes](CHANGELOG.md) · [On a phone? Get MeeTube](#meetube-for-your-phone)
 
-<img src=".github/assets/meetube/tv_home.jpg" width="49%" alt="Home: the sidebar as a slim icon rail, the chips and the clock in one glass bar">
-<img src=".github/assets/meetube/tv_player.jpg" width="49%" alt="The player: the title at the top, the buttons in one row at the bottom">
-<img src=".github/assets/meetube/tv_shorts_player.jpg" width="49%" alt="A short in a rounded 9:16 card, its colors glowing around it">
-<img src=".github/assets/meetube/tv_search.jpg" width="49%" alt="Search: a glass search bar and filter pills for All, Videos, Shorts, Live, Channels, Playlists and Movies">
+<img src=".github/assets/meetube/tv_showcase.webp" width="100%" alt="MeeTube TV in five cards: Watch (no ads, real dislikes, press OK and it plays), Shorts (full screen, up and down), Search (type it or say it), Themes (your look, your way), Legacy mode (the 1.x app, still inside)">
 
 </div>
 
@@ -56,25 +53,20 @@ A new app, rebuilt from the ground up. Your account comes over from 1.x by itsel
 
 See every change in the [changelog](CHANGELOG.md).
 
-<p align="center">
-<img src=".github/assets/meetube/tv_shorts_grid.jpg" width="49%" alt="The Shorts grid, the focused short lifted with a glowing ring">
-<img src=".github/assets/meetube/tv_subscriptions.jpg" width="49%" alt="Subscriptions: every channel as a round avatar">
-</p>
-
 ## What MeeTube TV does
 
 <table>
 <tr>
-<td width="50%"><img src=".github/assets/meetube/tv_home.jpg" alt="Home"></td>
+<td width="50%"><img src=".github/assets/meetube/tv2_settings.jpg" alt="Settings, with the sidebar as a slim rail of icons"></td>
 <td width="50%">
 
 ### Glass, made for the couch
-Closed, the sidebar stays as a slim rail of icons and slides open as one smooth piece. The top buttons, the Home chips and the clock share one glass bar, and the card you're on lifts with a soft white ring.
+Closed, the sidebar stays as a slim rail of icons and slides open as one smooth piece. The top buttons, the Home chips and the clock share one glass bar, and the card you're on lifts with a soft white ring. Music, Sports, Gaming, News and Live sit right next to Home.
 
 </td>
 </tr>
 <tr>
-<td><img src=".github/assets/meetube/tv_player.jpg" alt="The player"></td>
+<td><img src=".github/assets/meetube/tv2_player.jpg" alt="The player"></td>
 <td>
 
 ### Press OK, and it plays
@@ -83,38 +75,29 @@ Rest on a video and MeeTube TV gets it ready, so it starts in about a second, ev
 </td>
 </tr>
 <tr>
-<td><img src=".github/assets/meetube/tv_shorts_player.jpg" alt="Shorts"></td>
+<td><img src=".github/assets/meetube/tv2_shorts.jpg" alt="Shorts"></td>
 <td>
 
 ### Shorts, done right
-Each short plays in a rounded 9:16 card with its colors glowing around it. Up and down move between them, and OK pauses.
+Each short plays full height with its colors glowing around it. Up and down move between them, and OK pauses.
 
 </td>
 </tr>
 <tr>
-<td><img src=".github/assets/meetube/tv_search.jpg" alt="Search"></td>
+<td><img src=".github/assets/meetube/tv2_search.jpg" alt="Search"></td>
 <td>
 
 ### Find it fast
-Type or say what you want. Pills across the top narrow the results to Videos, Shorts, Live, Channels, Playlists or Movies, and they line up in rows below.
+Type or say what you want, and the results line up in rows: the best matches first, then long videos and Shorts.
 
 </td>
 </tr>
 <tr>
-<td><img src=".github/assets/meetube/tv_sports.jpg" alt="Sports"></td>
+<td><img src=".github/assets/meetube/tv_search.jpg" alt="Legacy mode: the 1.x app's search"></td>
 <td>
 
-### Something for everyone
-Music, Sports, Gaming, News, Kids and LIVE sit right next to Home, one click away.
-
-</td>
-</tr>
-<tr>
-<td><img src=".github/assets/meetube/tv_subscriptions.jpg" alt="Subscriptions"></td>
-<td>
-
-### No account needed
-Watch without signing in. Or sign in with a code, and Subscriptions shows every channel as a round avatar.
+### Legacy mode
+Miss the 1.x app? It is inside too, kept up to date. Press the logo or your profile picture and pick Legacy mode, right below Edit sidebar. In Legacy mode, Normal mode in the account list brings you back. Each mode keeps its own settings and accounts.
 
 </td>
 </tr>
@@ -128,7 +111,7 @@ Watch without signing in. Or sign in with a code, and Subscriptions shows every 
 | **Real dislikes** | Return YouTube Dislike shows the real count, and DeArrow swaps clickbait titles and thumbnails. |
 | **AV1** | On TVs that support it, videos are about 30% smaller for the same picture, so they start sooner and stall less. |
 | **Light on your TV** | Built for 1 GB boxes, and quick to open after every update. |
-| **Legacy mode** | Miss the 1.x app? It is inside too. Press the logo or your profile picture and pick Legacy mode; Normal mode in its account list brings you back. |
+| **No account needed** | Watch without signing in, or sign in with a code and Subscriptions shows every channel as a round avatar. |
 | **Remote, mouse or keyboard** | Made for the D-pad, and the mouse wheel scrolls too. |
 
 Every release is built and signed in public by [GitHub Actions](https://github.com/yashoncode/meetube-tv/actions/workflows/release-tv.yml) from this repo's source, so you can see how each APK was made.
