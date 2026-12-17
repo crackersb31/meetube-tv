@@ -47,6 +47,7 @@ import androidx.media3.common.audio.AudioProcessor;
 import androidx.media3.exoplayer.DefaultRenderersFactory;
 import androidx.media3.exoplayer.audio.AudioSink;
 import androidx.media3.exoplayer.audio.DefaultAudioSink;
+import androidx.media3.exoplayer.audio.DefaultAudioTrackBufferSizeProvider;
 import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.analytics.AnalyticsListener;
 import androidx.media3.exoplayer.dash.DashMediaSource;
@@ -96,6 +97,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     private static final int RETRIES = 3;
     private static final long RETRY_MS = 500;
     private static final long RETRY_MOST_MS = 3000;
+    /** Cap on the sound card buffer: a new one is made on every seek and sound starts only once it is full (issue #36) */
+    private static final int PCM_BUFFER_US = 150_000;
     private static final SecureRandom RANDOM = new SecureRandom();
     /** A licence the page is asked for is waited for this long (ms): two requests to YouTube's licence service */
     private static final long LICENCE_MS = 20000;
@@ -343,7 +346,9 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             protected AudioSink buildAudioSink(Context context, boolean floatOutput, boolean paramsPlayback) {
                 return new DefaultAudioSink.Builder(context).setEnableFloatOutput(floatOutput)
                         .setEnableAudioTrackPlaybackParams(paramsPlayback)
-                        .setAudioProcessors(new AudioProcessor[] { effects.spatial() }).build();
+                        .setAudioProcessors(new AudioProcessor[] { effects.spatial() })
+                        .setAudioTrackBufferSizeProvider(new DefaultAudioTrackBufferSizeProvider.Builder()
+                                .setMinPcmBufferDurationUs(PCM_BUFFER_US).setMaxPcmBufferDurationUs(PCM_BUFFER_US).build()).build();
             }
         };
         ExoPlayer made = new ExoPlayer.Builder(activity, renderers.setEnableDecoderFallback(true))
