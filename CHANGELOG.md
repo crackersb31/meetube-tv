@@ -9,6 +9,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**2.0.5**](#205) | 2026-12-17 | Legacy mode: the 1.x app is back inside, one click away |
 | [**2.0.3**](#203) | 2026-12-17 | Playlists without signing in, live streams fixed, casting from the phone back |
 | [**2.0.2**](#202) | 2026-12-16 | A mini player, zoom, smoother scrolling, MeeTube look by default |
 | [**2.0.0**](#200) | 2026-12-12 | A new app: themes, a floating sidebar, faster everywhere |
@@ -19,6 +20,23 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | [**1.1.0**](#110) | 2026-11-13 | Videos open almost at once, glowing focus, AV1, lighter on memory |
 | [**1.0.0**](#100) | 2026-11-05 | First stable: in-app updates, Shorts player, faster starts |
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
+
+
+## 2.0.5
+
+> **Legacy mode**<br>
+> 📅 2026-12-17 · closes #19, #23, #30, #31, #32
+
+### New
+
+- Legacy mode: the 1.x app, brought up to date, is inside MeeTube TV. Press the logo or your profile picture and pick Legacy mode, right below Edit sidebar. In Legacy mode, Normal mode in the account list brings you back. Each mode keeps its own settings and accounts.
+- Settings can be saved to a file and restored.
+- Voice search inside a video, and it can be put on any button.
+
+### Changed
+
+- Background audio keeps playing when another app opens.
+- Shorts use a size old TVs can play.
 
 
 ## 2.0.3

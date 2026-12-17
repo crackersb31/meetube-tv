@@ -40,9 +40,9 @@ No Downloader? Open [aftv.news/1355347](http://aftv.news/1355347) in any browser
 
 | Your TV | APK |
 |:--|:--|
-| Every Android TV and Google TV | [MeeTubeTV_2.0.0_universal.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.0.0/MeeTubeTV_2.0.0_universal.apk) |
+| Every Android TV and Google TV | [MeeTubeTV_2.0.5_universal.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.0.5/MeeTubeTV_2.0.5_universal.apk) |
 
-Updates: MeeTube TV finds its new versions and installs them (Settings, About, Update). Already on 1.x? It updates to 2.0.0 by itself, and your account comes over without a new code.
+Updates: MeeTube TV finds its new versions and installs them (Settings, About, Update). Already on 1.x? It updates to 2.0.5 by itself, and your account comes over without a new code.
 
 ## New in 2.0.0
 
@@ -128,6 +128,7 @@ Watch without signing in. Or sign in with a code, and Subscriptions shows every 
 | **Real dislikes** | Return YouTube Dislike shows the real count, and DeArrow swaps clickbait titles and thumbnails. |
 | **AV1** | On TVs that support it, videos are about 30% smaller for the same picture, so they start sooner and stall less. |
 | **Light on your TV** | Built for 1 GB boxes, and quick to open after every update. |
+| **Legacy mode** | Miss the 1.x app? It is inside too. Press the logo or your profile picture and pick Legacy mode; Normal mode in its account list brings you back. |
 | **Remote, mouse or keyboard** | Made for the D-pad, and the mouse wheel scrolls too. |
 
 Every release is built and signed in public by [GitHub Actions](https://github.com/yashoncode/meetube-tv/actions/workflows/release-tv.yml) from this repo's source, so you can see how each APK was made.
