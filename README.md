@@ -101,6 +101,16 @@ Miss the 1.x app? It is inside too, kept up to date. Press the logo or your prof
 
 </td>
 </tr>
+<tr>
+<td colspan="2">
+<img src=".github/assets/meetube/tv_home.jpg" width="32%" alt="Legacy mode Home: the sidebar as a slim icon rail, the chips and the clock in one glass bar">
+<img src=".github/assets/meetube/tv_player.jpg" width="32%" alt="Legacy mode player: the title at the top, the buttons in one row at the bottom">
+<img src=".github/assets/meetube/tv_shorts_player.jpg" width="32%" alt="Legacy mode Shorts: a short in a rounded 9:16 card, its colors glowing around it">
+<img src=".github/assets/meetube/tv_shorts_grid.jpg" width="32%" alt="Legacy mode Shorts grid, the focused short lifted with a glowing ring">
+<img src=".github/assets/meetube/tv_sports.jpg" width="32%" alt="Legacy mode Sports chip">
+<img src=".github/assets/meetube/tv_subscriptions.jpg" width="32%" alt="Legacy mode Subscriptions: every channel as a round avatar">
+</td>
+</tr>
 </table>
 
 ### And more
