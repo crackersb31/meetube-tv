@@ -52,6 +52,8 @@ var BUTTON_ICONS: { [iconType: string]: string } = {
 
 /** Rows this old are refreshed behind the ones shown (Subscriptions sooner: main.ts) */
 var REFRESH_MS = 30 * 60 * 1000;
+/** Rows this old are refreshed as the app comes back to the front (new uploads seen without a restart: issue #34) */
+var FRONT_MS = 60 * 1000;
 /** Rows fetched at most this long ago were fetched just now (drawFresh); a kept page's are older */
 var ANEW_MS = 5000;
 
@@ -748,12 +750,14 @@ export class FeedView implements View {
         }
     }
 
-    /** The app has come back to the front: old rows are refetched, and the fresh ones are drawn as soon as they come
+    /** The app has come back to the front: rows older than FRONT_MS are refetched, and the fresh ones are drawn as soon as they come
      * unless a key came first (then once out of view, as ever). So nothing needs to be asked for while the app is
      * out of sight for the rows to be new when it is opened */
     renewInFront(): void {
         this.atOnce = true;
-        this.renewIfOld();
+        if (!this.loading && this.fetchedAt && !this.stale && Date.now() - this.fetchedAt >= FRONT_MS) {
+            this.fetch(true);
+        }
     }
 
     /** Refetches old rows behind the ones shown (swapped in once out of view); now: whatever their age */
