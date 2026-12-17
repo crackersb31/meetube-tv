@@ -788,15 +788,20 @@ export function prefs(): Prefs {
     }
     var read: { [name: string]: unknown } = {};
     for (name in DEFAULTS) {
-        // The stored value, else the default (e.g. a setting added since). Home look's '' is a choice of its own (As
-        // the app, which a Theme chosen sets), not the default: read as the default it came back as MeeTube's at every
-        // start (#30)
+        // The stored value, else the default (e.g. a setting added since). EMPTY_KEPT's '' is a choice of its own
+        // (Home look's As the app; a look's part it leaves as its own), not the default: read as the default, Home
+        // came back as MeeTube's at every start (#30), and a Theme chosen came back half MeeTube, its tick gone
         var value = stored[name];
-        read[name] = value !== undefined && value !== null && (value !== '' || name === 'homeLook') ? value : defaultOf(name);
+        read[name] = value !== undefined && value !== null && (value !== '' || EMPTY_KEPT[name]) ? value : defaultOf(name);
     }
     kept = read as unknown as Prefs;
     return kept;
 }
+
+/** The settings whose '' is kept as stored (prefs): Home look, and the look's parts whose default is MeeTube's own
+ * (ui/theme.ts setLook writes '' for each part a look does not name) */
+var EMPTY_KEPT: { [name: string]: boolean } = { homeLook: true, background: true, sidebar: true, inputs: true, buttons: true,
+    backgroundStyle: true, sidebarFloat: true, tileFill: true };
 
 /** Read again from storage on the next prefs() (after a test restores the stored settings, so stale values are not
  * written back by the next setPref) */
