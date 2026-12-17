@@ -72,11 +72,7 @@ export function save(key: string, value: unknown): boolean {
     } catch (e) {
         return false;
     }
-    if (!saveRaw(key, raw)) {
-        return false;
-    }
-    copied(PREFIX + key, raw);
-    return true;
+    return putStored(key, raw);
 }
 
 /** Removes key */
@@ -110,13 +106,48 @@ function inCopy(stored: string): boolean {
     if (stored.indexOf(PREFIX) !== 0) {
         return false;
     }
-    var key = stored.slice(PREFIX.length);
-    for (var i = 0; i < COPIED.length; i++) {
-        if (key === COPIED[i] || key.indexOf(COPIED[i] + '.') === 0) {
+    return under(stored.slice(PREFIX.length), COPIED);
+}
+
+/** Whether key is one of bases or under one after a dot */
+function under(key: string, bases: string[]): boolean {
+    for (var i = 0; i < bases.length; i++) {
+        if (key === bases[i] || key.indexOf(bases[i] + '.') === 0) {
             return true;
         }
     }
     return false;
+}
+
+/** The keys under bases with their values as stored (api/backup.ts) */
+export function storedUnder(bases: string[]): { [key: string]: string } {
+    var found: { [key: string]: string } = {};
+    try {
+        var s = window.localStorage;
+        for (var i = 0; i < s.length; i++) {
+            var key = s.key(i);
+            if (key && key.indexOf(PREFIX) === 0 && under(key.slice(PREFIX.length), bases)) {
+                found[key.slice(PREFIX.length)] = s.getItem(key) || '';
+            }
+        }
+    } catch (e) {
+        // storage unavailable
+    }
+    return found;
+}
+
+/** Stores a value storedUnder gave, as it was, the copy with it; false when the storage did not take it */
+export function putStored(key: string, raw: string): boolean {
+    if (!saveRaw(key, raw)) {
+        return false;
+    }
+    copied(PREFIX + key, raw);
+    return true;
+}
+
+/** The key the app gave this page alone ('' without the shell's copy), for the shell's calls that ask it */
+export function pageToken(): string {
+    return token;
 }
 
 /** stored as now stored (raw; null: removed) into the copy, where there is one and the key is in it (a copy that

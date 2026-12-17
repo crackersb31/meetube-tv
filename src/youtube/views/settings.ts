@@ -64,6 +64,7 @@ import { NOT_PICTURE, TOO_BIG, TOO_LARGE, TOO_LARGE_BY_ADDRESS } from '../ui/pic
 import { PROBLEM, toast } from '../ui/toast.js';
 import { dimShow } from '../ui/dim.js';
 import { screenOff } from '../ui/screen-off.js';
+import { backUp, canBackUp, findBackup, restore, seeFiles } from '../api/backup.js';
 import { LOADING_SIGNS } from '../ui/signs.js';
 import { allLooks, applyLookSoon, applyTheme, customLook, keepCustom, lookApplied, lookOf, lookPart, lookParts, matchingLook, MINE, SAVED,
     savedLooks, setLook, setLookPart, subsLayout, themes, TOPICS, tryLook, tryWholeLook } from '../ui/theme.js';
@@ -1015,6 +1016,40 @@ function updateSetting(): Setting {
             return [{ value: 0, name: newer ? tr('Update to version {1}', newer) : tr('Check for updates'), note: newer ? '' : tr('this is version {1}', appVersion()) }];
         }, function () { return -1; }, function () {
             updateNow(function (text) { toast(text, 'info'); });
+        });
+}
+
+/** About › Back up settings: the settings to a file on the TV and back from the newest one (api/backup.ts); restored, the
+ * app starts again */
+function backupSetting(question: Question, restart: () => void): Setting {
+    var bad = function (text: string): void { toast(text, undefined, PROBLEM); };
+    return pick(tr('Back up settings'), tr('Keeps your settings in a file in the TV\'s Documents folder, for a new TV or the app installed again. Your sign-in and history are not in it'),
+        logoFile(LOGOS[0]), function () {
+            return [{ value: 0, name: tr('Save to a file'), note: '' }, { value: 1, name: tr('Restore from the file'), note: tr('the newest one on this TV') }];
+        }, function () { return -1; }, function (way) {
+            if (way === 0) {
+                backUp(function (text, ok) {
+                    if (ok) {
+                        toast(text, 'info');
+                    } else {
+                        bad(text);
+                    }
+                });
+                return;
+            }
+            findBackup(function (b) {
+                question.open({ title: tr('Restore these settings?'), subtitle: tr('Saved on {1} with version {2}. They replace the settings in use, and the app starts again.', new Date(b.made).toLocaleString(language()), b.version),
+                    picture: '', yes: tr('Restore'), no: tr('Cancel') }, function () {
+                    if (restore(b)) {
+                        restart();
+                    } else {
+                        bad(tr('Not all settings could be restored.'));
+                    }
+                });
+            }, function () {
+                question.open({ title: tr('Look for older backups?'), subtitle: tr('This installation has saved none yet. To find older ones, turn on MeeTube TV in the list on the next screen, then press Back.'),
+                    picture: '', yes: tr('Continue'), no: tr('Cancel') }, seeFiles);
+            }, bad);
         });
 }
 
@@ -2202,7 +2237,8 @@ export class SettingsView implements View {
         var problemsRow = problemsSetting(function () { self.openProblems(); });
         var donateRow = pageSetting(tr('Support MeeTube'), tr('Scan a code with your phone camera'), logoFile(LOGOS[0]), function () { self.openDonate(); },
             tr('Open it'), function () { return 'Buy me a coffee · UPI'; });
-        this.addCategory({ title: tr('About'), settings: hasVersionCheck() ? [about(), donateRow, updateSetting(), versionCheck(), problemsRow] : [about(), donateRow, problemsRow] });
+        this.addCategory({ title: tr('About'), settings: ([about(), donateRow] as Setting[]).concat(hasVersionCheck() ? [updateSetting(), versionCheck()] : [],
+            canBackUp() ? [backupSetting(question, restart)] : [], [problemsRow]) });
         this.drawFocus();
         // A logo that changes while a grid of logos shows (one chosen or removed, the account's picture come in,
         // another account): its tiles and ticks anew, the focus where it was

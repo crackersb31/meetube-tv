@@ -30,6 +30,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.os.Environment;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.speech.RecognitionListener;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
@@ -57,6 +60,7 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -68,6 +72,8 @@ public class MainActivity extends Activity {
     private static final int LISTEN = 1;
     /** requestPermissions' code for the microphone (the device's speech service, listening in the app) */
     private static final int MIC = 2;
+    /** Both codes for Android's question on files (the settings' backup: files) */
+    private static final int FILES = 3;
     /** Google TV's own voice input (else Android asks which app listens) */
     private static final String TV_VOICE = "com.google.android.katniss";
     /** The app's entries on the home screen, one for each logo, are named this and the logo's id (activity aliases
@@ -100,6 +106,8 @@ public class MainActivity extends Activity {
     /** Speech recognition is up over the app (its voice screen, or the microphone's permission asked): the app is not
      * left */
     private boolean listening;
+    /** When the voice screen was last opened (elapsedRealtime) */
+    private long listenedAt;
     /** The device's speech service, listening in the app (listenHere; null: not made yet), whether it listens now, and
      * whether it got as far as listening this time (onReadyForSpeech) */
     private SpeechRecognizer recognizer;
@@ -130,6 +138,11 @@ public class MainActivity extends Activity {
     /** The viewer's Background audio setting (the page says it): a playing video's sound goes on with the app off the
      * screen, the page and the player kept running (the page lets the player go itself where nothing plays) */
     private volatile boolean playOnHome;
+    /** With the sound playing on off the screen (PlayOn runs): looked at every half minute, and the service ended at the
+     * second look with nothing playing (the next video may be on its way at one) */
+    private static final int LOOK_MS = 30000;
+    private int silent;
+    private final Runnable look = this::lookOn;
     /** The part only this app's build has (null: none) */
     private Extra extra;
     /** A YouTube link another app opened the app with, until the page has asked for it (Shell.link) */
@@ -282,6 +295,8 @@ public class MainActivity extends Activity {
         // nor where its sound plays on)
         if (!pipping && !playsOn()) {
             web.onPause();
+        } else if (!pipping) {
+            keepOn();
         }
     }
 
@@ -292,6 +307,7 @@ public class MainActivity extends Activity {
         // (back from whatever was over the app, speech recognition too)
         listening = false;
         leaving = false;
+        letOff();
         web.onResume();
     }
 
@@ -309,6 +325,28 @@ public class MainActivity extends Activity {
     /** A video plays that Background audio keeps on with the app off the screen */
     private boolean playsOn() {
         return playOnHome && extra != null && extra.playing();
+    }
+
+    /** Android told that the app plays on off the screen, so that it lets it (PlayOn) */
+    private void keepOn() {
+        silent = 0;
+        web.removeCallbacks(look);
+        web.postDelayed(look, LOOK_MS);
+        PlayOn.start(this);
+    }
+
+    private void letOff() {
+        web.removeCallbacks(look);
+        PlayOn.stop(this);
+    }
+
+    private void lookOn() {
+        silent = playsOn() ? 0 : silent + 1;
+        if (silent > 1) {
+            letOff();
+        } else {
+            web.postDelayed(look, LOOK_MS);
+        }
     }
 
     /** The video goes on in a small window over what the viewer goes to (Android 8.0 and up, where the device has one) */
@@ -356,7 +394,9 @@ public class MainActivity extends Activity {
         // video whose sound plays on)
         pipping = false;
         boolean on = playsOn();
-        if (!on) {
+        if (on) {
+            keepOn();
+        } else {
             web.onPause();
         }
         // (the home screen's rows of the app's are asked for anew by a job from here on, where it has any: HomeRefresh)
@@ -368,6 +408,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        letOff();
         updater.unregister();
         if (extra != null) {
             extra.destroy();
@@ -384,13 +425,21 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
+        if (request == FILES) {
+            listening = false;
+            // (allowed or not: what the app may see now)
+            filesNow(null, "none");
+            return;
+        }
         if (request != LISTEN) {
             return;
         }
         listening = false;
-        // (the voice screen closed without words, Back on it: the page is told it stopped)
+        // (the voice screen closed without words, Back on it: the page is told it stopped. Closed at once, before
+        // anyone could press Back: a box whose voice screen is an empty shell, the page told it failed; issue #23)
         if (result != RESULT_OK || data == null) {
-            told("end", "");
+            boolean atOnce = SystemClock.elapsedRealtime() - listenedAt < 1000;
+            told(atOnce ? "error" : "end", atOnce ? "the voice screen closed at once" : "");
             return;
         }
         heard(data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS));
@@ -399,6 +448,16 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int request, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(request, permissions, results);
+        if (request == FILES) {
+            listening = false;
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
+                filesNow(toSave, "none");
+            } else {
+                backedUp("denied", "");
+            }
+            toSave = null;
+            return;
+        }
         if (request != MIC) {
             return;
         }
@@ -415,6 +474,45 @@ public class MainActivity extends Activity {
             told("denied", "");
             listenOver(voiceScreen());
         }
+    }
+
+    /** The settings to save, kept while Android asks for the files (null: the newest backup is looked for) */
+    private String toSave;
+
+    /** The settings' backup (Backup): text written, or (null) the newest one read; Android asked first up to its 10 */
+    private void files(String text) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && Build.VERSION.SDK_INT <= Build.VERSION_CODES.Q
+                && checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) != PackageManager.PERMISSION_GRANTED) {
+            toSave = text;
+            // (Android's question over the app: not left)
+            listening = true;
+            requestPermissions(new String[] { Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.READ_EXTERNAL_STORAGE }, FILES);
+        } else {
+            filesNow(text, Backup.hidden() ? "hidden" : "none");
+        }
+    }
+
+    /** As files, with what Android lets the app see; none: what the page is told where there is no backup */
+    private void filesNow(String text, String none) {
+        new Thread(() -> {
+            try {
+                if (text != null) {
+                    backedUp("saved", Backup.save(text));
+                    return;
+                }
+                File newest = Backup.newest();
+                backedUp(newest != null ? "found" : none, newest != null ? Backup.read(newest) : "");
+            } catch (IOException | RuntimeException e) {
+                Log.w("MeeTube", "settings' backup: " + e);
+                backedUp("failed", String.valueOf(e.getMessage()));
+            }
+        }, "backup").start();
+    }
+
+    /** How the backup went, to the page (src/youtube/api/backup.ts) */
+    private void backedUp(String state, String text) {
+        runOnUiThread(() -> web.evaluateJavascript(
+                "window.meetubeBackup&&meetubeBackup(" + JSONObject.quote(state) + "," + JSONObject.quote(text) + ")", null));
     }
 
     /** What was said, to the page (window.meetubeHeard: the first of the recognizer's guesses); nothing heard: the page
@@ -458,6 +556,7 @@ public class MainActivity extends Activity {
             return;
         }
         listening = true;
+        listenedAt = SystemClock.elapsedRealtime();
         startActivityForResult(screen, LISTEN);
     }
 
@@ -1074,9 +1173,12 @@ public class MainActivity extends Activity {
 
     /** Whether a decoder's video capabilities take a picture of this size at this frame rate (0: any); an upright
      * picture also as the same one lying: decoders name their sizes lying, 1920x1088 at most on many, and play
-     * 1080x1920 all the same; Android's own player asks them so too */
+     * 1080x1920 all the same; Android's own player asks them so too. Not before Android 9: a TCL with Android 8.0
+     * restarted whole a few seconds into Shorts (issue #30), and a decoder of that age that does not name the upright
+     * size is taken at its word (a smaller copy plays) */
     private static boolean takes(MediaCodecInfo.VideoCapabilities caps, int width, int height, double fps, boolean lenient) {
-        return caps != null && (sized(caps, width, height, fps, lenient) || height > width && sized(caps, height, width, fps, lenient));
+        return caps != null && (sized(caps, width, height, fps, lenient) || height > width
+                && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && sized(caps, height, width, fps, lenient));
     }
 
     /** The profiles a decoder must name to play YouTube's HDR in this codec and range (eotf: smpte2084, PQ, HDR10;
@@ -1246,6 +1348,39 @@ public class MainActivity extends Activity {
             updater.start(url);
         }
 
+        /** The settings in a file (src/core/platform.ts), for the page that has the copy's key alone */
+        @JavascriptInterface
+        public void backup(String text, String token) {
+            if (copyKey.equals(token) && text != null) {
+                runOnUiThread(() -> files(text));
+            }
+        }
+
+        @JavascriptInterface
+        public void findBackup(String token) {
+            if (copyKey.equals(token)) {
+                runOnUiThread(() -> files(null));
+            }
+        }
+
+        @JavascriptInterface
+        public void seeFiles(String token) {
+            if (!copyKey.equals(token) || Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                return;
+            }
+            runOnUiThread(() -> {
+                try {
+                    listening = true;
+                    startActivityForResult(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                            Uri.parse("package:" + getPackageName())), FILES);
+                } catch (RuntimeException e) {
+                    // (a TV without that screen)
+                    listening = false;
+                    backedUp("none", "");
+                }
+            });
+        }
+
         /** The YouTube link the app was opened with, once ("" when none or given already) */
         @JavascriptInterface
         public String link() {
@@ -1403,7 +1538,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean decodes(String codec, int width, int height, double fps) {
             String type = videoType(codec);
-            return decoder(type, type.equals("video/av01") || Math.min(width, height) > SOFTWARE_LINES, new int[0], width, height, fps, false);
+            // (an upright picture before Android 9, as takes: asked of the hardware where the device has one for the
+            // codec, the player's own choice; Android's software decoder takes any size and would say yes for it)
+            boolean old = height > width && Build.VERSION.SDK_INT < Build.VERSION_CODES.P && decoder(type, true, new int[0], 640, 360, 0, false);
+            return decoder(type, old || type.equals("video/av01") || Math.min(width, height) > SOFTWARE_LINES, new int[0], width, height, fps, false);
         }
 
         /** The HDR ranges the screen shows in its mode now (src/core/platform.ts hdrTypes): hdr10, hlg, hdr10+, dv,

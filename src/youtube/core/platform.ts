@@ -78,6 +78,13 @@ export interface AndroidShell {
      * empty. Missing in shells built before it */
     keep?(key: string, value: string | null, token: string): void;
     kept?(token: string): string;
+    /** The settings in a file of the device's (api/backup.ts): text written as a new backup, the newest one looked for,
+     * Android's screen that lets the app see all files and then the newest looked for; each with the page's key, as keep.
+     * How it went to window.meetubeBackup(state, text): 'saved' (where), 'found' (its text), 'none', 'hidden' (there may
+     * be some the app may not see), 'denied', 'failed' (why). Missing in shells built before it */
+    backup?(text: string, token: string): void;
+    findBackup?(token: string): void;
+    seeFiles?(token: string): void;
     /** The buttons the remote's codes and the web view's do not name that reach the page: while asking (a shortcut's
      * button is asked for: Settings › Shortcuts) every one but the system's own, else those of codes (those with a
      * shortcut, commas between), as api/shortcuts.ts ANDROID_KEY + its Android key code, or SCAN_KEY + its scan code

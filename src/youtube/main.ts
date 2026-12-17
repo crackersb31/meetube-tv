@@ -2798,6 +2798,11 @@ function route(code: number): boolean {
     if (!tv.busy && runShortcut(code)) {
         return true;
     }
+    // The remote's voice key (Android TV), from a video too: it closes, as with a go-to shortcut
+    if (code === KEY.VOICE && !tv.busy) {
+        leaveFor(voiceSearch, '');
+        return true;
+    }
     // While a video shows, its player gets the keys; while YouTube's player is still starting, Back cancels it
     if (own.busy) {
         return own.onKey(code);
@@ -2809,11 +2814,6 @@ function route(code: number): boolean {
         } else if (tv.shown) {
             tv.key(code);
         }
-        return true;
-    }
-    // The remote's voice key (Android TV)
-    if (code === KEY.VOICE) {
-        voiceSearch();
         return true;
     }
     if (menuFocused) {
@@ -2916,6 +2916,8 @@ function goTo(s: Shortcut): void {
         leaveFor(function () { openPage({ browseId: page }); }, s.action);
     } else if (parts[0] === 'section') {
         leaveFor(function () { switchSection(way); }, '');
+    } else if (s.action === 'voice') {
+        leaveFor(voiceSearch, '');
     } else if (s.action === 'accounts') {
         leaveFor(openAccounts, '');
     } else if (parts[0] === 'playlist') {

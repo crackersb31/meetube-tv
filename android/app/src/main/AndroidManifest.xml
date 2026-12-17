@@ -30,6 +30,16 @@
          scheduler): the job is kept across a restart of the device only with this, which Android grants at install.
          The app itself is started by nothing at the restart -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Background audio with another app in front (PlayOn): Android keeps the app running only for a service that says
+         it plays -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- The settings in a file in Documents (Backup), asked for only as the viewer saves or restores them: up to Android
+         10 the storage permission; from 11 writing takes none, and all files are asked for only to find a backup an
+         earlier installation wrote -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <queries>
         <intent>
@@ -51,6 +61,7 @@
         android:banner="@drawable/banner"
         android:theme="@style/MeeTube"
         android:allowBackup="false"
+        android:requestLegacyExternalStorage="true"
         android:usesCleartextTraffic="false"
         android:enableOnBackInvokedCallback="false">
 
@@ -299,5 +310,10 @@
             android:name=".HomeRefresh"
             android:exported="true"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service
+            android:name=".PlayOn"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback"
+            android:stopWithTask="true" />
     </application>
 </manifest>

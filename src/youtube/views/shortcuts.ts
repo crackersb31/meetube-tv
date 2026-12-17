@@ -148,6 +148,7 @@ function catalog(sections: Section[]): Entry[] {
         go('refresh', tr('Refresh'), tr('Fetches the screen you are on anew from YouTube: Home, Subscriptions, Library, a channel or a page of videos.')),
         go('filters', tr('Filters on/off'), tr('Turns all of Settings › Filters off until the app starts again, or on again; the screen you are on shows at once what they hide.')),
         go('shorts', tr('Shorts on/off'), tr('Hides Shorts everywhere, or shows them again as Settings › Filters › Shorts had them; the screen you are on shows it at once.')),
+        go('voice', tr('Voice search'), tr('Search listens at once, for a remote whose microphone button does nothing here. From a video, the video closes first.')),
         go('accounts', tr('Switch account'), tr('"Who\'s watching?": your accounts.')),
         entry('head', '', tr('In the player'), ''),
         player('chat', tr('Live chat on/off'), tr('Shows or hides a live stream\'s chat.')),
