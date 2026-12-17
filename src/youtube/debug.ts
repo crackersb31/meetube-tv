@@ -73,7 +73,8 @@ export function debugHooks(app: DebugApp): void {
     // fakeNet(mode): the player's requests from now on answered as a failing line or YouTube would (core/fake-net.ts):
     // 'offline' (no answer for media, streams and the line's probe), 'youtube' (media and streams HTTP 503, the probe
     // asked for real), '403' (the same with HTTP 403), 'refuse' (the streams refused as for a video only YouTube's
-    // player plays); '' (or anything else): all real again. Returns the mode set
+    // player plays), 'bot' (the guest's streams refused as YouTube's bot check refuses them, the account's real:
+    // tools/tv-bench/lab/bot_check.mjs); '' (or anything else): all real again. Returns the mode set
     debug.fakeNet = fakeNet;
     // fakeCut(s): the guest's media requests for bytes from s seconds into a video on answered HTTP 403 from now on, as
     // a viewer's line was refused past about a minute (core/fake-net.ts; none or -1: all real again). Returns the point

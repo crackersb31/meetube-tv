@@ -5,6 +5,9 @@
 # The list decides speed only: what is missing here is read with the rest of the script the moment it is
 # called, and the app says so in its Error log (src/youtube/core/rest.ts).
 # Named by starts that had to read the rest early (start_use.mjs also): youtube/main.js#readyFocused youtube/views/videos.js#sameStart
+# Named by hand, 2026-12-16 (the recordings were made in English): what the translation module runs as it is read in
+# every language (rightToLeft, rightToLeftRules), in another language than English (readJson: its table) and in one
+# written right to left (markFromTheRight, fromTheRight); tests/youtube-i18n.test.mjs holds them here.
 youtube/api/accounts.js#keptProfiles
 youtube/api/accounts.js#seen
 youtube/api/aes.js#aesCtr
@@ -280,8 +283,13 @@ youtube/core/http.js#getJson
 youtube/core/http.js#parse
 youtube/core/http.js#query
 youtube/core/http.js#send
+youtube/core/i18n.js#fromTheRight
 youtube/core/i18n.js#known
 youtube/core/i18n.js#language
+youtube/core/i18n.js#markFromTheRight
+youtube/core/i18n.js#readJson
+youtube/core/i18n.js#rightToLeft
+youtube/core/i18n.js#rightToLeftRules
 youtube/core/i18n.js#tr
 youtube/core/keys.js#down
 youtube/core/keys.js#initKeys

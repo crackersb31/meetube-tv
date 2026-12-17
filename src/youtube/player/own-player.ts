@@ -19,7 +19,7 @@
 // Shorts screen (shorts.ts, playShorts): upright in their box, the screen
 // taking the keys, each Short a start as any video's.
 
-import { afterFrame, fitImg, h, LAYOUT_HEIGHT, LAYOUT_WIDTH, setPicture, setShown, toggleClass } from '../core/dom.js';
+import { afterFrame, Box, fitImg, h, layoutBox, LAYOUT_HEIGHT, LAYOUT_WIDTH, setPicture, setShown, toggleClass } from '../core/dom.js';
 import { tr } from '../core/i18n.js';
 import { KEY, KEYS_GAP } from '../core/keys.js';
 import { dragsPointer, onPointerMove, takesPointer, Taken as Clicked } from '../core/pointer.js';
@@ -46,7 +46,7 @@ import { holdScript, keepsScript } from '../api/player-script.js';
 import { Replays, replays } from '../api/replays.js';
 import { Segment, segmentAt, segmentName, segments, skippedText } from '../api/sponsorblock.js';
 import { WatchReport } from '../api/stats.js';
-import { aboutTheVideo, botRefused, refusal, onlyYouTubePlays, protectedOnly, askAnew, Drm, setLineDown, Asking, audioOf, AudioTrack, copyIn, boostFor, signedInFirst, soundFailed, SOUNDS, someoneSignedIn, soundSignedIn, soundName, soundOf, stereoSound, stableFor, linesFor, linesOf, reachOf, readAs, Caption, captionIn, captionList, codecName, hdrOf, learnMethod, forgetGuestStreams, forgetOtherStreams, forgetStreams, Format, guestCut, guestCutAt, guestCutPassed, guestCutSeen, kindOf, noneCanPlay, NoStreams, patient, pickFormat, playableStreams, preferred, hdrFailed, av1Told, onAv1Try, keeps, reread, reasonInLanguage, Sabr, sabrStreams, shortList, shortOf, streamsNow, startTrack, Storyboard, storyboardFrame, streamsBy, Streams, streamsFailure, stuckFor, switchedToSabr, unanswered, Upcoming, RATE_DROPS, RATE_SURE, RATE_UNTRIED, rateDoubt, rateTried, shortsCodec } from '../api/streams.js';
+import { aboutTheVideo, botRefused, refusal, onlyYouTubePlays, protectedOnly, startedAhead, askAnew, Drm, setLineDown, Asking, audioOf, AudioTrack, copyIn, boostFor, signedInFirst, soundFailed, SOUNDS, someoneSignedIn, soundSignedIn, soundName, soundOf, stereoSound, stableFor, linesFor, linesOf, reachOf, readAs, Caption, captionIn, captionList, codecName, hdrOf, learnMethod, forgetGuestStreams, forgetOtherStreams, forgetStreams, Format, guestCut, guestCutAt, guestCutPassed, guestCutSeen, kindOf, noneCanPlay, NoStreams, patient, pickFormat, playableStreams, preferred, hdrFailed, av1Told, onAv1Try, keeps, reread, reasonInLanguage, Sabr, sabrStreams, shortList, shortOf, streamsNow, startTrack, Storyboard, storyboardFrame, streamsBy, Streams, streamsFailure, stuckFor, switchedToSabr, unanswered, Upcoming, RATE_DROPS, RATE_SURE, RATE_UNTRIED, rateDoubt, rateTried, shortsCodec } from '../api/streams.js';
 import { watchLaterAdd } from '../api/menu.js';
 import { channelPicture, run, watchInfo, WatchInfo } from '../api/watch.js';
 import { FillLoader, GLIDE_EASE } from '../ui/fill-loader.js';
@@ -1221,7 +1221,7 @@ export class OwnPlayer {
                 return null;
             }
             // (measured once: a drag's moves only write)
-            var r = b.getBoundingClientRect();
+            var r = layoutBox(b);
             var to = function (at: number): void {
                 var w = self.window();
                 self.aim(w.from + (r.width > 0 ? Math.max(0, Math.min(1, (at - r.left) / r.width)) : 0) * (w.to - w.from), -1);
@@ -1405,7 +1405,7 @@ export class OwnPlayer {
     /** Preview id in this player's video at rect (the tile's picture box) from (s), with or without sound, looking as
      * look says. target: the player's format (same codec, so a take-over switches in place); stopped: called at its end
      * or on failure; picture: the tile's (over the video until it moves). Ignored while a video is active. */
-    peekStart(id: string, s: Streams, video: Format, target: Format, audio: AudioTrack, from: number, rect: ClientRect, sound: boolean, stopped: (ended: boolean) => void,
+    peekStart(id: string, s: Streams, video: Format, target: Format, audio: AudioTrack, from: number, rect: Box, sound: boolean, stopped: (ended: boolean) => void,
         look: PeekLook, picture?: string): void {
         if (this.want) {
             return;
@@ -1441,7 +1441,7 @@ export class OwnPlayer {
     /** The closed video kept loaded (id) plays on as a preview at rect from where it was closed, at its quality (a
      * playlist's frame after Back); it stays the video to resume (OK takes the preview over with its choices: comeBack);
      * false: not kept */
-    peekKept(id: string, rect: ClientRect, sound: boolean, stopped: (ended: boolean) => void, look: PeekLook): boolean {
+    peekKept(id: string, rect: Box, sound: boolean, stopped: (ended: boolean) => void, look: PeekLook): boolean {
         var kept = !this.want && this.primed && this.primed.kind === 'left' && this.primed.id === id ? this.primed : null;
         if (!kept) {
             return false;
@@ -1456,7 +1456,7 @@ export class OwnPlayer {
     }
 
     /** Shows the preview at rect, with or without sound (stopped: as peekStart), its picture over it until it moves */
-    private peekShow(rect: ClientRect, sound: boolean, stopped: (ended: boolean) => void, look: PeekLook, picture: string): void {
+    private peekShow(rect: Box, sound: boolean, stopped: (ended: boolean) => void, look: PeekLook, picture: string): void {
         this.peekEnded = stopped;
         // Fill the tile like its picture: a video wider or taller than 16:9 is cropped (no black bars) by clipping the
         // player's box to the tile (the TV's video layer ignores the <video> element's own clipping)
@@ -3746,6 +3746,8 @@ export class OwnPlayer {
         clearTimeout(this.startTimer);
         this.step('streams');
         this.streams = s;
+        // (asked ahead of this start, a guest's way refused by the bot check then: learned now that the video is played)
+        startedAhead(s);
         // (the script held or let go by this video's way, as at a start: playFormat is not come through here)
         this.holdsScript();
         this.audioTrack = taken.audio;

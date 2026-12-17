@@ -6,7 +6,8 @@
 // Sentences.java, https://github.com/cygnusx-1-org/electriceel, MIT License, Copyright (c) 2020-present yuliskov) and
 // of what it reads the file through: Electric Eel's modified ExoPlayer 2.10 WebVTT decoder (WebvttDecoder,
 // WebvttCueParser, WebvttSubtitle: a word's time kept from the <00:00:01.234> tags as WordTimeSpan, cues capped at
-// 10 s, a copy of a cue drawn the same way shown once, ExoPlayer is Apache 2.0). Its rules and numbers are kept as they
+// 10 s, a copy of a cue drawn the same way shown once; ExoPlayer: Apache License 2.0, Copyright (C) 2016 The Android
+// Open Source Project; both licences' texts in apps/meetube/ported/). Its rules and numbers are kept as they
 // are there, the times in whole microseconds as there (Java's long, its integer divisions), so the same file gives the
 // same sentences at the same times: checked against Electric Eel's own code run on the same files (2026-12-16: every
 // text, start and end the same for three of YouTube's files and 20,000 made-up ones; what it made of 47 is kept in

@@ -33,6 +33,7 @@ export interface PreviewWay extends PeekLook {
 
 import { codecKind, firstStreams, Format, hdrOf, kindOf, Streams } from '../api/streams.js';
 import { OwnPlayer, PeekLook, startOf } from './own-player.js';
+import { layoutBox } from '../core/dom.js';
 import { android } from '../core/platform.js';
 import { pictureKind, replacesPipeline } from './pipeline.js';
 
@@ -133,7 +134,7 @@ export class TilePreview {
             }
         };
         if (how.resume) {
-            var rect = frame.getBoundingClientRect();
+            var rect = layoutBox(frame);
             if (rect.width && rect.height && this.player.peekKept(id, rect, sound, stopped, how)) {
                 this.id = id;
                 this.playsWhole = !!how.whole;
@@ -157,7 +158,7 @@ export class TilePreview {
             }
             var begin = function (): void {
                 // (still wanted and in the page: the wait may have passed meanwhile)
-                var at = frame.getBoundingClientRect();
+                var at = layoutBox(frame);
                 if (gen !== self.gen || !format || !chosen || !at.width || !at.height || !document.body.contains(frame)) {
                     return;
                 }

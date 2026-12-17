@@ -16,7 +16,7 @@
 // What it borrows from the app's modules is bundled into it a second time, so only what holds no state of its own:
 // tests/youtube-android-native.test.mjs lists the modules it may take from.
 
-import { LAYOUT_HEIGHT, LAYOUT_WIDTH, outsideBox, SHORTS_ROUND, toggleClass } from '../core/dom.js';
+import { layoutBox, LAYOUT_HEIGHT, LAYOUT_WIDTH, outsideBox, SHORTS_ROUND, toggleClass } from '../core/dom.js';
 import { Format, kindOf, Live, Sabr, Streams } from '../api/streams.js';
 import { jumpTarget, Licence, LivePlays, NativeHook, sameFormat } from '../player/engine.js';
 import { NATIVE_FAILED, NATIVE_OFF, note } from '../player/play-log.js';
@@ -269,7 +269,7 @@ function cut(box: number[] | null, player: HTMLElement): void {
             if (el === player || player.contains(el)) {
                 under = true;
             } else if (under && el !== sheet && el !== canvas && el !== document.body && el !== root && el.id !== 'app') {
-                var r = el.getBoundingClientRect();
+                var r = layoutBox(el);
                 var look = getComputedStyle(el);
                 var draws = el.tagName === 'IMG' || el.tagName === 'CANVAS' || look.backgroundImage !== 'none' ||
                     !/^(transparent|rgba\(\d+, \d+, \d+, 0\))$/.test(look.backgroundColor);

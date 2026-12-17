@@ -1449,5 +1449,9 @@
   "Button": "زر",
   "the Mini player button in the video's controls": "زر المشغل المصغّر في عناصر التحكم بالفيديو",
   "Button and Back": "الزر والرجوع",
-  "Back in a playing video opens it too": "زر الرجوع أثناء تشغيل الفيديو يفتحه أيضًا"
+  "Back in a playing video opens it too": "زر الرجوع أثناء تشغيل الفيديو يفتحه أيضًا",
+  "Sentence by sentence": "جملة بجملة",
+  "Each whole sentence shows as its first word is said, until the next one starts": "تظهر كل جملة كاملة عند نطق أول كلمة فيها، وتبقى حتى تبدأ الجملة التالية",
+  "MeeTube TV {1} is out": "MeeTube TV {1} متوفر",
+  "Later": "لاحقًا"
 }

@@ -296,7 +296,7 @@ export function imagesInSight(root: HTMLElement): Element[] {
         if (!img.getAttribute('src')) {
             return false;
         }
-        var r = img.getBoundingClientRect();
+        var r = layoutBox(img);
         return r.width > 0 && r.height > 0 && r.right > 0 && r.bottom > 0 && r.left < LAYOUT_WIDTH && r.top < LAYOUT_HEIGHT;
     });
 }
@@ -426,6 +426,33 @@ export function outsideBox(width: number, height: number, l: number, t: number, 
     // element through along the edge)
     var o = 16;
     return 'polygon(evenodd, ' + at(-o, -o) + ', ' + at(width + o, -o) + ', ' + at(width + o, height + o) + ', ' + at(-o, height + o) + ', ' + at(-o, -o) + ', ' + hole.join(', ') + ')';
+}
+
+/** An element's box on screen, in the layout's units (left and top from the screen's) */
+export interface Box {
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+    width: number;
+    height: number;
+}
+
+/** Where el is on screen, in the layout's units (as its tiles' numbers and the styles' px; never
+ * getBoundingClientRect itself: tests/youtube-layout-box.test.mjs). An engine from Chrome 128 on gives a zoomed
+ * page's boxes in the window's units (the standard CSS zoom) and tells an element's zoom (currentCSSZoom); the
+ * older ones give them in the layout's and tell none. Taken for the layout's there, a tile's preview stood 1.5 times
+ * as far out and as large on a 4K TV with webOS 26 (issue 37), a press on the progress bar aimed beside the pointer
+ * and the pictures in the screen's right and lower third counted as out of sight. The engine's own box where the
+ * page is not zoomed, or the engine is an older one: nothing made */
+export function layoutBox(el: Element): Box {
+    var box = el.getBoundingClientRect();
+    var zoom = (el as { currentCSSZoom?: number }).currentCSSZoom;
+    if (!zoom || zoom === 1) {
+        return box;
+    }
+    return { left: box.left / zoom, top: box.top / zoom, right: box.right / zoom, bottom: box.bottom / zoom, width: box.width / zoom,
+        height: box.height / zoom };
 }
 
 /** Images are requested at this factor so they stay sharp */

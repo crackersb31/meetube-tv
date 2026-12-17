@@ -17,7 +17,7 @@
 // producer client (IOS): a guest's at once, after the account's way where
 // one is signed in.
 
-import { fakedStreams } from '../core/fake-net.js';
+import { fakedPlayer, fakedStreams } from '../core/fake-net.js';
 import { ABORTED, abortSent, getText, HttpError, query } from '../core/http.js';
 import { keySystemFor, keySystemOf, keysPrefixed, prefixedHere, standardHere } from './key-system.js';
 import { language, tr } from '../core/i18n.js';
@@ -27,7 +27,7 @@ import { forget, load, save } from '../core/store.js';
 import { clock24, dayMonth } from '../core/time.js';
 import { Ended, first, paramBytes, picture, text } from './feed.js';
 import { chineseScript, languageOrder, subtitleLanguages, trackName } from './languages.js';
-import { accountInUse, prefs } from './prefs.js';
+import { prefs } from './prefs.js';
 import { forgetScript, PlayerScript, playerScript, playerSts, scriptAtHand } from './player-script.js';
 import { SabrClient } from './sabr.js';
 import { pace, pacedVideos } from '../player/pace.js';
@@ -198,6 +198,10 @@ export interface Streams {
     hasUpscaled: boolean;
     /** The other method failed for this video (playableStreams): no point retrying it */
     only?: boolean;
+    /** The bot check, not known then, refused a guest's way as these, the account's, were asked ahead of a start
+     * (playableStreams learned): it is learned by the start that takes them over (startedAhead). came: how many
+     * guest's streams had come by then (guestCame) */
+    refusedAhead?: { came: number } | null;
     /** Where its request's time went, step by step, for the play log of the start that plays it (own-player.ts load,
      * which notes it once: what a start waited for before its first media request). Not noted as it comes: the
      * streams of every tile the focus rests on are asked ahead, a line each in a log that keeps 150 */
@@ -350,9 +354,13 @@ var kept: { id: string; sabr: boolean; at: number; streams: Promise<Streams>; go
  * refusal names too: the iOS client is left (iosLeft), not asked */
 export function streams(id: string, fresh?: boolean, how?: 'ios' | 'lookup'): Promise<Streams> {
     // (while the bot check is known, the ask that finds out whether it still holds is one request, with a new
-    // visitor id at once: not the refusal first and then that)
+    // visitor id at once: not the refusal first and then that. Once a guest's streams came under it (botPassed) the
+    // visitor id that got them is asked with, as ever: not a new one for every request)
     var lookup = how === 'lookup';
-    return keep(id, false, function () { return ask(id, !!botKnown(), how === 'ios' || learnedNow(iosOnly, id), lookup); }, fresh, lookup);
+    return keep(id, false, function () {
+        var b = botKnown();
+        return ask(id, !!b && !b.passed, how === 'ios' || learnedNow(iosOnly, id), lookup);
+    }, fresh, lookup);
 }
 
 /** A video's streams as the account (askSigned; cached like streams; reloadToken: a reload's); rejects with NoStreams */
@@ -401,10 +409,6 @@ export function streamsBy(id: string, sabr: boolean, token: string, fresh?: bool
  * then the Settings choice again (0: nothing learned). A refusal by the bot check ends it (botRefusedNow) */
 var learnedUntil = 0;
 var LEARNED_MS = 30 * 60 * 1000;
-/** The account's way failed for a reason not the video's (nobody signed in any more, a sign-in that cannot be
- * renewed, its script) and has not answered since: a guest's refusal met with an account in use is not learned for
- * it (ask), or every tile's rest would pay the account's failed request and learn the check and forget it again */
-var signedFailed = false;
 /** The account's streams played where the guest's had failed (the player's ladder switched methods and started the
  * video anew by them): the last such video and when. A second video so within SWITCHED_MS makes the account's first
  * for every video for LEARNED_MS (sabrUntil; 0: not), on a TV where a guest's playback keeps failing; one passing
@@ -431,16 +435,30 @@ var sabrUntil = 0;
 var BOT_MS = 10 * 60 * 1000;
 var BOT_MOST_MS = 60 * 60 * 1000;
 /** The bot check as the guest path last met it: when it refused, for how long SABR goes first after that (0: the
- * guest path is asked at the next start), and the addresses it refused at (from: each as a number made of it, the
- * last FROM of them; none in a state kept before 2026-11-30). null: not known to be on; undefined: not read yet. Kept,
+ * guest path is asked at the next start), the addresses it refused at (from: each as a number made of it, the
+ * last FROM of them; none in a state kept before 2026-11-30), and how many guest's streams in a row have come since
+ * (passed; none: the wait is not over, or nothing was asked since). null: not known; undefined: not read yet. Kept,
  * as the TV's own (the check is its address's, whoever watches): a start of the app under it goes by SABR at once, and
  * its wait goes on growing */
 var BOT_KEY = 'youtube.botCheck';
 var FROM = 4;
+/** A known check is forgotten once this many guest's streams in a row have come (botPassed). One alone does not end
+ * it: a check that stands lets some videos through (the TV, 2026-12-11: one came at a start, and with the check
+ * forgotten every tile's rest after it was refused twice and showed no preview until a video was opened). Up to
+ * 0.1.402 that was mended at the other end, a first refusal learned wherever an account in use met it, a tile's rest
+ * and a tile's length too: one stray refusal then put every start by SABR for 10 minutes and more, on a line the
+ * check does not stand on (issue #40, an Android box: 4K starts of 3-4 s where they took 1 s). A first refusal is
+ * learned by a start that SABR then plays, as before 0.1.401 (learnMethod); the check once known is found on again by
+ * whatever meets it (ask) */
+var PASSES = 3;
+/** How many guest's streams came in this run of the app (ask): a refusal held for a later start (refusedAhead) is an
+ * old one once another came after it */
+var guestCame = 0;
 interface BotCheck {
     at: number;
     wait: number;
     from?: number[];
+    passed?: number;
 }
 var bot: BotCheck | null | undefined;
 /** The address YouTube sees this TV at, as the last signed-in reply's stream URL named it (addressOf; 0: none yet) */
@@ -524,12 +542,48 @@ function botRefusedNow(): void {
         'status LOGIN_REQUIRED · bot check · wait ' + bot.wait + ' ms · refused at ' + (bot.from || []).length + ' address(es)');
 }
 
-/** The guest path's streams came, or SABR going first for the check failed: it is no reason for SABR first any more */
+/** A start took over streams asked ahead of it (own-player.ts adopt: a tile's preview or its video loaded ahead, Up
+ * next's): the bot check's refusal of a guest's way met as they were asked (refusedAhead) is learned now, by a video
+ * that plays by the account's streams for it. Not an old one: where a guest's streams came since (a preview may
+ * play for minutes; the check lets a guest in again, or the refusal was a stray one), nor where the check was learned
+ * meanwhile (it is kept by its own rules from then) */
+export function startedAhead(s: Streams): void {
+    var held = s.refusedAhead;
+    if (held) {
+        s.refusedAhead = null;
+        if (!botKnown() && held.came === guestCame) {
+            botRefusedNow();
+        }
+    }
+}
+
+/** The check is forgotten: PASSES guest's streams in a row came (botPassed), or SABR going first for it failed (it
+ * is no reason for SABR first then) */
 export function botGone(): void {
     if (botKnown()) {
         bot = null;
         forget(BOT_KEY);
         problem('info', 'streams', 'YouTube\'s bot check is no longer taken to be on: a guest\'s requests are made as ever');
+    }
+}
+
+/** A guest's streams came. Under a known check its wait is over (the guest path first again, asked as ever: streams)
+ * but it stays known, so the refusal that follows where it still stands is learned by whatever meets it, a tile's
+ * rest too; after PASSES of them in a row it is forgotten */
+function botPassed(): void {
+    var b = botKnown();
+    if (!b) {
+        return;
+    }
+    var passed = (b.passed || 0) + 1;
+    if (passed >= PASSES) {
+        botGone();
+        return;
+    }
+    bot = { at: b.at, wait: 0, from: b.from, passed: passed };
+    save(BOT_KEY, bot);
+    if (passed === 1) {
+        problem('info', 'streams', 'a guest\'s request got past YouTube\'s bot check: a guest\'s first again; the check stays known until ' + PASSES + ' in a row have');
     }
 }
 
@@ -642,8 +696,9 @@ export function routeState(): string[] {
     var b = botKnown();
     if (b) {
         var left = b.at + b.wait - now;
-        state.push('YouTube\'s bot check refused a guest\'s request here on ' + dayMonth(b.at) + ' ' + clock24(b.at) + ': one is tried again ' +
-            (left > 0 && now >= b.at ? 'in ' + Math.ceil(left / 60000) + ' min' : 'at the next start'));
+        state.push('YouTube\'s bot check refused a guest\'s request here on ' + dayMonth(b.at) + ' ' + clock24(b.at) + ': ' +
+            (b.passed ? b.passed + ' of a guest\'s requests got past it since: it stays known until ' + PASSES + ' in a row have' :
+                'one is tried again ' + (left > 0 && now >= b.at ? 'in ' + Math.ceil(left / 60000) + ' min' : 'at the next start')));
     }
     if (now < learnedUntil) {
         state.push('the account\'s streams failed where a guest\'s played: a guest\'s first for ' + Math.ceil((learnedUntil - now) / 60000) + ' more min');
@@ -994,6 +1049,22 @@ export function playableStreams(id: string, sabrFirst: boolean, asking?: Asking)
         var ask = function (fresh: boolean): Promise<Streams> { return streamsBy(id, viaSabr, '', fresh); };
         return asking ? patient(ask, function () { return asking(viaSabr, true); }, stuckFor(viaSabr)) : ask(false);
     };
+    // s as its method's alone (onlyBy), and what the other method's failure teaches (learnMethod). The bot check's first
+    // refusal only where a video is started: by the viewer waiting here, or, asked ahead of a start (a tile's rest,
+    // Up next's video prepared), by the start that takes these streams over (refusedAhead, startedAhead). Met ahead
+    // and never played, a stray refusal would put every start after it on the account's streams for the check's
+    // wait, and where those come copy-protected, on their slower start. A check known is learned again wherever it
+    // is met, by the request itself (ask)
+    // (came: guestCame as the failure came, which for a guest's way asked first is before the account's request)
+    var learned = function (viaSabr: boolean, e: NoStreams, s: Streams, came: number): Streams {
+        var only = onlyBy(s);
+        if (asking || !(viaSabr && botRefused(e))) {
+            learnMethod(viaSabr, e, id);
+        } else if (!botKnown()) {
+            only.refusedAhead = { came: came };
+        }
+        return only;
+    };
     return by(sabr).then(function (s) {
         if (signedIn) {
             return onlyBy(s);
@@ -1003,20 +1074,14 @@ export function playableStreams(id: string, sabrFirst: boolean, asking?: Asking)
         // (fuller); not while the bot check is known to refuse them)
         if (s.drm && !botOn() && !(asking && !asking(false, false))) {
             // (the guest's not marked as the only way: the account's played here, and the ladder may go back to them;
-            // a refusal learned as the live branch's is)
-            return by(false).then(function (guest) { return fuller(guest, s); }, function (e: NoStreams) {
-                learnMethod(true, e, id);
-                return onlyBy(s);
-            });
+            // what its refusal teaches: learned)
+            return by(false).then(function (guest) { return fuller(guest, s); }, function (e: NoStreams) { return learned(true, e, s, guestCame); });
         }
         // A live stream by SABR first: the guest's where YouTube gives it (guestLiveToo: as before SABR played one,
         // when it answered "no SABR stream" and the guest path was asked), the account's kept for where it is
-        // refused, which is learned as any refusal of the guest path; not once the viewer has gone
+        // refused (what that teaches: learned); not once the viewer has gone
         if (guestLiveToo(s, sabr) && !(asking && !asking(false, false))) {
-            return by(false).then(null, function (e: NoStreams) {
-                learnMethod(true, e, id);
-                return onlyBy(s);
-            });
+            return by(false).then(null, function (e: NoStreams) { return learned(true, e, s, guestCame); });
         }
         // Short of what the video has for this device (Streams.short): the other method's list, taken where it has
         // a higher format the device plays (one request more, for such a video alone; not once the viewer has gone)
@@ -1032,6 +1097,7 @@ export function playableStreams(id: string, sabrFirst: boolean, asking?: Asking)
             throw e;
         }
         var kept = protectedOnly(e);
+        var came = guestCame;
         // (nor a guest's, ahead of a start, for a video the account got copy-protected while the bot check is known
         // to refuse a guest here: a request for a refusal, twice over, at every tile the focus rests on. A viewer's
         // start asks it: the check lets some videos through)
@@ -1043,7 +1109,6 @@ export function playableStreams(id: string, sabrFirst: boolean, asking?: Asking)
         // that came copy-protected: the account's way answered, and the check is as known as before)
         if (sabr && !aboutTheVideo(e) && !kept) {
             botGone();
-            signedFailed = true;
         }
         return by(!sabr).then(function (s) {
             // (the iOS client's, as a video VISIONOS refused and the iOS client played lately is asked of it at once:
@@ -1057,14 +1122,13 @@ export function playableStreams(id: string, sabrFirst: boolean, asking?: Asking)
             // plays is not this place's to say: a tile's rest asks here too)
             problem(aboutTheVideo(e) ? 'info' : 'warn', 'streams', id + ': ' + (sabr ? 'the account\'s streams' : 'a guest\'s streams') + ' did not come (' + refusal(e) + '): ' +
                 (sabr ? 'a guest\'s' : 'the account\'s') + ' came', rawOf(e));
-            learnMethod(!sabr, e, id);
-            return onlyBy(s);
+            return learned(!sabr, e, s, came);
         }, function (other: NoStreams) {
             // (the account's way, asked second, failed for a reason not the video's: as where it went first, above;
-            // else a check this start's guest refusal taught would send the next tile to it first, to fail again)
+            // else a known check this start's guest refusal found on again would send the next tile to it first, to
+            // fail again)
             if (!sabr && !aboutTheVideo(other) && !protectedOnly(other)) {
                 botGone();
-                signedFailed = true;
             }
             // (made for kids: refused to the guest's client, and the account's way failed too, its key or its sign-in:
             // the iOS client's, patiently as each way, fresh: not a guest's ask on its way, a preload's, which VISIONOS
@@ -1633,7 +1697,6 @@ function askSigned(id: string, reloadToken: string, restarted?: boolean): Promis
                     throw failed;
                 });
             }
-            signedFailed = false;
             if (signed.sign && reply.playbackTracking) {
                 tracked = [{ id: id, at: Date.now(), token: signed.sign.token, tracking: reply.playbackTracking, cpn: signed.cpn }]
                     .concat(tracked.filter(function (one) { return one.id !== id; })).slice(0, TRACKING_MAX);
@@ -1729,6 +1792,11 @@ function noStreams(e: NoStreams | { message: string }): NoStreams {
 /** The guest's /player request for a video, its texts in language hl (CLIENT's: English, as its reasons are read here),
  * as VISIONOS (or as the iOS client: ios) */
 function askPlayer(id: string, visitorId: string, hl: string, ios?: boolean): Promise<any> {
+    // (a TV test's reply in place of YouTube's, its bot check's refusal: core/fake-net.ts)
+    var faked = fakedPlayer();
+    if (faked) {
+        return faked;
+    }
     var as: { [name: string]: unknown } = ios ? IOS : CLIENT;
     var client: { [name: string]: unknown } = { visitorData: visitorId };
     for (var name in as) {
@@ -1757,7 +1825,8 @@ function ask(id: string, again: boolean, ios?: boolean, lookup?: boolean): Promi
         var answered = Date.now();
         var playable = reply && reply.playabilityStatus || {};
         if (playable.status === 'OK') {
-            botGone();
+            guestCame++;
+            botPassed();
             var got = streamsOf(reply);
             // (as the account's way tells its steps, askSigned)
             got.asked = 'sent after ' + (sent - began) + ' ms (visitor), answered and parsed in ' + (answered - sent) + ', read ' + (Date.now() - answered) + ' ms';
@@ -1771,11 +1840,11 @@ function ask(id: string, again: boolean, ios?: boolean, lookup?: boolean): Promi
         if (!again && botRefused(playable)) {
             return ask(id, true, ios, lookup);
         }
-        // (a check that is known and still on, or met with an account in use whose way works: its next wait begins
-        // here, whoever asked, a tile's rest or a tile's length too: what is asked after it goes by SABR, the tile's
-        // preview that met it too (firstStreams). With nobody signed in a first refusal is learned only where SABR
-        // then plays: learnMethod)
-        if (botRefused(playable) && (botKnown() || accountInUse() && !signedFailed)) {
+        // (a check that is known, found on again: its next wait begins here, whoever asked, a tile's rest or a tile's
+        // length too: what is asked after it goes by SABR, the tile's preview that met it too (firstStreams), not
+        // each to this refusal until a start comes. A first refusal is learned only where SABR then plays
+        // (learnMethod): a stray one met at a tile teaches nothing, PASSES)
+        if (botRefused(playable) && botKnown()) {
             botRefusedNow();
         }
         var details = reply && reply.videoDetails || {};
@@ -2364,8 +2433,10 @@ function wideScreen(): boolean {
  * gives it (an engine that validates a range may still read the long name strictly and refuse "vp9.2": YouTube's
  * certification of 2021 asks the range with the long name); an engine that takes neither plays no VP9 in HDR. For
  * AV1 where the Media Source does not answer for the range, to its own name, which says its range, with no field
- * after it. A name that is not the app's own for the format (Format.mime: YouTube's with the range) is remembered
- * for the buffer (TAKEN) */
+ * after it; on LG's webOS 5, whose engine (Chrome 68) reads an AV1 name no further than its bit depth and says no to
+ * YouTube's ("av01.0.13M.10.0.110.09.16.09.0"), to the name up to there with the range after it (shortAv1: issue #28,
+ * an LG CX, where an HDR video, which has AV1 in HDR alone, played VP9 whatever Settings' codec). A name that is not
+ * the app's own for the format (Format.mime: YouTube's with the range) is remembered for the buffer (TAKEN) */
 function hdrName(mime: string, eotf: string, sizes: string): string {
     if (!hdrScreen()) {
         return '';
@@ -2382,12 +2453,24 @@ function hdrName(mime: string, eotf: string, sizes: string): string {
         name = !strict ? '' : mime.indexOf('"vp09.') > 0 ? mime : LONG_VP9[eotf] || '';
     } else if (!ranged) {
         name = mime;
+    } else if (av1Here() !== 'n/a') {
+        var short = shortAv1(mime);
+        name = short === mime ? '' : short + '; eotf=' + eotf;
     }
     if (!name || !MediaSource.isTypeSupported(name + sizes)) {
         return '';
     }
     TAKEN[own] = name;
     return name;
+}
+
+/** An AV1 format's mime with its codec named up to its bit depth ("av01.0.13M.10": profile, level and tier, depth),
+ * without the fields YouTube writes after it for an HDR format (monochrome, chroma subsampling, the colours); mime
+ * itself where it names no more. In LG's webOS 5 emulator (2026-12-16, the released 0.1.402 in it): yes to
+ * "av01.0.09M.10", with "; eotf=smpte2084" and with a size too; no to "av01.0.09M.10.0.110.09.16.09.0" with or without
+ * the range, and to an 8-bit name written so */
+function shortAv1(mime: string): string {
+    return mime.replace(/(codecs="av01\.\d+\.\d+[MH]\.\d+)[^"]*/, '$1');
 }
 
 /** A format's mime as this device's Media Source is given it where a buffer is made for it (player/pipeline.ts): the
@@ -2485,6 +2568,11 @@ function supported(f: any): boolean {
     }
     var key = f.mimeType + ' ' + eotf + ' ' + (f.width || 0) + 'x' + (f.height || 0) + ' ' + (f.fps || 0);
     if (SUPPORTED[key] === undefined) {
+        // (AV1 that showed no picture on this TV, av1Told: nothing is asked about it)
+        if (av1Out() && /av01/.test(f.mimeType)) {
+            SUPPORTED[key] = false;
+            return false;
+        }
         var codec = (/codecs="([^".]+)/.exec(f.mimeType) || [])[1] || '';
         if (eotf && shell) {
             SUPPORTED[key] = androidHdr(shell, f, codec, eotf);
@@ -2501,8 +2589,7 @@ function supported(f: any): boolean {
             NAMED[rateKey(rated)] = false;
             decoders = rateDoubt(rated) !== RATE_DROPS;
         }
-        SUPPORTED[key] = (asked && (decoders !== null ? decoders : sized || !/av01/.test(f.mimeType)) || trialAsked && onTrial(f, eotf)) &&
-            !(av1Out() && /av01/.test(f.mimeType));
+        SUPPORTED[key] = asked && (decoders !== null ? decoders : sized || !/av01/.test(f.mimeType)) || trialAsked && onTrial(f, eotf);
     }
     return SUPPORTED[key];
 }
@@ -2510,8 +2597,10 @@ function supported(f: any): boolean {
 /** AV1 on LG's webOS 5 (issue #28, an LG CX: "AV1 8-bit: no, 10-bit: no"). Its engine (Chrome 68) has AV1 in, shut
  * for every app that does not ask for it in its appinfo.json ("mediaExtension": {"mse": {"enableAV1": true}}, read so
  * by /usr/lib/libcbe.so in LG's webOS 5 emulator, 2026-12-12). MeeTube TV asks, and its Media Source then says yes
- * to AV1 in SDR, at the sizes it takes VP9 at, played by the TV's chip as VP9 is. But that yes does not ask the chip
- * (the emulator, which has no AV1 decoder, says it too), and not every TV of 2020 has AV1 in its chip: so there AV1's
+ * to AV1, played by the TV's chip as VP9 is. Asked with a size, the answer is the TV's own media library's
+ * (libplayerAPIs smp::util::isSupportedVideo, read 2026-12-16: the chip's resource table, which knows AV1 by name;
+ * the emulator's allows 1080p). But that yes does not show a picture (the emulator, which has no AV1 decoder, says it
+ * too), and not every TV of 2020 has AV1 in its chip: so there AV1's
  * starts tell, kept for the TV (AV1_KEY; the same for every account, as the buffer's room in player/room.ts) as
  * frame rates are on Android (rateTried): a picture moves in AV1 ('yes'), or it shows none and the player's ladder
  * goes on to another codec, after which AV1 is not offered in this run ('once'), nor again after that in a second
@@ -2576,16 +2665,20 @@ export function codecUntried(codec: string): boolean {
 }
 
 /** Whether a start in a format of kind is one whose outcome is still to tell (the player's ladder tells one that shows
- * no picture as information, not as a fault) */
+ * no picture as information, not as a fault, and blames it before the sound): AV1 in SDR, and in HDR, which that
+ * engine takes under a name of the app's making (hdrName) */
 export function onAv1Try(kind: string): boolean {
-    return kind === CODECS.av1.kind && av1Unsure();
+    return (kind === CODECS.av1.kind || kind.indexOf(AV1_IN_HDR) === 0) && av1Unsure();
 }
 
 /** The player's word on kind: a picture moved in it (plays), or it showed none in a start that then played in another
  * kind (!plays). Where it was AV1 on webOS 5, the outcome is kept for the TV and noted where it changed (after a no, a
- * video's list made again leaves AV1 out: readUnder) */
+ * video's list made again leaves AV1 out: readUnder). A picture in AV1 in HDR is as much a yes; none in it is not
+ * AV1's no, as it may be the range's or the name's it was asked under (a TV that plays AV1 in SDR must not lose it
+ * for good over that): that kind is left alone for the run as every HDR kind is (hdrFailed: tried once more in the
+ * next), and AV1 in SDR tells for itself */
 export function av1Told(kind: string, plays: boolean): void {
-    var here = kind === CODECS.av1.kind ? av1Here() : 'n/a';
+    var here = kind === CODECS.av1.kind || plays && kind.indexOf(AV1_IN_HDR) === 0 ? av1Here() : 'n/a';
     if (here === 'n/a' || here === 'now' || here === 'no' || plays && here === 'yes') {
         return;
     }
@@ -2595,7 +2688,7 @@ export function av1Told(kind: string, plays: boolean): void {
         av1NoNow = true;
         SUPPORTED = {};
     }
-    problem('info', 'player', 'AV1 on this TV (webOS 5, whose engine says yes to AV1 without asking the chip): ' +
+    problem('info', 'player', 'AV1 on this TV (webOS 5, where its first starts tell whether the engine\'s yes to AV1 holds): ' +
         (plays ? 'a picture moved in it, so it is offered from now on' : av1Tried === 'no' ?
             'no picture in it in a second run, so VP9 and H.264 from now on' : 'no picture in it, so VP9 and H.264 in this run; AV1 is tried again in the next'));
 }
@@ -2660,7 +2753,7 @@ var said: string[] | null = null;
  * each answer that decides it as it came, so that a photo of the page tells which one fails on a TV: whether its
  * Media Source checks sizes, answers for a range, takes YouTube's "vp9.2" with a range, reads VP9's long name
  * strictly ("no (takes any)": yes to a name no VP9 has; "no (refused)": no to a real one) and takes AV1 in 8 and in
- * 10 bits; the TV's own word; the engine's media query; the engine's Chrome. Made as the page is built: the
+ * 10 bits ("by its short name": webOS 5, hdrName); the TV's own word; the engine's media query; the engine's Chrome. Made as the page is built: the
  * engine's answers are asked the first time in a run, at no start and no key. On Android, where the shell's word
  * decides (hdrBlocked), whether HDR is played and why not */
 export function hdrState(): string[] {
@@ -2675,7 +2768,8 @@ export function hdrState(): string[] {
         var takes = function (type: string): boolean { return MediaSource.isTypeSupported(type); };
         said = ['sizes checked: ' + reads(SIZE_PAIR) + ' · eotf validated: ' + reads(RANGE_PAIR) +
             ' · vp9.2 with eotf: ' + yes(takes(HDR_VP9.mimeType + '; eotf=smpte2084')) + ' · long VP9 name strict: ' + reads(LONG_PAIR) +
-            ' · AV1 8-bit: ' + yes(takes(CODECS.av1.sample)) + ', 10-bit: ' + yes(takes(HDR_AV1.mimeType)),
+            ' · AV1 8-bit: ' + yes(takes(CODECS.av1.sample)) + ', 10-bit: ' +
+            (takes(HDR_AV1.mimeType) ? 'yes' : av1Here() !== 'n/a' && takes(shortAv1(HDR_AV1.mimeType)) ? 'by its short name' : 'no'),
             'dynamic-range query: ' + yes(wideScreen()) + ' · ' + (chromeOf() ? 'Chrome ' + chromeOf() : 'no Chrome named')];
     }
     return ['HDR played here: VP9 ' + yes(supported(HDR_VP9)) + ', AV1 ' + yes(supported(HDR_AV1)) + ' (' + settings + ')' +
@@ -2702,6 +2796,8 @@ var CODECS: { [codec: string]: { kind: string, name: string, sample: string } } 
     av1: { kind: 'video/mp4 av01', name: 'AV1', sample: 'video/mp4; codecs="av01.0.08M.08"' },
     h264: { kind: 'video/mp4 avc1', name: 'H.264', sample: 'video/mp4; codecs="avc1.640028"' }
 };
+/** AV1's kind in HDR begins so (kindOf: the range after the codec) */
+var AV1_IN_HDR = CODECS.av1.kind + ' ';
 
 /** Whether this device plays the codec ('vp9', 'av1', 'h264'), asked as its formats are (supported): Settings say so
  * on one it does not play (chosen all the same, videos play as with Auto: preferred) */

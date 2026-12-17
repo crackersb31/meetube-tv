@@ -11,10 +11,10 @@
 // rail goes to the start page, then exits. Debug hooks live in window.__meetube (debug.ts).
 
 import { TextPage } from './ui/text-page.js';
-import { afterFrame, atLoad, atShown, fadeInImages, h, isStandingBy, LAYOUT_HEIGHT, LAYOUT_WIDTH, standsBy, toggleClass } from './core/dom.js';
+import { afterFrame, atLoad, atShown, fadeInImages, h, isStandingBy, LAYOUT_HEIGHT, LAYOUT_WIDTH, layoutBox, standsBy, toggleClass } from './core/dom.js';
 import { lunaAsk } from './core/luna.js';
 import { screenAgain, signedAhead, takeScreenHdr } from './api/streams.js';
-import { language, setLanguage, tr } from './core/i18n.js';
+import { language, rightToLeftRules, setLanguage, tr } from './core/i18n.js';
 import { ASK_MS, MeeTubeKey, initKeys, isTyping, KEY, keyCame, lastKeyAt, ownPress, setActive, setHoldOk } from './core/keys.js';
 import { initPerf, mark, noteKey } from './core/perf.js';
 import { readRest } from './core/rest.js';
@@ -90,6 +90,14 @@ import { LibraryView } from './views/library.js';
 
 // The build version (filled in by tools/build_app.mjs), exposed on the page
 document.documentElement.setAttribute('data-version', '__MEETUBE_VERSION__');
+// A language written right to left: its texts' direction, by rules of the page's own for those languages alone
+// (core/i18n.ts rightToLeftRules), there before the first screen is made
+var rtlRules = rightToLeftRules();
+if (rtlRules) {
+    var rtlStyle = document.createElement('style');
+    rtlStyle.textContent = rtlRules;
+    document.head.appendChild(rtlStyle);
+}
 
 initPerf();
 // (a script's own failure from here on is noted: Settings › About › Latest problems)
@@ -1757,7 +1765,7 @@ function inTurns(steps: (() => void)[], patient?: boolean): void {
 function picturesWaiting(): number {
     // In sight: within the layout's screen (its units, as the tiles': index.html zooms it, so not the window's size)
     return [].filter.call(stage.querySelectorAll('.bd-tile img'), function (img: HTMLImageElement) {
-        var at = img.getBoundingClientRect();
+        var at = layoutBox(img);
         return at.width > 0 && at.right > 0 && at.bottom > 0 && at.top < LAYOUT_HEIGHT && at.left < LAYOUT_WIDTH &&
             !(img.getAttribute('src') && img.complete);
     }).length;

@@ -13,7 +13,7 @@
 // quicker); only when the player closes is it hidden (display none: close) and its
 // layer let go. A tile preview's player hides it all the same (by-player--peek).
 
-import { h, setSrc, setText, standsBy, toggleClass } from '../core/dom.js';
+import { h, layoutBox, setSrc, setText, standsBy, toggleClass } from '../core/dom.js';
 import { DOT } from '../api/feed.js';
 import { tr } from '../core/i18n.js';
 import { clock, localClock } from '../core/time.js';
@@ -182,7 +182,7 @@ export class PlayerOsd {
      * shows over the picture keeps above it (the live chat); measured once while it shows the same lines */
     top(): number {
         if (this.shown && !this.topAt) {
-            this.topAt = this.el.getBoundingClientRect().top + (parseFloat(getComputedStyle(this.el).paddingTop) || 0);
+            this.topAt = layoutBox(this.el).top + (parseFloat(getComputedStyle(this.el).paddingTop) || 0);
         }
         return this.shown ? this.topAt : 0;
     }

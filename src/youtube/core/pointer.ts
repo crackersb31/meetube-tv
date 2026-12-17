@@ -33,7 +33,7 @@ export interface Layer {
     beside?: () => void;
 }
 
-/** A press that drags: the pointer's moves (x in layout units, as getBoundingClientRect gives them here) and its
+/** A press that drags: the pointer's moves (x in layout units, as layoutBox gives a box) and its
  * release go here, no key (a progress bar) */
 export interface Drag {
     move: (x: number) => void;

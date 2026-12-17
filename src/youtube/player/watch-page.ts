@@ -15,7 +15,7 @@
 // counts); not again in the line under the title.
 // Related layout sizes come from the theme (metrics.watch), the rest from themes/<id>.css.
 
-import { h, LAYOUT_HEIGHT, LAYOUT_WIDTH, setShown, setSrc, setText, standsBy, toggleClass, translate } from '../core/dom.js';
+import { h, layoutBox, LAYOUT_HEIGHT, LAYOUT_WIDTH, setShown, setSrc, setText, standsBy, toggleClass, translate } from '../core/dom.js';
 import { tr } from '../core/i18n.js';
 import { KEY, KEYS_GAP, ownPress } from '../core/keys.js';
 import { dragsPointer, takesPointer, toPart } from '../core/pointer.js';
@@ -334,7 +334,7 @@ export class WatchPage {
         // A press on the volume's line sets the volume there, a drag moves it (measured once: its moves only write)
         dragsPointer(this.soundLines[0].el, function (x) {
             self.focusSound(0);
-            var r = track.getBoundingClientRect();
+            var r = layoutBox(track);
             var to = function (at: number): void {
                 if (r.width > 0) {
                     self.actions.volume(Math.round(Math.max(0, Math.min(1, (at - r.left) / r.width)) * 100));

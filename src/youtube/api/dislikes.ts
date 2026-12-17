@@ -49,7 +49,11 @@ export function dislikes(id: string): Promise<number | null> {
  * `from` up (Basque and Galician: 1930, but 19.038). The languages added on 2026-11-26 as Unicode's CLDR has them,
  * checked against YouTube's answers in each (where YouTube writes it otherwise: Afrikaans, Swahili, Kazakh, Basque,
  * Galician, Swedish, Catalan). Chinese (2026-12-09) as YouTube's answers in each have it: Simplified and Taiwan's in
- * 万 and 亿 as Japanese (2366万, 1.3亿), Hong Kong's in K, M and B as English (23M, 826K, 1.26M) */
+ * 万 and 亿 as Japanese (2366万, 1.3亿), Hong Kong's in K, M and B as English (23M, 826K, 1.26M). Hebrew, Urdu, Arabic,
+ * Persian, Hindi, Bengali and Thai (2026-12-16) as YouTube's answers in each have them, in Western digits: Hebrew in
+ * K, M and B; Urdu, Hindi and Bengali in thousands, lakhs (100 000) and crores (10 000 000), Bengali past that still
+ * in crores (920 কো for 9.2 billion); Thai in its own words for 1000, 10 000, 100 000 and a million, a plain space
+ * before them */
 var COUNTS: { [code: string]: { steps: [number, string, string?, number?][]; mark: string; group?: string; from?: number } } = {
     en: { steps: [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']], mark: '.' },
     da: { steps: [[1e9, '\u00a0mia.'], [1e6, '\u00a0mio.']], mark: ',', group: '.' },
@@ -67,7 +71,6 @@ var COUNTS: { [code: string]: { steps: [number, string, string?, number?][]; mar
     'zh-TW': { steps: [[1e8, '億'], [1e4, '萬']], mark: '.' },
     'zh-HK': { steps: [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']], mark: '.' },
     ko: { steps: [[1e8, '억'], [1e4, '만'], [1e3, '천']], mark: '.' },
-    ar: { steps: [[1e9, '\u00a0مليار'], [1e6, '\u00a0مليون'], [1e3, '\u00a0ألف']], mark: '.' },
     ro: { steps: [[1e9, '\u00a0mld.'], [1e6, '\u00a0mil.'], [1e3, '\u00a0K']], mark: ',' },
     af: { steps: [[1e9, '\u00a0mjd'], [1e6, '\u00a0m.'], [1e3, '\u00a0k']], mark: ',' },
     az: { steps: [[1e9, '\u00a0mlrd'], [1e6, '\u00a0mln'], [1e3, 'K']], mark: ',' },
@@ -105,7 +108,14 @@ var COUNTS: { [code: string]: { steps: [number, string, string?, number?][]; mar
     mn: { steps: [[1e9, '\u00a0тэрбум'], [1e6, '\u00a0сая'], [1e3, '\u00a0мян']], mark: '.' },
     sr: { steps: [[1e9, '\u00a0млрд.'], [1e6, '\u00a0мил.'], [1e3, '\u00a0хиљ.']], mark: ',' },
     uk: { steps: [[1e9, '\u00a0млрд'], [1e6, '\u00a0млн'], [1e3, '\u00a0тис.']], mark: ',' },
-    el: { steps: [[1e9, '\u00a0δισ.'], [1e6, '\u00a0εκ.'], [1e3, '\u00a0χιλ.']], mark: ',' }
+    el: { steps: [[1e9, '\u00a0δισ.'], [1e6, '\u00a0εκ.'], [1e3, '\u00a0χιλ.']], mark: ',' },
+    iw: { steps: [[1e9, 'B'], [1e6, 'M'], [1e3, 'K']], mark: '.' },
+    ur: { steps: [[1e9, '\u00a0ارب'], [1e7, '\u00a0کروڑ'], [1e5, '\u00a0لاکھ'], [1e3, '\u00a0ہزار']], mark: '.' },
+    ar: { steps: [[1e9, '\u00a0مليار'], [1e6, '\u00a0مليون'], [1e3, '\u00a0ألف']], mark: '.' },
+    fa: { steps: [[1e9, '\u00a0میلیارد'], [1e6, '\u00a0میلیون'], [1e3, '\u00a0هزار']], mark: '.' },
+    hi: { steps: [[1e9, '\u00a0अ॰'], [1e7, '\u00a0क॰'], [1e5, '\u00a0लाख'], [1e3, '\u00a0हज़ार']], mark: '.' },
+    bn: { steps: [[1e7, '\u00a0কো'], [1e5, '\u00a0লা'], [1e3, '\u00a0হা']], mark: '.' },
+    th: { steps: [[1e9, ' พันล้าน'], [1e6, ' ล้าน'], [1e5, ' แสน'], [1e4, ' หมื่น'], [1e3, ' พัน']], mark: '.' }
 };
 
 /** A count as YouTube writes one in the app's language (or code's): 999, 1.2K, 12K, 1.2M, 1.2B in English (one

@@ -2,18 +2,19 @@
 // that fails or refuses, would answer them. Nothing is replaced or wrapped: each request asks here as it is made, and
 // is a real one unless a mode is set, so fakeNet('') is all it takes to have every request real again. A video's
 // media requests (dash.ts, live-engine.ts, sabr-engine.ts, drm-engine.ts: fakedRequest), its streams requests by both methods
-// (api/streams.ts: fakedStreams) and the line's probe (player/networks.ts: fakedProbe) ask; the app's other requests
-// (its screens, the sign-in) never do. Beside a mode, the guest's media requests (dash.ts) may be refused past a point
+// (api/streams.ts: fakedStreams; the guest's /player reply itself: fakedPlayer) and the line's probe
+// (player/networks.ts: fakedProbe) ask; the app's other requests (its screens, the sign-in) never do. Beside a mode, the guest's media requests (dash.ts) may be refused past a point
 // in the video (fakeCut), as YouTube's media server refused a viewer's line past about a minute of each video (an LG
 // 32LJ600B, 2026-12-09: HTTP 403 at 61.3 s of content, new URLs refused again there; api/streams.ts guestCut).
 
 /** What is faked: '' nothing; 'offline': no request gets an answer; 'youtube': the line answers (the probe is asked
  * for real), media and streams requests with HTTP 503 (YouTube's trouble); '403': the same with HTTP 403 (YouTube
  * refusing this player); 'refuse': YouTube refuses the video's streams to this player, by both methods, as it does
- * for a video only its own player plays */
-export type FakeMode = '' | 'offline' | 'youtube' | '403' | 'refuse';
+ * for a video only its own player plays; 'bot': YouTube's bot check refuses the guest's streams requests (their
+ * /player reply, so the app meets it as it meets the real one: fakedPlayer), the account's and all media real */
+export type FakeMode = '' | 'offline' | 'youtube' | '403' | 'refuse' | 'bot';
 
-var MODES = ['offline', 'youtube', '403', 'refuse'];
+var MODES = ['offline', 'youtube', '403', 'refuse', 'bot'];
 /** A faked request is answered this long after it is sent (ms), as one that fails fast is */
 var FAKE_MS = 300;
 var mode: FakeMode = '';
@@ -120,6 +121,15 @@ export function fakedStreams(): Promise<never> | null {
         mode === 'youtube' ? failing({ status: 'HTTP', reason: 'HTTP 503' }) :
         mode === '403' ? failing({ status: 'HTTP', reason: 'HTTP 403' }) :
         mode === 'refuse' ? failing({ status: 'UNPLAYABLE', reason: 'refused for a test' }) : null;
+}
+
+/** The guest's /player reply in place of a real one (null: none faked): YouTube's bot check's refusal ('bot'), which
+ * it gives for every video alike while it lasts. A reply, not a failure: api/streams.ts reads it as it reads
+ * YouTube's own (asked once more with a new visitor id, learned where the check is known) */
+export function fakedPlayer(): Promise<{ playabilityStatus: { status: string; reason: string } }> | null {
+    return mode !== 'bot' ? null : new Promise(function (ok) {
+        setTimeout(function () { ok({ playabilityStatus: { status: 'LOGIN_REQUIRED', reason: 'Sign in to confirm you\u2019re not a bot' } }); }, FAKE_MS);
+    });
 }
 
 /** The line's probe in place of a real one (null: none faked, also where the line is faked to answer): rejected as
