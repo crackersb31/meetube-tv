@@ -9,6 +9,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**2.0.3**](#203) | 2026-12-17 | Playlists without signing in, live streams fixed, casting from the phone back |
 | [**2.0.2**](#202) | 2026-12-16 | A mini player, zoom, smoother scrolling, MeeTube look by default |
 | [**2.0.0**](#200) | 2026-12-12 | A new app: themes, a floating sidebar, faster everywhere |
 | [**1.1.7**](#117) | 2026-12-08 | An equalizer, quicker Shorts, smoother scrolling, a spinner picker |
@@ -18,6 +19,35 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | [**1.1.0**](#110) | 2026-11-13 | Videos open almost at once, glowing focus, AV1, lighter on memory |
 | [**1.0.0**](#100) | 2026-11-05 | First stable: in-app updates, Shorts player, faster starts |
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
+
+
+## 2.0.3
+
+> **Playlists without signing in, live streams and casting fixed**<br>
+> 📅 2026-12-17
+
+### New
+
+- Without signing in: Subscribe to channels, Save videos to Watch later or to playlists of your own, all kept on the TV. Subscriptions, Library, Watch later and Playlists show them, and hold OK on a video to save it.
+- Jump length in Settings: how far Left and Right jump in a video, from 5 to 60 seconds.
+- A new subtitle style: Sentence by sentence.
+- New languages: Hebrew, Urdu, Persian, Hindi, Bengali and Thai.
+
+### Changed
+
+- Each row on Home has more videos.
+- The News chip and the clock's date are in the app's language.
+
+### Faster
+
+- Videos start faster when signed in.
+
+### Fixed
+
+- Live streams that would not play, church and parish streams among them, play again.
+- Casting from the phone works again: the TV shows its code to connect.
+- Font, icons and the floating sidebar stay as you set them on Home.
+- The preview of a focused video sits in the right place on 4K TVs.
 
 
 ## 2.0.2
