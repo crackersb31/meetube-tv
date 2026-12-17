@@ -220,7 +220,7 @@
   "LIVE": "ТІКЕЛЕЙ ЭФИР",
   "OK pause": "OK — кідірту",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Солға / Оңға — орынды таңдау (екі рет: тарау), OK — сонда өту",
-  "Left / Right jump 10 s (twice: chapter)": "Солға / Оңға — 10 с өту (екі рет: тарау)",
+  "Left / Right jump {1} s (twice: chapter)": "Солға / Оңға — {1} с өту (екі рет: тарау)",
   "Up chapters": "Жоғары — тараулар",
   "Down the description, related videos, subtitles and more": "Төмен — сипаттама, ұқсас бейнелер, субтитрлер және т.б.",
   "Left / Right chapter": "Солға / Оңға — тарау",
@@ -779,7 +779,7 @@
   "Left and Right": "Солға және Оңға",
   "What Left and Right do in a video in MeeTube's player": "MeeTube ойнатқышында бейнеде Солға және Оңға не істейді",
   "Jump at once": "Бірден өту",
-  "each press jumps 10 s, as in YouTube's TV app": "әр басу 10 с өтеді, YouTube-тың ТВ қолданбасындағыдай",
+  "each press jumps {1} s, as in YouTube's TV app": "әр басу {1} с өтеді, YouTube-тың ТВ қолданбасындағыдай",
   "Jump on OK": "OK басқанда өту",
   "they move the marker and show the picture there; OK jumps, Back stays": "олар белгіні жылжытып, сол жердің суретін көрсетеді; OK — өту, Артқа — қалу",
   "Streams by SABR": "SABR арқылы ағындар",
@@ -1362,5 +1362,6 @@
   "Button": "Түйме",
   "the Mini player button in the video's controls": "бейне басқару элементтеріндегі шағын ойнатқыш түймесі",
   "Button and Back": "Түйме және Артқа",
-  "Back in a playing video opens it too": "ойнатылып жатқан бейнеде Артқа да оны ашады"
+  "Back in a playing video opens it too": "ойнатылып жатқан бейнеде Артқа да оны ашады",
+  "News": "Жаңалықтар"
 }

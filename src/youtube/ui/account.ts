@@ -8,10 +8,12 @@ import { setText, toggleClass } from '../core/dom.js';
 import { tr } from '../core/i18n.js';
 import { PROBLEM, toast } from './toast.js';
 import { clear } from '../api/account-settings.js';
-import { Ask } from '../api/feed.js';
+import { Ask, Video } from '../api/feed.js';
+import { localSaveOptions, newLocalPlaylist } from '../api/local-lists.js';
+import { signedIn } from './logo.js';
 import { run, SaveOption, saveOptions, Subscribe } from '../api/watch.js';
 import { Question } from './question.js';
-import { SidePanel } from './side-panel.js';
+import { PanelLine, SidePanel } from './side-panel.js';
 
 /** Sets model[key] to value, draws, and sends YouTube's command. On refusal, restores the old value (unless a later
  * change replaced it), redraws and shows failed; done is shown on success */
@@ -19,7 +21,8 @@ export function apply<T, K extends keyof T>(model: T, key: K, value: T[K], comma
     var was = model[key];
     model[key] = value;
     draw();
-    run(command).then(function () {
+    // (a guest's own lists' commands are kept on the TV: api/local-lists.ts)
+    (command && command.local ? Promise.resolve(command.local()) : run(command)).then(function () {
         if (done) {
             toast(done, 'check');
         }
@@ -91,19 +94,21 @@ export function flipSubscription(sub: Subscribe, channel: string): void {
 
 /** Lists the playlists to save a video to (Watch later first), ticked when it is in them; OK adds or removes it.
  * Opens as the panel's list, or over the current one (push); saved is told whether the video is in any */
-export function openSaveTo(panel: SidePanel, videoId: string, push: boolean, saved?: (any: boolean) => void): void {
+export function openSaveTo(panel: SidePanel, video: Video, push: boolean, saved?: (any: boolean) => void): void {
     // Reports whether the video is in any playlist: on YouTube's reply and after each change
     var tell = function (options: SaveOption[]): void {
         if (saved) {
             saved(options.some(function (o) { return o.saved; }));
         }
     };
-    var asked = saveOptions(videoId).then(function (options) {
+    // (a guest's: kept on the TV)
+    var asked = (signedIn() ? saveOptions(video.id) : Promise.resolve(localSaveOptions(video))).then(function (options) {
         tell(options);
         return options;
     });
+    var guest = !signedIn();
     panel.openAsked(tr('Save to'), asked, function (options) {
-        return !options.length ? [{ label: tr('No playlists.'), plain: true }] : options.map(function (o) {
+        var lines: PanelLine[] = !options.length ? [{ label: tr('No playlists.'), plain: true }] : options.map(function (o) {
             return { label: o.title, chosen: o.saved, stay: true, action: function () {
                 apply(o, 'saved', !o.saved, o.saved ? o.remove : o.add, function () {
                     tell(options);
@@ -111,6 +116,18 @@ export function openSaveTo(panel: SidePanel, videoId: string, push: boolean, sav
                 }, tr('Could not save.'));
             } };
         });
+        // (a guest's own: a new one named on the keyboard, the video saved to it)
+        return !guest ? lines : lines.concat([{ label: tr('New playlist'), stay: true, action: function () {
+            panel.type(tr('New playlist'), '', function (name) {
+                if (name) {
+                    newLocalPlaylist(name, video);
+                    options.push(localSaveOptions(video).pop() as SaveOption);
+                    tell(options);
+                    panel.refresh();
+                    toast(tr('Saved to {1}', name), 'check');
+                }
+            });
+        } }]);
     }, tr('your playlists'), push);
 }
 

@@ -329,6 +329,8 @@ export interface Prefs {
     /** Left and Right in a video: 'press' (each press jumps, as YouTube's TV app) or 'ok' (they move the marker, with the
      * picture there; OK jumps, Back stays where the video is) */
     jumpOn: string;
+    /** How far a Left or Right press jumps in a video, s (one of JUMPS; Settings › Playback › Jump length) */
+    jumpSeconds: number;
     /** Jumps in a video show their picture at once (Engine.quick: what was loaded past the landing's next seconds is
      * loaded again) */
     quickJumps: boolean;
@@ -583,6 +585,7 @@ SHORTCUTS.push({ key: BUTTON.RED, where: 'everywhere', action: 'screenOff' },
 /** The levels Settings › Playback › Volume offers (%: the player's curve cubes them, own-player.ts setVolume: 90 is
  * ~3 dB down, 70 ~9, 50 ~18) */
 export var VOLUMES = [100, 90, 80, 70, 60, 50, 40, 30, 20, 10];
+export var JUMPS = [5, 10, 15, 20, 30, 60];
 
 /** The speeds videos play at (Playback speed, the player's menu: api/speeds.ts): 0.25 to 4 in 0.05 steps (issue #26),
  * made from their hundredths, so one stored comes back as it is (1.15, not 1.1500000000000001) */
@@ -614,7 +617,7 @@ var BAR_TIMES = ['length', 'remaining', 'left', 'ends'];
 var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, pip: true, miniPlayer: 'button', backgroundAudio: false, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: '', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', captionStyle: 'words', captionSize: 100, captionColour: '', captionBack: '', captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatOpacity: 75, chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
     listLayout: 'stage', listPreview: 'sound', listAutoplay: true, listNumbers: 'charts', listDetails: true, listButtons: ['play', 'shuffle', 'repeat', 'save', 'shortcut'],
     listCarryOn: true, listKeep: true, listNext: 0, listDown: 'row', listSide: 'over', clock: 'date', clock12: false, videoClock: 'off', videoClockBar: false, barTime: 'length', homeContinue: true, homeNext: true, homeLater: true, homeNew: true,
-    homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], chaptersPause: false, keyboard: 'app', songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', quickJumps: true, background: '#000000', sidebar: '#000000', highlight: '', text: '', sidebarText: '', sidebarFloat: 'on', tileFill: 'on', cardsFilled: false, inputs: '#1a1a1a', buttons: '#262626', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: 'tint', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
+    homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], chaptersPause: false, keyboard: 'app', songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', jumpSeconds: 10, quickJumps: true, background: '#000000', sidebar: '#000000', highlight: '', text: '', sidebarText: '', sidebarFloat: 'on', tileFill: 'on', cardsFilled: false, inputs: '#1a1a1a', buttons: '#262626', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: 'tint', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
     progressBar: '', progressLoaded: '', signColour: '', signColour2: '', signColour3: '', playerPanels: '', whoLook: 'dark', subsLayout: '', tileSizes: '', subsRelevant: true, videoFit: '', logo: 'default', lookLogo: '', lookSign: '', homeIcon: 'default', homeName: '', homeColor: '', dearrow: '', aiList: '', aiMaybe: '', aiLabel: '', aiInSubs: false, aiChannels: [], aiNever: [],
     dearrowOptions: ['thumbnails', 'frames', 'tidy'], keyboardRecent: [], colourRecent: [], shortcuts: SHORTCUTS,
     screenOff: 'iris', castWakes: false, screenWake: 'any', dimAfter: 1, dimLevel: 70, versionCheck: 'notify',
@@ -731,6 +734,9 @@ export function prefs(): Prefs {
     // (a subtitle size not offered: the stylesheet's own; a volume not offered: the video's own; a speed: normal)
     if (CAPTION_SIZES.indexOf(stored.captionSize as number) < 0) {
         delete stored.captionSize;
+    }
+    if (JUMPS.indexOf(stored.jumpSeconds as number) < 0) {
+        delete stored.jumpSeconds;
     }
     if (VOLUMES.indexOf(stored.volume as number) < 0) {
         delete stored.volume;

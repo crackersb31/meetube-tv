@@ -107,7 +107,7 @@
   "Report comments in YouTube's app on your phone": "รายงานความคิดเห็นได้ในแอป YouTube บนโทรศัพท์ของคุณ",
   "LIVE": "ไลฟ์สด",
   "OK pause": "OK หยุดชั่วคราว",
-  "Left / Right jump 10 s (twice: chapter)": "ซ้าย / ขวา ข้าม 10 วินาที (กด 2 ครั้ง: ส่วนเนื้อหา)",
+  "Left / Right jump {1} s (twice: chapter)": "ซ้าย / ขวา ข้าม {1} วินาที (กด 2 ครั้ง: ส่วนเนื้อหา)",
   "Up chapters": "ขึ้น ส่วนเนื้อหา",
   "Down the description, related videos, subtitles and more": "ลง คำอธิบาย วิดีโอที่เกี่ยวข้อง คำบรรยาย และอื่นๆ",
   "Left / Right chapter": "ซ้าย / ขวา ส่วนเนื้อหา",
@@ -1071,7 +1071,7 @@
   "Left and Right": "ซ้ายและขวา",
   "What Left and Right do in a video in MeeTube's player": "สิ่งที่ปุ่มซ้ายและขวาทำในวิดีโอในเพลเยอร์ของ MeeTube",
   "Jump at once": "ข้ามทันที",
-  "each press jumps 10 s, as in YouTube's TV app": "กดแต่ละครั้งจะข้าม 10 วินาที เหมือนในแอป YouTube สำหรับทีวี",
+  "each press jumps {1} s, as in YouTube's TV app": "กดแต่ละครั้งจะข้าม {1} วินาที เหมือนในแอป YouTube สำหรับทีวี",
   "Jump on OK": "ข้ามเมื่อกด OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "ปุ่มจะเลื่อนตัวบอกตำแหน่งและแสดงภาพที่ตำแหน่งนั้น OK เพื่อข้าม กลับเพื่ออยู่ที่เดิม",
   "Left / Right choose a place (twice: chapter), OK jumps there": "ซ้าย / ขวา เลือกตำแหน่ง (กด 2 ครั้ง: ส่วนเนื้อหา) OK ข้ามไปที่นั่น",
@@ -1335,5 +1335,6 @@
   "MeeTube TV {1} is out": "MeeTube TV {1} พร้อมให้ใช้งานแล้ว",
   "Later": "ภายหลัง",
   "Update": "อัปเดต",
-  "Downloading version {1}: {2}%": "กำลังดาวน์โหลดเวอร์ชัน {1}: {2}%"
+  "Downloading version {1}: {2}%": "กำลังดาวน์โหลดเวอร์ชัน {1}: {2}%",
+  "News": "ข่าว"
 }

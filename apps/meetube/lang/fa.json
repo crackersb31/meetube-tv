@@ -107,7 +107,7 @@
   "Report comments in YouTube's app on your phone": "گزارش نظرات را در برنامه YouTube تلفنتان انجام دهید",
   "LIVE": "زنده",
   "OK pause": "OK مکث",
-  "Left / Right jump 10 s (twice: chapter)": "چپ / راست پرش 10 ثانیه‌ای (دو بار: فصل)",
+  "Left / Right jump {1} s (twice: chapter)": "چپ / راست پرش {1} ثانیه‌ای (دو بار: فصل)",
   "Up chapters": "بالا فصل‌ها",
   "Down the description, related videos, subtitles and more": "پایین شرح، ویدیوهای مرتبط، زیرنویس و موارد دیگر",
   "Left / Right chapter": "چپ / راست فصل",
@@ -1071,7 +1071,7 @@
   "Left and Right": "چپ و راست",
   "What Left and Right do in a video in MeeTube's player": "کار چپ و راست در ویدیو در پخش‌کننده MeeTube",
   "Jump at once": "پرش بی‌درنگ",
-  "each press jumps 10 s, as in YouTube's TV app": "هر بار فشردن 10 ثانیه پرش می‌کند، مانند برنامه تلویزیونی YouTube",
+  "each press jumps {1} s, as in YouTube's TV app": "هر بار فشردن {1} ثانیه پرش می‌کند، مانند برنامه تلویزیونی YouTube",
   "Jump on OK": "پرش با OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "نشانگر را جابه‌جا می‌کنند و تصویر آن نقطه را نشان می‌دهند؛ OK پرش می‌کند، بازگشت در جای فعلی می‌ماند",
   "Left / Right choose a place (twice: chapter), OK jumps there": "چپ / راست انتخاب نقطه (دو بار: فصل)، OK پرش به آنجا",
@@ -1335,5 +1335,6 @@
   "MeeTube TV {1} is out": "MeeTube TV {1} منتشر شد",
   "Later": "بعداً",
   "Update": "به‌روزرسانی",
-  "Downloading version {1}: {2}%": "در حال بارگیری نسخه {1}: {2}%"
+  "Downloading version {1}: {2}%": "در حال بارگیری نسخه {1}: {2}%",
+  "News": "اخبار"
 }

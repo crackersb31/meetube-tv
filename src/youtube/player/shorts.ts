@@ -621,7 +621,7 @@ export class ShortsView {
             // (none yet, the Shorts still asked for: nothing to save, and not the video before's watch page)
             var short = this.current;
             if (short) {
-                openSaveTo(this.panel(), short.id, false);
+                openSaveTo(this.panel(), short, false);
             }
         } else {
             return false;
@@ -1159,7 +1159,7 @@ export class ShortsView {
         var not = reel && reel.notInterested;
         panel.open(tr('More'), function (): PanelLine[] {
             var lines: PanelLine[] = [
-                { label: tr('Save to playlist'), stay: true, action: function () { openSaveTo(panel, short.id, true); } },
+                { label: tr('Save to playlist'), stay: true, action: function () { openSaveTo(panel, short, true); } },
                 { label: tr('Subtitles'), under: self.host.captionName(), stay: true, action: function () { self.host.captions(panel); } }
             ];
             if (not) {

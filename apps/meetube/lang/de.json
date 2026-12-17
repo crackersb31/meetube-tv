@@ -107,7 +107,7 @@
   "Report comments in YouTube's app on your phone": "Kommentare meldest du in der YouTube App auf deinem Smartphone",
   "LIVE": "LIVE",
   "OK pause": "OK: Pause",
-  "Left / Right jump 10 s (twice: chapter)": "Links / Rechts: 10 s springen (zweimal: Kapitel)",
+  "Left / Right jump {1} s (twice: chapter)": "Links / Rechts: {1} s springen (zweimal: Kapitel)",
   "Up chapters": "Hoch: Kapitel",
   "Down the description, related videos, subtitles and more": "Runter: Beschreibung, ähnliche Videos, Untertitel und mehr",
   "Left / Right chapter": "Links / Rechts: Kapitel",
@@ -1072,7 +1072,7 @@
   "Left and Right": "Links und Rechts",
   "What Left and Right do in a video in MeeTube's player": "Was Links und Rechts in einem Video im MeeTube-Player tun",
   "Jump at once": "Sofort springen",
-  "each press jumps 10 s, as in YouTube's TV app": "jeder Druck springt 10 s, wie in YouTubes TV-App",
+  "each press jumps {1} s, as in YouTube's TV app": "jeder Druck springt {1} s, wie in YouTubes TV-App",
   "Jump on OK": "Springen mit OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "sie bewegen die Markierung und zeigen das Bild dort; OK springt, Zurück bleibt",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Links / Rechts: Stelle wählen (zweimal: Kapitel), OK springt dorthin",
@@ -1362,5 +1362,11 @@
   "Button": "Taste",
   "the Mini player button in the video's controls": "die Miniplayer-Taste in der Videosteuerung",
   "Button and Back": "Taste und Zurück",
-  "Back in a playing video opens it too": "auch Zurück in einem laufenden Video öffnet ihn"
+  "Back in a playing video opens it too": "auch Zurück in einem laufenden Video öffnet ihn",
+  "News": "Nachrichten",
+  "Jump length": "Sprunglänge",
+  "How far one press of Left or Right jumps in a video": "Wie weit ein Druck auf Links oder Rechts in einem Video springt",
+  "as in YouTube's TV app": "wie in der YouTube-App für TVs",
+  "New playlist": "Neue Playlist",
+  "Saved to {1}": "In {1} gespeichert"
 }

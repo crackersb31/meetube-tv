@@ -220,7 +220,7 @@
   "LIVE": "ШУУД",
   "OK pause": "OK — түр зогсоох",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Зүүн / Баруун — байрлал сонгох (хоёр удаа: бүлэг), OK — тийш шилжих",
-  "Left / Right jump 10 s (twice: chapter)": "Зүүн / Баруун — 10 сек шилжих (хоёр удаа: бүлэг)",
+  "Left / Right jump {1} s (twice: chapter)": "Зүүн / Баруун — {1} сек шилжих (хоёр удаа: бүлэг)",
   "Up chapters": "Дээш — бүлгүүд",
   "Down the description, related videos, subtitles and more": "Доош — тайлбар, холбоотой видео, хадмал орчуулга гэх мэт",
   "Left / Right chapter": "Зүүн / Баруун — бүлэг",
@@ -779,7 +779,7 @@
   "Left and Right": "Зүүн ба Баруун",
   "What Left and Right do in a video in MeeTube's player": "MeeTube-ийн тоглуулагчид Зүүн ба Баруун юу хийх",
   "Jump at once": "Шууд шилжих",
-  "each press jumps 10 s, as in YouTube's TV app": "дарах бүрт 10 сек шилжинэ, YouTube-ийн ТВ апп шиг",
+  "each press jumps {1} s, as in YouTube's TV app": "дарах бүрт {1} сек шилжинэ, YouTube-ийн ТВ апп шиг",
   "Jump on OK": "OK дарахад шилжих",
   "they move the marker and show the picture there; OK jumps, Back stays": "тэмдэглэгээг зөөж, тэр хэсгийн дүрсийг харуулна; OK — шилжинэ, Буцах — үлдэнэ",
   "Streams by SABR": "SABR-аар дамжуулах",
@@ -1362,5 +1362,6 @@
   "Button": "Товч",
   "the Mini player button in the video's controls": "видеоны удирдлага дахь жижиг тоглуулагчийн товч",
   "Button and Back": "Товч ба Буцах",
-  "Back in a playing video opens it too": "тоглож буй видеонд Буцах ч мөн нээнэ"
+  "Back in a playing video opens it too": "тоглож буй видеонд Буцах ч мөн нээнэ",
+  "News": "Мэдээ"
 }

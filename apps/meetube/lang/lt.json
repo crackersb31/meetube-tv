@@ -220,7 +220,7 @@
   "LIVE": "TIESIOGIAI",
   "OK pause": "OK pristabdyti",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Kairėn / Dešinėn pasirinkti vietą (du kartus: skyrių), OK peršoka ten",
-  "Left / Right jump 10 s (twice: chapter)": "Kairėn / Dešinėn peršokti 10 s (du kartus: skyrių)",
+  "Left / Right jump {1} s (twice: chapter)": "Kairėn / Dešinėn peršokti {1} s (du kartus: skyrių)",
   "Up chapters": "Aukštyn skyriai",
   "Down the description, related videos, subtitles and more": "Žemyn aprašas, susiję vaizdo įrašai, subtitrai ir kt.",
   "Left / Right chapter": "Kairėn / Dešinėn skyrius",
@@ -779,7 +779,7 @@
   "Left and Right": "Kairėn ir Dešinėn",
   "What Left and Right do in a video in MeeTube's player": "Ką Kairėn ir Dešinėn daro vaizdo įraše MeeTube grotuve",
   "Jump at once": "Peršokti iš karto",
-  "each press jumps 10 s, as in YouTube's TV app": "kiekvienas paspaudimas peršoka 10 s, kaip YouTube TV programoje",
+  "each press jumps {1} s, as in YouTube's TV app": "kiekvienas paspaudimas peršoka {1} s, kaip YouTube TV programoje",
   "Jump on OK": "Peršokti paspaudus OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "jie perkelia žymeklį ir rodo ten vaizdą; OK peršoka, Atgal lieka",
   "Streams by SABR": "Srautai per SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Mygtukas",
   "the Mini player button in the video's controls": "mini grotuvo mygtukas vaizdo įrašo valdikliuose",
   "Button and Back": "Mygtukas ir Atgal",
-  "Back in a playing video opens it too": "Atgal leidžiamame vaizdo įraše jį taip pat atidaro"
+  "Back in a playing video opens it too": "Atgal leidžiamame vaizdo įraše jį taip pat atidaro",
+  "News": "Naujienos"
 }

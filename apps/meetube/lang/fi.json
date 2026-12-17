@@ -220,7 +220,7 @@
   "LIVE": "LIVE",
   "OK pause": "OK tauko",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Vasen / Oikea valitse kohta (kahdesti: luku), OK hyppää sinne",
-  "Left / Right jump 10 s (twice: chapter)": "Vasen / Oikea hyppää 10 s (kahdesti: luku)",
+  "Left / Right jump {1} s (twice: chapter)": "Vasen / Oikea hyppää {1} s (kahdesti: luku)",
   "Up chapters": "Ylös luvut",
   "Down the description, related videos, subtitles and more": "Alas kuvaus, aiheeseen liittyvät videot, tekstitykset ja muuta",
   "Left / Right chapter": "Vasen / Oikea luku",
@@ -779,7 +779,7 @@
   "Left and Right": "Vasen ja Oikea",
   "What Left and Right do in a video in MeeTube's player": "Mitä Vasen ja Oikea tekevät videossa MeeTuben soittimessa",
   "Jump at once": "Hyppää heti",
-  "each press jumps 10 s, as in YouTube's TV app": "jokainen painallus hyppää 10 s, kuten YouTuben TV-sovelluksessa",
+  "each press jumps {1} s, as in YouTube's TV app": "jokainen painallus hyppää {1} s, kuten YouTuben TV-sovelluksessa",
   "Jump on OK": "Hyppää OK:lla",
   "they move the marker and show the picture there; OK jumps, Back stays": "ne siirtävät merkkiä ja näyttävät kuvan siinä kohdassa; OK hyppää, Takaisin pysyy",
   "Streams by SABR": "Striimit SABRilla",
@@ -1362,5 +1362,6 @@
   "Button": "Painike",
   "the Mini player button in the video's controls": "minisoittimen painike videon säätimissä",
   "Button and Back": "Painike ja Takaisin",
-  "Back in a playing video opens it too": "myös Takaisin toistuvassa videossa avaa sen"
+  "Back in a playing video opens it too": "myös Takaisin toistuvassa videossa avaa sen",
+  "News": "Uutiset"
 }

@@ -220,7 +220,7 @@
   "LIVE": "V ŽIVO",
   "OK pause": "OK: premor",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Levo / desno: izbira mesta (dvakrat: poglavje), OK: skok tja",
-  "Left / Right jump 10 s (twice: chapter)": "Levo / desno: skok za 10 s (dvakrat: poglavje)",
+  "Left / Right jump {1} s (twice: chapter)": "Levo / desno: skok za {1} s (dvakrat: poglavje)",
   "Up chapters": "Gor: poglavja",
   "Down the description, related videos, subtitles and more": "Dol: opis, sorodni videoposnetki, podnapisi in drugo",
   "Left / Right chapter": "Levo / desno: poglavje",
@@ -779,7 +779,7 @@
   "Left and Right": "Levo in desno",
   "What Left and Right do in a video in MeeTube's player": "Kaj naredita levo in desno v videoposnetku v MeeTubejevem predvajalniku",
   "Jump at once": "Skok takoj",
-  "each press jumps 10 s, as in YouTube's TV app": "vsak pritisk skoči za 10 s, kot v YouTubovi aplikaciji za TV",
+  "each press jumps {1} s, as in YouTube's TV app": "vsak pritisk skoči za {1} s, kot v YouTubovi aplikaciji za TV",
   "Jump on OK": "Skok z OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "premikata oznako in prikažeta sliko tam; OK skoči, Nazaj ostane",
   "Streams by SABR": "Pretakanje prek SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Gumb",
   "the Mini player button in the video's controls": "gumb mini predvajalnika v kontrolnikih videa",
   "Button and Back": "Gumb in Nazaj",
-  "Back in a playing video opens it too": "tudi Nazaj v predvajanem videu ga odpre"
+  "Back in a playing video opens it too": "tudi Nazaj v predvajanem videu ga odpre",
+  "News": "Novice"
 }

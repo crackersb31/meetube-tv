@@ -220,7 +220,7 @@
   "LIVE": "TIEŠRAIDE",
   "OK pause": "OK pauze",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Pa kreisi / Pa labi izvēlas vietu (divreiz: nodaļu), OK pāriet uz to",
-  "Left / Right jump 10 s (twice: chapter)": "Pa kreisi / Pa labi pārlēkt 10 s (divreiz: nodaļu)",
+  "Left / Right jump {1} s (twice: chapter)": "Pa kreisi / Pa labi pārlēkt {1} s (divreiz: nodaļu)",
   "Up chapters": "Augšup nodaļas",
   "Down the description, related videos, subtitles and more": "Lejup apraksts, saistītie videoklipi, subtitri un vairāk",
   "Left / Right chapter": "Pa kreisi / Pa labi nodaļa",
@@ -779,7 +779,7 @@
   "Left and Right": "Pa kreisi un Pa labi",
   "What Left and Right do in a video in MeeTube's player": "Ko Pa kreisi un Pa labi dara videoklipā MeeTube atskaņotājā",
   "Jump at once": "Pārlēkt uzreiz",
-  "each press jumps 10 s, as in YouTube's TV app": "katrs spiediens pārlec 10 s, kā YouTube TV lietotnē",
+  "each press jumps {1} s, as in YouTube's TV app": "katrs spiediens pārlec {1} s, kā YouTube TV lietotnē",
   "Jump on OK": "Pārlēkt ar OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "tās pārvieto atzīmi un rāda attēlu tur; OK pārlec, Atpakaļ paliek",
   "Streams by SABR": "Straumes ar SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Poga",
   "the Mini player button in the video's controls": "minidzinēja poga video vadīklās",
   "Button and Back": "Poga un Atpakaļ",
-  "Back in a playing video opens it too": "arī Atpakaļ atskaņotā video to atver"
+  "Back in a playing video opens it too": "arī Atpakaļ atskaņotā video to atver",
+  "News": "Ziņas"
 }

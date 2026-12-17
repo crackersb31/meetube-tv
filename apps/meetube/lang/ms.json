@@ -220,7 +220,7 @@
   "LIVE": "LANGSUNG",
   "OK pause": "OK jeda",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Kiri / Kanan pilih kedudukan (dua kali: bab), OK lompat ke sana",
-  "Left / Right jump 10 s (twice: chapter)": "Kiri / Kanan lompat 10 saat (dua kali: bab)",
+  "Left / Right jump {1} s (twice: chapter)": "Kiri / Kanan lompat {1} saat (dua kali: bab)",
   "Up chapters": "Atas bab",
   "Down the description, related videos, subtitles and more": "Bawah perihalan, video berkaitan, sari kata dan banyak lagi",
   "Left / Right chapter": "Kiri / Kanan bab",
@@ -779,7 +779,7 @@
   "Left and Right": "Kiri dan Kanan",
   "What Left and Right do in a video in MeeTube's player": "Fungsi Kiri dan Kanan dalam video di pemain MeeTube",
   "Jump at once": "Lompat serta-merta",
-  "each press jumps 10 s, as in YouTube's TV app": "setiap tekanan melompat 10 saat, seperti dalam apl TV YouTube",
+  "each press jumps {1} s, as in YouTube's TV app": "setiap tekanan melompat {1} saat, seperti dalam apl TV YouTube",
   "Jump on OK": "Lompat dengan OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "ia mengalihkan penanda dan menunjukkan gambar di situ; OK melompat, Kembali kekal",
   "Streams by SABR": "Strim melalui SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Butang",
   "the Mini player button in the video's controls": "butang Pemain mini dalam kawalan video",
   "Button and Back": "Butang dan Kembali",
-  "Back in a playing video opens it too": "Kembali dalam video yang dimainkan juga membukanya"
+  "Back in a playing video opens it too": "Kembali dalam video yang dimainkan juga membukanya",
+  "News": "Berita"
 }

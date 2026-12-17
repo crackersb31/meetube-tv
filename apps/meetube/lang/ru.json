@@ -107,7 +107,7 @@
   "Report comments in YouTube's app on your phone": "Пожаловаться на комментарий можно в приложении YouTube на телефоне",
   "LIVE": "В ЭФИРЕ",
   "OK pause": "OK — пауза",
-  "Left / Right jump 10 s (twice: chapter)": "Влево / Вправо — на 10 с (дважды: к главе)",
+  "Left / Right jump {1} s (twice: chapter)": "Влево / Вправо — на {1} с (дважды: к главе)",
   "Up chapters": "Вверх — главы",
   "Down the description, related videos, subtitles and more": "Вниз — описание, похожие видео, субтитры и другое",
   "Left / Right chapter": "Влево / Вправо — глава",
@@ -1072,7 +1072,7 @@
   "Left and Right": "Влево и Вправо",
   "What Left and Right do in a video in MeeTube's player": "Что делают кнопки Влево и Вправо в видео в плеере MeeTube",
   "Jump at once": "Переход сразу",
-  "each press jumps 10 s, as in YouTube's TV app": "каждое нажатие переходит на 10 с, как в приложении YouTube для телевизоров",
+  "each press jumps {1} s, as in YouTube's TV app": "каждое нажатие переходит на {1} с, как в приложении YouTube для телевизоров",
   "Jump on OK": "Переход по OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "они двигают отметку и показывают кадр в этом месте; OK — переход, «Назад» — остаться",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Влево / Вправо — выбрать место (дважды: к главе), OK — перейти туда",
@@ -1362,5 +1362,11 @@
   "Button": "Кнопка",
   "the Mini player button in the video's controls": "кнопка мини-плеера в управлении видео",
   "Button and Back": "Кнопка и «Назад»",
-  "Back in a playing video opens it too": "«Назад» во время просмотра видео тоже открывает его"
+  "Back in a playing video opens it too": "«Назад» во время просмотра видео тоже открывает его",
+  "News": "Новости",
+  "Jump length": "Длина перехода",
+  "How far one press of Left or Right jumps in a video": "Насколько перематывает одно нажатие влево или вправо в видео",
+  "as in YouTube's TV app": "как в приложении YouTube для телевизоров",
+  "New playlist": "Новый плейлист",
+  "Saved to {1}": "Сохранено в «{1}»"
 }

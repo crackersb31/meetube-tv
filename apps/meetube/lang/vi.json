@@ -220,7 +220,7 @@
   "LIVE": "TRỰC TIẾP",
   "OK pause": "OK tạm dừng",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Trái / Phải chọn vị trí (hai lần: chương), OK nhảy tới đó",
-  "Left / Right jump 10 s (twice: chapter)": "Trái / Phải nhảy 10 giây (hai lần: chương)",
+  "Left / Right jump {1} s (twice: chapter)": "Trái / Phải nhảy {1} giây (hai lần: chương)",
   "Up chapters": "Lên các chương",
   "Down the description, related videos, subtitles and more": "Xuống nội dung mô tả, video liên quan, phụ đề và hơn thế",
   "Left / Right chapter": "Trái / Phải chương",
@@ -779,7 +779,7 @@
   "Left and Right": "Trái và Phải",
   "What Left and Right do in a video in MeeTube's player": "Trái và Phải làm gì trong video ở trình phát của MeeTube",
   "Jump at once": "Nhảy ngay",
-  "each press jumps 10 s, as in YouTube's TV app": "mỗi lần nhấn nhảy 10 giây, như trong ứng dụng YouTube cho TV",
+  "each press jumps {1} s, as in YouTube's TV app": "mỗi lần nhấn nhảy {1} giây, như trong ứng dụng YouTube cho TV",
   "Jump on OK": "Nhảy khi nhấn OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "di chuyển điểm đánh dấu và hiện hình ảnh ở đó; OK để nhảy, Quay lại để ở nguyên",
   "Streams by SABR": "Luồng qua SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Nút",
   "the Mini player button in the video's controls": "nút Trình phát mini trong phần điều khiển video",
   "Button and Back": "Nút và Quay lại",
-  "Back in a playing video opens it too": "Quay lại khi video đang phát cũng mở nó"
+  "Back in a playing video opens it too": "Quay lại khi video đang phát cũng mở nó",
+  "News": "Tin tức"
 }

@@ -220,7 +220,7 @@
   "LIVE": "BUKHOMA",
   "OK pause": "OK misa okwesikhashana",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Kwesokunxele / Kwesokudla khetha indawo (kabili: isahluko), OK yeqela lapho",
-  "Left / Right jump 10 s (twice: chapter)": "Kwesokunxele / Kwesokudla yeqa imizuzwana eyi-10 (kabili: isahluko)",
+  "Left / Right jump {1} s (twice: chapter)": "Kwesokunxele / Kwesokudla yeqa imizuzwana eyi-{1} (kabili: isahluko)",
   "Up chapters": "Phezulu izahluko",
   "Down the description, related videos, subtitles and more": "Phansi incazelo, amavidiyo ahlobene, amazwibela nokunye",
   "Left / Right chapter": "Kwesokunxele / Kwesokudla isahluko",
@@ -779,7 +779,7 @@
   "Left and Right": "Kwesokunxele nokwesokudla",
   "What Left and Right do in a video in MeeTube's player": "Lokho okwenziwa ngu-Kwesokunxele nokwesokudla kuvidiyo kusidlali se-MeeTube",
   "Jump at once": "Yeqa ngokushesha",
-  "each press jumps 10 s, as in YouTube's TV app": "ukucindezela ngakunye kweqa imizuzwana eyi-10, njengaku-app ye-TV ye-YouTube",
+  "each press jumps {1} s, as in YouTube's TV app": "ukucindezela ngakunye kweqa imizuzwana eyi-{1}, njengaku-app ye-TV ye-YouTube",
   "Jump on OK": "Yeqa ngo-OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "kuhambisa umaki futhi kubonise isithombe lapho; OK iyeqa, Emuva iyahlala",
   "Streams by SABR": "Ukusakaza nge-SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Inkinobho",
   "the Mini player button in the video's controls": "inkinobho yesidlali esincane ezilawulini zevidiyo",
   "Button and Back": "Inkinobho ne-Emuva",
-  "Back in a playing video opens it too": "i-Emuva kuvidiyo edlalayo nayo iyasivula"
+  "Back in a playing video opens it too": "i-Emuva kuvidiyo edlalayo nayo iyasivula",
+  "News": "Izindaba"
 }

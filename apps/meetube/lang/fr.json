@@ -107,7 +107,7 @@
   "Report comments in YouTube's app on your phone": "Signalez les commentaires dans l'appli YouTube de votre téléphone",
   "LIVE": "EN DIRECT",
   "OK pause": "OK pause",
-  "Left / Right jump 10 s (twice: chapter)": "Gauche / Droite saut de 10 s (deux fois : chapitre)",
+  "Left / Right jump {1} s (twice: chapter)": "Gauche / Droite saut de {1} s (deux fois : chapitre)",
   "Up chapters": "Haut chapitres",
   "Down the description, related videos, subtitles and more": "Bas description, vidéos similaires, sous-titres et plus",
   "Left / Right chapter": "Gauche / Droite chapitre",
@@ -1072,7 +1072,7 @@
   "Left and Right": "Gauche et Droite",
   "What Left and Right do in a video in MeeTube's player": "Ce que font Gauche et Droite dans une vidéo dans le lecteur de MeeTube",
   "Jump at once": "Saut immédiat",
-  "each press jumps 10 s, as in YouTube's TV app": "chaque appui saute de 10 s, comme dans l'appli TV de YouTube",
+  "each press jumps {1} s, as in YouTube's TV app": "chaque appui saute de {1} s, comme dans l'appli TV de YouTube",
   "Jump on OK": "Saut avec OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "ils déplacent le repère et montrent l'image à cet endroit ; OK saute, Retour reste",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Gauche / Droite choisir un endroit (deux fois : chapitre), OK y saute",
@@ -1362,5 +1362,11 @@
   "Button": "Bouton",
   "the Mini player button in the video's controls": "le bouton Mini-lecteur dans les commandes de la vidéo",
   "Button and Back": "Bouton et Retour",
-  "Back in a playing video opens it too": "Retour dans une vidéo en cours l'ouvre aussi"
+  "Back in a playing video opens it too": "Retour dans une vidéo en cours l'ouvre aussi",
+  "News": "Actualités",
+  "Jump length": "Longueur du saut",
+  "How far one press of Left or Right jumps in a video": "Jusqu'où saute un appui sur Gauche ou Droite dans une vidéo",
+  "as in YouTube's TV app": "comme dans l'app YouTube pour TV",
+  "New playlist": "Nouvelle playlist",
+  "Saved to {1}": "Enregistré dans {1}"
 }

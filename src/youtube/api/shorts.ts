@@ -6,6 +6,7 @@
 // the main thread (api/off-thread.ts: the parsers touch nothing of the page); each Short's overlay is kept a while, so
 // Up to one seen and a Short asked ahead cost nothing again.
 
+import { guestSubscribe } from './local-lists.js';
 import { noteLabel } from './aislist.js';
 import { get, pageOf, Page, picture, text, Video } from './feed.js';
 import { Keeper } from './kept-pages.js';
@@ -86,7 +87,11 @@ export function reelItem(id: string): Promise<Reel> {
         });
     };
     // (the first Short of the sidebar's is YouTube's pick of the moment: never kept)
-    return id ? reels.get(id, ask) : ask();
+    return (id ? reels.get(id, ask) : ask()).then(function (reel) {
+        // (a guest's Subscribe: kept on the TV, api/local-lists.ts)
+        reel.subscribe = guestSubscribe(reel.channelPage ? reel.channelPage.browseId : '', reel.handle, reel.avatar) || reel.subscribe;
+        return reel;
+    });
 }
 
 /** The Shorts after a Short (its Reel.next token), or more of them (a Sequence's next) */

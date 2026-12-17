@@ -51,7 +51,6 @@ var HIDE_MS = 8000;
  * after CHANNEL_REST_MS, since the channel page takes ~0.9 s to load and Comments fetch their first part */
 var REST_MS = 1500;
 var CHANNEL_REST_MS = 500;
-var JUMP_S = 10;
 /** An arrow's step on the volume's slider (of 100, as YouTube's player steps) */
 var VOLUME_STEP = 5;
 /** Room for the playlist's row's heading over its tiles (the related lines have none) */
@@ -961,7 +960,7 @@ export class WatchPage {
         switch (code) {
             case KEY.LEFT:
             case KEY.RIGHT:
-                this.actions.jump(code === KEY.LEFT ? -JUMP_S : JUMP_S);
+                this.actions.jump(code === KEY.LEFT ? -prefs().jumpSeconds : prefs().jumpSeconds);
                 break;
             case KEY.OK:
                 this.actions.toggle();
@@ -1078,7 +1077,8 @@ export class WatchPage {
     savePanel(): void {
         var gen = this.gen;
         var self = this;
-        openSaveTo(this.panel, this.id, false, function (any) {
+        var info = this.info;
+        openSaveTo(this.panel, { id: this.id, title: info ? info.title : '', channel: this.channel, length: '', info: '' }, false, function (any) {
             if (gen === self.gen) {
                 self.saved = any;
                 self.drawAccount();

@@ -220,7 +220,7 @@
   "LIVE": "NAŽIVO",
   "OK pause": "OK: pozastaviť",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Vľavo / Vpravo: výber miesta (dvakrát: kapitola), OK: skok tam",
-  "Left / Right jump 10 s (twice: chapter)": "Vľavo / Vpravo: skok o 10 s (dvakrát: kapitola)",
+  "Left / Right jump {1} s (twice: chapter)": "Vľavo / Vpravo: skok o {1} s (dvakrát: kapitola)",
   "Up chapters": "Hore: kapitoly",
   "Down the description, related videos, subtitles and more": "Dole: opis, súvisiace videá, titulky a ďalšie",
   "Left / Right chapter": "Vľavo / Vpravo: kapitola",
@@ -779,7 +779,7 @@
   "Left and Right": "Vľavo a Vpravo",
   "What Left and Right do in a video in MeeTube's player": "Čo robia Vľavo a Vpravo vo videu v prehrávači MeeTube",
   "Jump at once": "Skočiť hneď",
-  "each press jumps 10 s, as in YouTube's TV app": "každé stlačenie skočí o 10 s, ako v aplikácii YouTube pre TV",
+  "each press jumps {1} s, as in YouTube's TV app": "každé stlačenie skočí o {1} s, ako v aplikácii YouTube pre TV",
   "Jump on OK": "Skočiť po OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "posúvajú značku a ukazujú obraz na tom mieste; OK skočí, Späť zostane",
   "Streams by SABR": "Prenos cez SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Tlačidlo",
   "the Mini player button in the video's controls": "tlačidlo mini prehrávača v ovládaní videa",
   "Button and Back": "Tlačidlo a Späť",
-  "Back in a playing video opens it too": "Späť v prehrávanom videu ho otvorí tiež"
+  "Back in a playing video opens it too": "Späť v prehrávanom videu ho otvorí tiež",
+  "News": "Správy"
 }

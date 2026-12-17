@@ -255,7 +255,7 @@
   "{1} at {2}": "{1} {2}",
   "OK pause": "OK 鍵：暫停",
   "Left / Right choose a place (twice: chapter), OK jumps there": "左/右鍵：選擇位置（按兩次：章節），OK 鍵：跳至該處",
-  "Left / Right jump 10 s (twice: chapter)": "左/右鍵：跳轉 10 秒（按兩次：章節）",
+  "Left / Right jump {1} s (twice: chapter)": "左/右鍵：跳轉 {1} 秒（按兩次：章節）",
   "Up chapters": "上鍵：章節",
   "Down the description, related videos, subtitles and more": "下鍵：說明、相關影片、字幕等",
   "Left / Right chapter": "左/右鍵：章節",
@@ -887,7 +887,7 @@
   "Left and Right": "左右鍵",
   "What Left and Right do in a video in MeeTube's player": "在 MeeTube 播放器中觀看影片時，左右鍵的作用",
   "Jump at once": "立即跳轉",
-  "each press jumps 10 s, as in YouTube's TV app": "每按一次跳轉 10 秒，與 YouTube 電視應用程式相同",
+  "each press jumps {1} s, as in YouTube's TV app": "每按一次跳轉 {1} 秒，與 YouTube 電視應用程式相同",
   "Jump on OK": "按 OK 鍵才跳轉",
   "they move the marker and show the picture there; OK jumps, Back stays": "移動標記並顯示該處的畫面；按 OK 鍵跳轉，按返回鍵維持原位",
   "Streams by SABR": "透過 SABR 串流",
@@ -1361,5 +1361,6 @@
   "Button": "按鈕",
   "the Mini player button in the video's controls": "影片控制項中的迷你播放器按鈕",
   "Button and Back": "按鈕和返回",
-  "Back in a playing video opens it too": "播放影片時按返回鍵也會開啟"
+  "Back in a playing video opens it too": "播放影片時按返回鍵也會開啟",
+  "News": "新聞"
 }

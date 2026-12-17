@@ -10,6 +10,7 @@
 // each language puts it); a clock whose format changed is built anew as for another style.
 
 import { h, setClass, setText, standsBy } from '../core/dom.js';
+import { language } from '../core/i18n.js';
 import { halfOfDay, hourText, pad2, timeOfDay, twelveHour } from '../core/time.js';
 
 /** A style's parts as built: the minute's writes */
@@ -56,6 +57,23 @@ function normal(root: HTMLElement, twelve: boolean): Face {
     return { set: function (hours, minutes) { setText(root, timeOfDay(hours, minutes, twelve)); } };
 }
 
+/** The day as the Date clock writes it under the time: "Wed Dec 16" in English, else in the app's language ("śr., 16 gru").
+ * One formatter, made once (making one costs ~10 ms: core/time.ts); none where the web view has none: English */
+var dayFormat: { format(d: Date): string } | null | undefined;
+function dayText(): string {
+    var d = new Date();
+    if (dayFormat === undefined) {
+        var code = language();
+        try {
+            dayFormat = code === 'en' || typeof Intl === 'undefined' ? null :
+                new Intl.DateTimeFormat(code === 'iw' ? 'he' : code, { weekday: 'short', month: 'short', day: 'numeric' });
+        } catch (e) {
+            dayFormat = null;
+        }
+    }
+    return dayFormat ? dayFormat.format(d) : d.toDateString().slice(0, 10);
+}
+
 /** The time with the day under it ("Fri Dec 11"), as a rounded pill */
 function date(root: HTMLElement, twelve: boolean): Face {
     var time = part(root, 'by-clock-time');
@@ -63,7 +81,7 @@ function date(root: HTMLElement, twelve: boolean): Face {
     return {
         set: function (hours, minutes) {
             setText(time, timeOfDay(hours, minutes, twelve));
-            setText(day, new Date().toDateString().slice(0, 10));
+            setText(day, dayText());
         }
     };
 }

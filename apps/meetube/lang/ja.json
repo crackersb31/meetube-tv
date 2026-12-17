@@ -107,7 +107,7 @@
   "Report comments in YouTube's app on your phone": "コメントの報告は、スマートフォンの YouTube アプリで行ってください",
   "LIVE": "ライブ",
   "OK pause": "OK 一時停止",
-  "Left / Right jump 10 s (twice: chapter)": "左 / 右 10 秒移動（2 回: チャプター）",
+  "Left / Right jump {1} s (twice: chapter)": "左 / 右 {1} 秒移動（2 回: チャプター）",
   "Up chapters": "上 チャプター",
   "Down the description, related videos, subtitles and more": "下 説明、関連動画、字幕など",
   "Left / Right chapter": "左 / 右 チャプター",
@@ -1072,7 +1072,7 @@
   "Left and Right": "左と右",
   "What Left and Right do in a video in MeeTube's player": "MeeTube のプレーヤーで動画中に左と右が行うこと",
   "Jump at once": "すぐに移動",
-  "each press jumps 10 s, as in YouTube's TV app": "押すたびに 10 秒移動（YouTube のテレビアプリと同じ）",
+  "each press jumps {1} s, as in YouTube's TV app": "押すたびに {1} 秒移動（YouTube のテレビアプリと同じ）",
   "Jump on OK": "OK で移動",
   "they move the marker and show the picture there; OK jumps, Back stays": "マーカーを動かしてその位置の画像を表示し、OK で移動、戻るでそのまま",
   "Left / Right choose a place (twice: chapter), OK jumps there": "左 / 右 位置を選択（2 回: チャプター）、OK でそこへ移動",
@@ -1362,5 +1362,6 @@
   "Button": "ボタン",
   "the Mini player button in the video's controls": "動画のコントロールにあるミニプレーヤーボタン",
   "Button and Back": "ボタンと戻る",
-  "Back in a playing video opens it too": "再生中の動画で戻るを押しても開きます"
+  "Back in a playing video opens it too": "再生中の動画で戻るを押しても開きます",
+  "News": "ニュース"
 }

@@ -107,7 +107,7 @@
   "Report comments in YouTube's app on your phone": "댓글 신고는 휴대전화의 YouTube 앱에서 하세요",
   "LIVE": "실시간",
   "OK pause": "OK 일시중지",
-  "Left / Right jump 10 s (twice: chapter)": "왼쪽 / 오른쪽 10초 이동(두 번: 챕터)",
+  "Left / Right jump {1} s (twice: chapter)": "왼쪽 / 오른쪽 {1}초 이동(두 번: 챕터)",
   "Up chapters": "위 챕터",
   "Down the description, related videos, subtitles and more": "아래 설명, 관련 동영상, 자막 등",
   "Left / Right chapter": "왼쪽 / 오른쪽 챕터",
@@ -1072,7 +1072,7 @@
   "Left and Right": "왼쪽과 오른쪽",
   "What Left and Right do in a video in MeeTube's player": "MeeTube 플레이어에서 동영상 중 왼쪽과 오른쪽의 동작",
   "Jump at once": "바로 이동",
-  "each press jumps 10 s, as in YouTube's TV app": "누를 때마다 10초 이동(YouTube TV 앱과 같음)",
+  "each press jumps {1} s, as in YouTube's TV app": "누를 때마다 {1}초 이동(YouTube TV 앱과 같음)",
   "Jump on OK": "OK로 이동",
   "they move the marker and show the picture there; OK jumps, Back stays": "표시를 옮기고 그 위치의 화면을 보여 줍니다. OK는 이동, 뒤로는 그대로",
   "Left / Right choose a place (twice: chapter), OK jumps there": "왼쪽 / 오른쪽 위치 선택(두 번: 챕터), OK로 그곳으로 이동",
@@ -1362,5 +1362,6 @@
   "Button": "버튼",
   "the Mini player button in the video's controls": "동영상 컨트롤의 미니 플레이어 버튼",
   "Button and Back": "버튼과 뒤로",
-  "Back in a playing video opens it too": "재생 중인 동영상에서 뒤로를 눌러도 열립니다"
+  "Back in a playing video opens it too": "재생 중인 동영상에서 뒤로를 눌러도 열립니다",
+  "News": "뉴스"
 }

@@ -109,7 +109,7 @@
   "Report comments in YouTube's app on your phone": "A megjegyzéseket a telefonodon, a YouTube alkalmazásban jelentheted be",
   "LIVE": "ÉLŐ",
   "OK pause": "OK: szünet",
-  "Left / Right jump 10 s (twice: chapter)": "Balra / Jobbra: 10 mp ugrás (kétszer: fejezet)",
+  "Left / Right jump {1} s (twice: chapter)": "Balra / Jobbra: {1} mp ugrás (kétszer: fejezet)",
   "Up chapters": "Fel: fejezetek",
   "Down the description, related videos, subtitles and more": "Le: leírás, kapcsolódó videók, feliratok és egyebek",
   "Left / Right chapter": "Balra / Jobbra: fejezet",
@@ -1072,7 +1072,7 @@
   "Left and Right": "Balra és Jobbra",
   "What Left and Right do in a video in MeeTube's player": "Mit csinál a Balra és a Jobbra egy videóban a MeeTube-lejátszóban",
   "Jump at once": "Azonnali ugrás",
-  "each press jumps 10 s, as in YouTube's TV app": "minden gombnyomás 10 mp-et ugrik, mint a YouTube tévés alkalmazásában",
+  "each press jumps {1} s, as in YouTube's TV app": "minden gombnyomás {1} mp-et ugrik, mint a YouTube tévés alkalmazásában",
   "Jump on OK": "Ugrás OK-ra",
   "they move the marker and show the picture there; OK jumps, Back stays": "a jelölőt mozgatják, és megmutatják az ottani képet; az OK ugrik, a Vissza marad",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Balra / Jobbra: hely választása (kétszer: fejezet), az OK odaugrik",
@@ -1362,5 +1362,6 @@
   "Button": "Gomb",
   "the Mini player button in the video's controls": "a minilejátszó gombja a videó vezérlőin",
   "Button and Back": "Gomb és Vissza",
-  "Back in a playing video opens it too": "a Vissza egy lejátszott videóban is megnyitja"
+  "Back in a playing video opens it too": "a Vissza egy lejátszott videóban is megnyitja",
+  "News": "Hírek"
 }

@@ -220,7 +220,7 @@
   "LIVE": "У ЭФІРЫ",
   "OK pause": "OK — паўза",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Улева / Управа — выбраць месца (двойчы: да раздзела), OK — перайсці туды",
-  "Left / Right jump 10 s (twice: chapter)": "Улева / Управа — на 10 с (двойчы: да раздзела)",
+  "Left / Right jump {1} s (twice: chapter)": "Улева / Управа — на {1} с (двойчы: да раздзела)",
   "Up chapters": "Уверх — раздзелы",
   "Down the description, related videos, subtitles and more": "Уніз — апісанне, падобныя відэа, субцітры і іншае",
   "Left / Right chapter": "Улева / Управа — раздзел",
@@ -779,7 +779,7 @@
   "Left and Right": "Улева і Управа",
   "What Left and Right do in a video in MeeTube's player": "Што робяць кнопкі Улева і Управа ў відэа ў прайгравальніку MeeTube",
   "Jump at once": "Пераход адразу",
-  "each press jumps 10 s, as in YouTube's TV app": "кожнае націсканне перамотвае на 10 с, як у праграме YouTube для тэлевізараў",
+  "each press jumps {1} s, as in YouTube's TV app": "кожнае націсканне перамотвае на {1} с, як у праграме YouTube для тэлевізараў",
   "Jump on OK": "Пераход па OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "яны рухаюць адзнаку і паказваюць кадр у гэтым месцы; OK — пераход, «Назад» — застацца",
   "Streams by SABR": "Патокі праз SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Кнопка",
   "the Mini player button in the video's controls": "кнопка міні-прайгравальніка ў кіраванні відэа",
   "Button and Back": "Кнопка і «Назад»",
-  "Back in a playing video opens it too": "«Назад» падчас прайгравання відэа таксама адкрывае яго"
+  "Back in a playing video opens it too": "«Назад» падчас прайгравання відэа таксама адкрывае яго",
+  "News": "Навіны"
 }

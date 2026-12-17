@@ -220,7 +220,7 @@
   "LIVE": "CANLI",
   "OK pause": "OK: duraklat",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Sol / Sağ: bir yer seç (iki kez: bölüm), OK: oraya atla",
-  "Left / Right jump 10 s (twice: chapter)": "Sol / Sağ: 10 sn atla (iki kez: bölüm)",
+  "Left / Right jump {1} s (twice: chapter)": "Sol / Sağ: {1} sn atla (iki kez: bölüm)",
   "Up chapters": "Yukarı: bölümler",
   "Down the description, related videos, subtitles and more": "Aşağı: açıklama, ilgili videolar, altyazılar ve daha fazlası",
   "Left / Right chapter": "Sol / Sağ: bölüm",
@@ -779,7 +779,7 @@
   "Left and Right": "Sol ve Sağ",
   "What Left and Right do in a video in MeeTube's player": "MeeTube oynatıcısında bir videoda Sol ve Sağ'ın yaptığı",
   "Jump at once": "Hemen atla",
-  "each press jumps 10 s, as in YouTube's TV app": "her basış 10 sn atlar, YouTube'un TV uygulamasındaki gibi",
+  "each press jumps {1} s, as in YouTube's TV app": "her basış {1} sn atlar, YouTube'un TV uygulamasındaki gibi",
   "Jump on OK": "OK ile atla",
   "they move the marker and show the picture there; OK jumps, Back stays": "işaretçiyi taşır ve oradaki görüntüyü gösterir; OK atlar, Geri yerinde kalır",
   "Streams by SABR": "SABR ile akış",
@@ -1362,5 +1362,11 @@
   "Button": "Düğme",
   "the Mini player button in the video's controls": "videonun kontrollerindeki Mini oynatıcı düğmesi",
   "Button and Back": "Düğme ve Geri",
-  "Back in a playing video opens it too": "oynatılan bir videoda Geri de onu açar"
+  "Back in a playing video opens it too": "oynatılan bir videoda Geri de onu açar",
+  "News": "Haberler",
+  "Jump length": "Atlama uzunluğu",
+  "How far one press of Left or Right jumps in a video": "Bir videoda Sol veya Sağ tuşuna bir basışın ne kadar atladığı",
+  "as in YouTube's TV app": "YouTube'un TV uygulamasındaki gibi",
+  "New playlist": "Yeni oynatma listesi",
+  "Saved to {1}": "{1} listesine kaydedildi"
 }

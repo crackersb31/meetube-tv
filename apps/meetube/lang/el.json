@@ -220,7 +220,7 @@
   "LIVE": "ΖΩΝΤΑΝΑ",
   "OK pause": "OK: παύση",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Αριστερά / Δεξιά: επιλογή σημείου (δύο φορές: κεφάλαιο), OK: μετάβαση εκεί",
-  "Left / Right jump 10 s (twice: chapter)": "Αριστερά / Δεξιά: άλμα 10 δευτ. (δύο φορές: κεφάλαιο)",
+  "Left / Right jump {1} s (twice: chapter)": "Αριστερά / Δεξιά: άλμα {1} δευτ. (δύο φορές: κεφάλαιο)",
   "Up chapters": "Πάνω: κεφάλαια",
   "Down the description, related videos, subtitles and more": "Κάτω: περιγραφή, σχετικά βίντεο, υπότιτλοι και άλλα",
   "Left / Right chapter": "Αριστερά / Δεξιά: κεφάλαιο",
@@ -779,7 +779,7 @@
   "Left and Right": "Αριστερά και Δεξιά",
   "What Left and Right do in a video in MeeTube's player": "Τι κάνουν τα Αριστερά και Δεξιά σε ένα βίντεο στο πρόγραμμα αναπαραγωγής του MeeTube",
   "Jump at once": "Άλμα αμέσως",
-  "each press jumps 10 s, as in YouTube's TV app": "κάθε πάτημα πηγαίνει 10 δευτ., όπως στην εφαρμογή YouTube για τηλεόραση",
+  "each press jumps {1} s, as in YouTube's TV app": "κάθε πάτημα πηγαίνει {1} δευτ., όπως στην εφαρμογή YouTube για τηλεόραση",
   "Jump on OK": "Άλμα με το OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "μετακινούν τον δείκτη και δείχνουν την εικόνα εκεί· το OK μεταβαίνει, το Πίσω μένει",
   "Streams by SABR": "Ροή μέσω SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Κουμπί",
   "the Mini player button in the video's controls": "το κουμπί μίνι προγράμματος στα χειριστήρια του βίντεο",
   "Button and Back": "Κουμπί και Πίσω",
-  "Back in a playing video opens it too": "και το Πίσω σε βίντεο που παίζει το ανοίγει"
+  "Back in a playing video opens it too": "και το Πίσω σε βίντεο που παίζει το ανοίγει",
+  "News": "Ειδήσεις"
 }

@@ -6,6 +6,7 @@
 // the save-to-playlist list says whether the video is in each. The buttons send
 // the commands YouTube's reply gives for them (run()), as its TV app does.
 
+import { guestSubscribe } from './local-lists.js';
 import { noteLabel } from './aislist.js';
 import { knownAvatar, noteAvatar } from './avatars.js';
 import { all, commandsOf, first, get, nextOf, Page, pageOf, picture, rowsOf, text, Video } from './feed.js';
@@ -200,6 +201,8 @@ export function watchInfo(id: string): Promise<WatchInfo> {
     // Kept as the worker's JSON: each caller parses its own copy once
     return infos.getJson(keyOf(id), function () { return offThreadJson(nextText(id), 'watch', watchInfoOf); }).then(function (info) {
         noteAvatar(info.channel, info.avatar);
+        // (a guest's Subscribe: kept on the TV, api/local-lists.ts)
+        info.subscribe = guestSubscribe(info.channelPage ? info.channelPage.browseId : '', info.channel, info.avatar) || info.subscribe;
         // (YouTube's AI label kept for its tile: Settings › Add-ons › AiSList hides or marks such videos)
         if (info.ai) {
             noteLabel(id);

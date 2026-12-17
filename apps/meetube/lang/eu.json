@@ -220,7 +220,7 @@
   "LIVE": "ZUZENEAN",
   "OK pause": "OK: pausatu",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Ezkerra / Eskuina: aukeratu leku bat (bi aldiz: kapitulua); OK: joan hara",
-  "Left / Right jump 10 s (twice: chapter)": "Ezkerra / Eskuina: jauzi 10 s (bi aldiz: kapitulua)",
+  "Left / Right jump {1} s (twice: chapter)": "Ezkerra / Eskuina: jauzi {1} s (bi aldiz: kapitulua)",
   "Up chapters": "Gora: kapituluak",
   "Down the description, related videos, subtitles and more": "Behera: azalpena, erlazionatutako bideoak, azpitituluak eta gehiago",
   "Left / Right chapter": "Ezkerra / Eskuina: kapitulua",
@@ -779,7 +779,7 @@
   "Left and Right": "Ezkerra eta Eskuina",
   "What Left and Right do in a video in MeeTube's player": "Zer egiten duten Ezkerrak eta Eskuinak bideo batean MeeTube-ren erreproduzigailuan",
   "Jump at once": "Jauzi berehala",
-  "each press jumps 10 s, as in YouTube's TV app": "sakatze bakoitzak 10 s egiten du jauzi, YouTube-ren telebistako aplikazioan bezala",
+  "each press jumps {1} s, as in YouTube's TV app": "sakatze bakoitzak {1} s egiten du jauzi, YouTube-ren telebistako aplikazioan bezala",
   "Jump on OK": "Jauzi OK sakatzean",
   "they move the marker and show the picture there; OK jumps, Back stays": "markatzailea mugitzen dute eta han dagoen irudia erakusten; OK: jauzi, Atzera: geratu",
   "Streams by SABR": "Streamak SABR bidez",
@@ -1362,5 +1362,6 @@
   "Button": "Botoia",
   "the Mini player button in the video's controls": "erreproduzigailu txikiaren botoia bideoaren kontroletan",
   "Button and Back": "Botoia eta Atzera",
-  "Back in a playing video opens it too": "bideo bat erreproduzitzen ari denean Atzera-k ere irekitzen du"
+  "Back in a playing video opens it too": "bideo bat erreproduzitzen ari denean Atzera-k ere irekitzen du",
+  "News": "Albisteak"
 }

@@ -220,7 +220,7 @@
   "LIVE": "ТҮЗ ОБОДО",
   "OK pause": "OK — тындыруу",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Солго / Оңго — жерди тандоо (эки жолу: бөлүм), OK — ошол жерге өтүү",
-  "Left / Right jump 10 s (twice: chapter)": "Солго / Оңго — 10 сек. секирүү (эки жолу: бөлүм)",
+  "Left / Right jump {1} s (twice: chapter)": "Солго / Оңго — {1} сек. секирүү (эки жолу: бөлүм)",
   "Up chapters": "Өйдө — бөлүмдөр",
   "Down the description, related videos, subtitles and more": "Төмөн — учкай маалымат, окшош видеолор, коштомо жазуулар жана башкалар",
   "Left / Right chapter": "Солго / Оңго — бөлүм",
@@ -779,7 +779,7 @@
   "Left and Right": "Солго жана Оңго",
   "What Left and Right do in a video in MeeTube's player": "MeeTube ойноткучунда видеодо Солго жана Оңго эмне кылат",
   "Jump at once": "Дароо секирүү",
-  "each press jumps 10 s, as in YouTube's TV app": "ар бир басуу 10 сек. секирет, YouTube'дун сыналгы колдонмосундагыдай",
+  "each press jumps {1} s, as in YouTube's TV app": "ар бир басуу {1} сек. секирет, YouTube'дун сыналгы колдонмосундагыдай",
   "Jump on OK": "OK менен секирүү",
   "they move the marker and show the picture there; OK jumps, Back stays": "белгини жылдырып, ошол жердеги сүрөттү көрсөтөт; OK — секирүү, Артка — ордунда калуу",
   "Streams by SABR": "SABR аркылуу агымдар",
@@ -1362,5 +1362,6 @@
   "Button": "Баскыч",
   "the Mini player button in the video's controls": "видео башкаруусундагы мини ойноткуч баскычы",
   "Button and Back": "Баскыч жана Артка",
-  "Back in a playing video opens it too": "ойноп жаткан видеодо Артка да аны ачат"
+  "Back in a playing video opens it too": "ойноп жаткан видеодо Артка да аны ачат",
+  "News": "Жаңылыктар"
 }

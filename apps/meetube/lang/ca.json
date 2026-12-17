@@ -220,7 +220,7 @@
   "LIVE": "EN DIRECTE",
   "OK pause": "OK pausa",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Esquerra / Dreta tria un punt (dues vegades: capítol), OK hi salta",
-  "Left / Right jump 10 s (twice: chapter)": "Esquerra / Dreta salta 10 s (dues vegades: capítol)",
+  "Left / Right jump {1} s (twice: chapter)": "Esquerra / Dreta salta {1} s (dues vegades: capítol)",
   "Up chapters": "Amunt capítols",
   "Down the description, related videos, subtitles and more": "Avall descripció, vídeos relacionats, subtítols i més",
   "Left / Right chapter": "Esquerra / Dreta capítol",
@@ -779,7 +779,7 @@
   "Left and Right": "Esquerra i Dreta",
   "What Left and Right do in a video in MeeTube's player": "Què fan Esquerra i Dreta en un vídeo al reproductor de MeeTube",
   "Jump at once": "Salta de seguida",
-  "each press jumps 10 s, as in YouTube's TV app": "cada pulsació salta 10 s, com a l'aplicació de YouTube per a TV",
+  "each press jumps {1} s, as in YouTube's TV app": "cada pulsació salta {1} s, com a l'aplicació de YouTube per a TV",
   "Jump on OK": "Salta amb OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "mouen la marca i mostren la imatge d'aquell punt; OK salta, Enrere s'hi queda",
   "Streams by SABR": "Streams per SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Botó",
   "the Mini player button in the video's controls": "el botó del minireproductor als controls del vídeo",
   "Button and Back": "Botó i Enrere",
-  "Back in a playing video opens it too": "Enrere en un vídeo en reproducció també l'obre"
+  "Back in a playing video opens it too": "Enrere en un vídeo en reproducció també l'obre",
+  "News": "Notícies"
 }

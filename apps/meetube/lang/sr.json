@@ -220,7 +220,7 @@
   "LIVE": "УЖИВО",
   "OK pause": "OK – пауза",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Лево / Десно – избор места (двапут: поглавље), OK – скок тамо",
-  "Left / Right jump 10 s (twice: chapter)": "Лево / Десно – скок 10 с (двапут: поглавље)",
+  "Left / Right jump {1} s (twice: chapter)": "Лево / Десно – скок {1} с (двапут: поглавље)",
   "Up chapters": "Горе – поглавља",
   "Down the description, related videos, subtitles and more": "Доле – опис, сродни видео снимци, титлови и још",
   "Left / Right chapter": "Лево / Десно – поглавље",
@@ -779,7 +779,7 @@
   "Left and Right": "Лево и Десно",
   "What Left and Right do in a video in MeeTube's player": "Шта Лево и Десно раде у видеу у MeeTube плејеру",
   "Jump at once": "Скок одмах",
-  "each press jumps 10 s, as in YouTube's TV app": "сваки притисак скаче 10 с, као у YouTube апликацији за ТВ",
+  "each press jumps {1} s, as in YouTube's TV app": "сваки притисак скаче {1} с, као у YouTube апликацији за ТВ",
   "Jump on OK": "Скок на OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "померају ознаку и приказују слику на том месту; OK скаче, Назад остаје",
   "Streams by SABR": "Стримови преко SABR-а",
@@ -1362,5 +1362,6 @@
   "Button": "Дугме",
   "the Mini player button in the video's controls": "дугме Мини плејер у контролама видеа",
   "Button and Back": "Дугме и Назад",
-  "Back in a playing video opens it too": "Назад у видеу који се репродукује га такође отвара"
+  "Back in a playing video opens it too": "Назад у видеу који се репродукује га такође отвара",
+  "News": "Вести"
 }

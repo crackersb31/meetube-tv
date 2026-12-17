@@ -220,7 +220,7 @@
   "LIVE": "MUBASHARA",
   "OK pause": "OK sitisha",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Kushoto / Kulia chagua mahali (mara mbili: sura), OK inaruka huko",
-  "Left / Right jump 10 s (twice: chapter)": "Kushoto / Kulia ruka sek 10 (mara mbili: sura)",
+  "Left / Right jump {1} s (twice: chapter)": "Kushoto / Kulia ruka sek {1} (mara mbili: sura)",
   "Up chapters": "Juu sura",
   "Down the description, related videos, subtitles and more": "Chini maelezo, video zinazohusiana, manukuu na zaidi",
   "Left / Right chapter": "Kushoto / Kulia sura",
@@ -779,7 +779,7 @@
   "Left and Right": "Kushoto na Kulia",
   "What Left and Right do in a video in MeeTube's player": "Kile ambacho Kushoto na Kulia hufanya kwenye video katika kichezaji cha MeeTube",
   "Jump at once": "Ruka mara moja",
-  "each press jumps 10 s, as in YouTube's TV app": "kila mbonyezo unaruka sek 10, kama kwenye programu ya YouTube ya TV",
+  "each press jumps {1} s, as in YouTube's TV app": "kila mbonyezo unaruka sek {1}, kama kwenye programu ya YouTube ya TV",
   "Jump on OK": "Ruka kwa OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "vinahamisha alama na kuonyesha picha hapo; OK inaruka, Nyuma inabaki",
   "Streams by SABR": "Mitiririko kwa SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Kitufe",
   "the Mini player button in the video's controls": "kitufe cha Kicheza kidogo kwenye vidhibiti vya video",
   "Button and Back": "Kitufe na Nyuma",
-  "Back in a playing video opens it too": "Nyuma kwenye video inayocheza pia hukifungua"
+  "Back in a playing video opens it too": "Nyuma kwenye video inayocheza pia hukifungua",
+  "News": "Habari"
 }

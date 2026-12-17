@@ -220,7 +220,7 @@
   "LIVE": "OTSE",
   "OK pause": "OK paus",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Vasakule / Paremale vali koht (kaks korda: peatükk), OK hüppab sinna",
-  "Left / Right jump 10 s (twice: chapter)": "Vasakule / Paremale hüppa 10 s (kaks korda: peatükk)",
+  "Left / Right jump {1} s (twice: chapter)": "Vasakule / Paremale hüppa {1} s (kaks korda: peatükk)",
   "Up chapters": "Üles peatükid",
   "Down the description, related videos, subtitles and more": "Alla kirjeldus, seotud videod, subtiitrid ja muu",
   "Left / Right chapter": "Vasakule / Paremale peatükk",
@@ -779,7 +779,7 @@
   "Left and Right": "Vasakule ja Paremale",
   "What Left and Right do in a video in MeeTube's player": "Mida Vasakule ja Paremale MeeTube pleieris videos teevad",
   "Jump at once": "Hüppa kohe",
-  "each press jumps 10 s, as in YouTube's TV app": "iga vajutus hüppab 10 s, nagu YouTube'i teleri rakenduses",
+  "each press jumps {1} s, as in YouTube's TV app": "iga vajutus hüppab {1} s, nagu YouTube'i teleri rakenduses",
   "Jump on OK": "Hüppa OK-ga",
   "they move the marker and show the picture there; OK jumps, Back stays": "need liigutavad märki ja näitavad seal pilti; OK hüppab, Tagasi jääb paigale",
   "Streams by SABR": "Voogedastus SABR-iga",
@@ -1362,5 +1362,6 @@
   "Button": "Nupp",
   "the Mini player button in the video's controls": "minimängija nupp video juhtnuppudes",
   "Button and Back": "Nupp ja Tagasi",
-  "Back in a playing video opens it too": "ka Tagasi mängivas videos avab selle"
+  "Back in a playing video opens it too": "ka Tagasi mängivas videos avab selle",
+  "News": "Uudised"
 }

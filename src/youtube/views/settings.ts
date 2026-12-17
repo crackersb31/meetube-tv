@@ -41,7 +41,7 @@ import { FilterScreen } from '../api/filters.js';
 import { ALWAYS, audioLanguages, languageName, offeredLanguages } from '../api/languages.js';
 import { channelChanges, ChannelCaptions, channelList, forgetChannels, setChannel } from '../api/channel-captions.js';
 import { forgetSpeeds, keptCount, KeptSpeed, keptSpeeds, setKeptSpeed, speedChanges, speedName, SPEEDS, SpeedsOf } from '../api/speeds.js';
-import { CAPTION_SIZES, Choice, CLOCK_STYLES, Choices, ChoiceSetting, HIGHEST, HomeRow, MARGINS, prefDefault, prefs, Prefs, setNames, setPref, Value, VOLUMES } from '../api/prefs.js';
+import { CAPTION_SIZES, Choice, CLOCK_STYLES, Choices, ChoiceSetting, HIGHEST, HomeRow, MARGINS, prefDefault, prefs, Prefs, setNames, setPref, Value, VOLUMES, JUMPS } from '../api/prefs.js';
 import { keyName, shortcutOf, shortcuts } from '../api/shortcuts.js';
 import { PARTS } from '../api/sponsorblock.js';
 import { codecPlays, codecUntried, hdrBlocked, hdrState, routeState, smallScreen, soundName, soundPlays, SOUNDS } from '../api/streams.js';
@@ -1530,9 +1530,12 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 onOff(tr('the video waits while you pick'), tr('the video plays on while you pick'))),
             // (a user's wish, issue #9: "need to go there only when press ok")
             pref(tr('Left and Right'), tr('What Left and Right do in a video in MeeTube\'s player'), pic('clear_search_history'), 'jumpOn', [
-                { value: 'press', name: tr('Jump at once'), note: tr('each press jumps 10 s, as in YouTube\'s TV app') },
+                { value: 'press', name: tr('Jump at once'), note: tr('each press jumps {1} s, as in YouTube\'s TV app', prefs().jumpSeconds) },
                 { value: 'ok', name: tr('Jump on OK'), note: tr('they move the marker and show the picture there; OK jumps, Back stays') }
             ]),
+            pref(tr('Jump length'), tr('How far one press of Left or Right jumps in a video'), pic('clear_search_history'), 'jumpSeconds', JUMPS.map(function (s) {
+                return { value: s, name: s + ' s', note: s === 10 ? tr('as in YouTube\'s TV app') : '' };
+            })),
             // (signed in, its starts are slower than a guest's: measured on the TV)
             pref(tr('Streams by SABR'), tr('How MeeTube\'s player gets the videos'), pic('parent_code'), 'sabr',
                 onOff(tr('as YouTube\'s TV app does (signed in, by SABR), as a guest when that fails. Videos start slower this way'),

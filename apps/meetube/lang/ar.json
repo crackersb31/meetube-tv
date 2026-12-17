@@ -105,7 +105,7 @@
   "Report comments in YouTube's app on your phone": "أبلِغ عن التعليقات من تطبيق YouTube على هاتفك",
   "LIVE": "مباشر",
   "OK pause": "OK إيقاف مؤقت",
-  "Left / Right jump 10 s (twice: chapter)": "اليسار / اليمين قفز 10 ث (مرتين: فصل)",
+  "Left / Right jump {1} s (twice: chapter)": "اليسار / اليمين قفز {1} ث (مرتين: فصل)",
   "Up chapters": "الأعلى الفصول",
   "Down the description, related videos, subtitles and more": "الأسفل الوصف والفيديوهات ذات الصلة والترجمة والمزيد",
   "Left / Right chapter": "اليسار / اليمين فصل",
@@ -1065,7 +1065,7 @@
   "Left and Right": "اليسار واليمين",
   "What Left and Right do in a video in MeeTube's player": "ما يفعله اليسار واليمين في الفيديو في مشغّل MeeTube",
   "Jump at once": "القفز فورًا",
-  "each press jumps 10 s, as in YouTube's TV app": "كل ضغطة تقفز 10 ث، كما في تطبيق YouTube للتلفزيون",
+  "each press jumps {1} s, as in YouTube's TV app": "كل ضغطة تقفز {1} ث، كما في تطبيق YouTube للتلفزيون",
   "Jump on OK": "القفز عند OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "يحرّكان المؤشر ويعرضان الصورة هناك؛ OK يقفز، ورجوع يبقى",
   "Left / Right choose a place (twice: chapter), OK jumps there": "اليسار / اليمين اختيار موضع (مرتين: فصل)، OK للقفز إليه",
@@ -1453,5 +1453,10 @@
   "Sentence by sentence": "جملة بجملة",
   "Each whole sentence shows as its first word is said, until the next one starts": "تظهر كل جملة كاملة عند نطق أول كلمة فيها، وتبقى حتى تبدأ الجملة التالية",
   "MeeTube TV {1} is out": "MeeTube TV {1} متوفر",
-  "Later": "لاحقًا"
+  "Later": "لاحقًا",
+  "Jump length": "طول القفزة",
+  "How far one press of Left or Right jumps in a video": "المسافة التي تقفزها ضغطة واحدة على اليسار أو اليمين في الفيديو",
+  "as in YouTube's TV app": "كما في تطبيق YouTube للتلفزيون",
+  "New playlist": "قائمة تشغيل جديدة",
+  "Saved to {1}": "تم الحفظ في {1}"
 }

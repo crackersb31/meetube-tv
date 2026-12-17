@@ -220,7 +220,7 @@
   "LIVE": "LIVE",
   "OK pause": "OK paus",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Vänster / Höger välj ett ställe (två gånger: kapitel), OK hoppar dit",
-  "Left / Right jump 10 s (twice: chapter)": "Vänster / Höger hoppa 10 s (två gånger: kapitel)",
+  "Left / Right jump {1} s (twice: chapter)": "Vänster / Höger hoppa {1} s (två gånger: kapitel)",
   "Up chapters": "Upp kapitel",
   "Down the description, related videos, subtitles and more": "Ned beskrivning, relaterade videor, undertexter och mer",
   "Left / Right chapter": "Vänster / Höger kapitel",
@@ -779,7 +779,7 @@
   "Left and Right": "Vänster och Höger",
   "What Left and Right do in a video in MeeTube's player": "Vad Vänster och Höger gör i en video i MeeTubes spelare",
   "Jump at once": "Hoppa direkt",
-  "each press jumps 10 s, as in YouTube's TV app": "varje tryck hoppar 10 s, som i YouTubes tv-app",
+  "each press jumps {1} s, as in YouTube's TV app": "varje tryck hoppar {1} s, som i YouTubes tv-app",
   "Jump on OK": "Hoppa med OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "de flyttar markören och visar bilden där; OK hoppar, Tillbaka stannar kvar",
   "Streams by SABR": "Streamar via SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Knapp",
   "the Mini player button in the video's controls": "minispelarknappen i videons kontroller",
   "Button and Back": "Knapp och Tillbaka",
-  "Back in a playing video opens it too": "Tillbaka i en video som spelas öppnar den också"
+  "Back in a playing video opens it too": "Tillbaka i en video som spelas öppnar den också",
+  "News": "Nyheter"
 }

@@ -20,6 +20,7 @@ import { tr } from '../core/i18n.js';
 import { KEY } from '../core/keys.js';
 import { takesPointer } from '../core/pointer.js';
 import { icon } from './icons.js';
+import { TextPage } from './text-page.js';
 
 /** The focused line is kept this far below the list's top (so the line above it shows) */
 var ROOM = 120;
@@ -92,6 +93,8 @@ export class SidePanel {
     private focused = 0;
     /** Open lists; the last one is shown */
     private stack: List[] = [];
+    /** A text typed over it (type) */
+    private typing: TextPage | null = null;
 
     constructor(parent: HTMLElement) {
         this.el = h('div', 'by-panel');
@@ -107,7 +110,20 @@ export class SidePanel {
 
     /** The panel while open (null: closed): the pointer's layer, a click beside it is Back (core/pointer.ts) */
     layer(): HTMLElement | null {
-        return this.shown ? this.el : null;
+        return this.typing && this.typing.layer() || (this.shown ? this.el : null);
+    }
+
+    /** A text typed on the app's keyboard over the panel (a playlist's name); taken with it as the tick is pressed
+     * (Back: not), the panel as it was under it */
+    type(title: string, text: string, taken: (text: string) => void): void {
+        var el = this.el;
+        this.typing = this.typing || new TextPage(el.parentNode as HTMLElement);
+        // (the panel sits above the keyboard's page: hidden while it's typed on)
+        setShown(el, false);
+        this.typing.open(title, text, true, function (typed) {
+            setShown(el, true);
+            taken(typed);
+        });
     }
 
     /** Opens a list on its own (closing any open ones); focus: the focused line (none: its chosen one) */
@@ -230,6 +246,9 @@ export class SidePanel {
     }
 
     close(): void {
+        if (this.typing) {
+            this.typing.close();
+        }
         if (this.shown) {
             this.shown = false;
             this.leaveAll();
@@ -239,6 +258,11 @@ export class SidePanel {
     }
 
     onKey(code: number): void {
+        if (this.typing && this.typing.shown) {
+            this.typing.onKey(code);
+            setShown(this.el, !this.typing.shown);
+            return;
+        }
         switch (code) {
             case KEY.UP:
             case KEY.DOWN:
@@ -288,7 +312,7 @@ export class SidePanel {
         this.rows = [];
         this.first = this.end = 0;
         this.shown = true;
-        setShown(this.el, true);
+        setShown(this.el, !(this.typing && this.typing.shown));
         var at = top.focused;
         for (var i = 0; at < 0 && i < lines.length; i++) {
             if (lines[i].chosen) {

@@ -107,7 +107,7 @@
   "Report comments in YouTube's app on your phone": "মন্তব্যের বিষয়ে অভিযোগ জানাতে ফোনে YouTube-এর অ্যাপ ব্যবহার করুন",
   "LIVE": "লাইভ",
   "OK pause": "OK: পজ",
-  "Left / Right jump 10 s (twice: chapter)": "বাঁ / ডান: 10 সেকেন্ড লাফ (দু'বার: চ্যাপ্টার)",
+  "Left / Right jump {1} s (twice: chapter)": "বাঁ / ডান: {1} সেকেন্ড লাফ (দু'বার: চ্যাপ্টার)",
   "Up chapters": "উপর: চ্যাপ্টার",
   "Down the description, related videos, subtitles and more": "নিচ: বিবরণ, সম্পর্কিত ভিডিও, সাবটাইটেল ও আরও",
   "Left / Right chapter": "বাঁ / ডান: চ্যাপ্টার",
@@ -1071,7 +1071,7 @@
   "Left and Right": "বাঁ ও ডান",
   "What Left and Right do in a video in MeeTube's player": "MeeTube-র প্লেয়ারে ভিডিওতে বাঁ ও ডান কী করে",
   "Jump at once": "সঙ্গে সঙ্গে লাফ",
-  "each press jumps 10 s, as in YouTube's TV app": "প্রতি টিপে 10 সেকেন্ড লাফ, YouTube-এর টিভি অ্যাপের মতো",
+  "each press jumps {1} s, as in YouTube's TV app": "প্রতি টিপে {1} সেকেন্ড লাফ, YouTube-এর টিভি অ্যাপের মতো",
   "Jump on OK": "OK টিপলে লাফ",
   "they move the marker and show the picture there; OK jumps, Back stays": "এগুলি মার্কার সরায় ও সেখানকার ছবি দেখায়; OK টিপলে লাফ দেয়, ব্যাক টিপলে যেখানে ছিল সেখানেই থাকে",
   "Left / Right choose a place (twice: chapter), OK jumps there": "বাঁ / ডান: একটি জায়গা বেছে নিন (দু'বার: চ্যাপ্টার), OK টিপলে সেখানে লাফ",
@@ -1335,5 +1335,6 @@
   "MeeTube TV {1} is out": "MeeTube TV {1} এসেছে",
   "Later": "পরে",
   "Update": "আপডেট",
-  "Downloading version {1}: {2}%": "ভার্সন {1} ডাউনলোড হচ্ছে: {2}%"
+  "Downloading version {1}: {2}%": "ভার্সন {1} ডাউনলোড হচ্ছে: {2}%",
+  "News": "খবর"
 }

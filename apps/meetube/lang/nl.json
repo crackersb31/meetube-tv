@@ -107,7 +107,7 @@
   "Report comments in YouTube's app on your phone": "Meld reacties in de YouTube-app op je telefoon",
   "LIVE": "LIVE",
   "OK pause": "OK pauzeren",
-  "Left / Right jump 10 s (twice: chapter)": "Links / Rechts 10 s springen (twee keer: hoofdstuk)",
+  "Left / Right jump {1} s (twice: chapter)": "Links / Rechts {1} s springen (twee keer: hoofdstuk)",
   "Up chapters": "Omhoog hoofdstukken",
   "Down the description, related videos, subtitles and more": "Omlaag beschrijving, gerelateerde video's, ondertiteling en meer",
   "Left / Right chapter": "Links / Rechts hoofdstuk",
@@ -1072,7 +1072,7 @@
   "Left and Right": "Links en Rechts",
   "What Left and Right do in a video in MeeTube's player": "Wat Links en Rechts doen in een video in de MeeTube-speler",
   "Jump at once": "Meteen springen",
-  "each press jumps 10 s, as in YouTube's TV app": "elke druk springt 10 s, zoals in de tv-app van YouTube",
+  "each press jumps {1} s, as in YouTube's TV app": "elke druk springt {1} s, zoals in de tv-app van YouTube",
   "Jump on OK": "Springen bij OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "ze verplaatsen de markering en tonen het beeld daar; OK springt, Terug blijft",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Links / Rechts kies een plek (twee keer: hoofdstuk), OK springt erheen",
@@ -1362,5 +1362,11 @@
   "Button": "Knop",
   "the Mini player button in the video's controls": "de minispelerknop in de bediening van de video",
   "Button and Back": "Knop en Terug",
-  "Back in a playing video opens it too": "Terug in een afspelende video opent hem ook"
+  "Back in a playing video opens it too": "Terug in een afspelende video opent hem ook",
+  "News": "Nieuws",
+  "Jump length": "Spronglengte",
+  "How far one press of Left or Right jumps in a video": "Hoe ver één druk op Links of Rechts springt in een video",
+  "as in YouTube's TV app": "zoals in de YouTube-app voor tv",
+  "New playlist": "Nieuwe playlist",
+  "Saved to {1}": "Opgeslagen in {1}"
 }

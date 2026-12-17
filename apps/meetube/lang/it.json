@@ -107,7 +107,7 @@
   "Report comments in YouTube's app on your phone": "Segnala i commenti nell'app YouTube sul telefono",
   "LIVE": "LIVE",
   "OK pause": "OK pausa",
-  "Left / Right jump 10 s (twice: chapter)": "Sinistra / Destra salta 10 s (due volte: capitolo)",
+  "Left / Right jump {1} s (twice: chapter)": "Sinistra / Destra salta {1} s (due volte: capitolo)",
   "Up chapters": "Su capitoli",
   "Down the description, related videos, subtitles and more": "Giù descrizione, video correlati, sottotitoli e altro",
   "Left / Right chapter": "Sinistra / Destra capitolo",
@@ -1072,7 +1072,7 @@
   "Left and Right": "Sinistra e Destra",
   "What Left and Right do in a video in MeeTube's player": "Cosa fanno Sinistra e Destra in un video nel player di MeeTube",
   "Jump at once": "Salta subito",
-  "each press jumps 10 s, as in YouTube's TV app": "ogni pressione salta di 10 s, come nell'app YouTube per TV",
+  "each press jumps {1} s, as in YouTube's TV app": "ogni pressione salta di {1} s, come nell'app YouTube per TV",
   "Jump on OK": "Salta con OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "spostano il segno e mostrano l'immagine in quel punto; OK salta, Indietro resta",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Sinistra / Destra scegli un punto (due volte: capitolo), OK salta lì",
@@ -1362,5 +1362,11 @@
   "Button": "Pulsante",
   "the Mini player button in the video's controls": "il pulsante Mini player nei controlli del video",
   "Button and Back": "Pulsante e Indietro",
-  "Back in a playing video opens it too": "anche Indietro in un video in riproduzione lo apre"
+  "Back in a playing video opens it too": "anche Indietro in un video in riproduzione lo apre",
+  "News": "Notizie",
+  "Jump length": "Lunghezza del salto",
+  "How far one press of Left or Right jumps in a video": "Di quanto salta una pressione di Sinistra o Destra in un video",
+  "as in YouTube's TV app": "come nell'app YouTube per TV",
+  "New playlist": "Nuova playlist",
+  "Saved to {1}": "Salvato in {1}"
 }

@@ -220,7 +220,7 @@
   "LIVE": "DREJTPËRDREJT",
   "OK pause": "OK: pauzë",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Majtas / Djathtas: zgjidh një pikë (dy herë: kapitull), OK: kalo atje",
-  "Left / Right jump 10 s (twice: chapter)": "Majtas / Djathtas: kërce 10 s (dy herë: kapitull)",
+  "Left / Right jump {1} s (twice: chapter)": "Majtas / Djathtas: kërce {1} s (dy herë: kapitull)",
   "Up chapters": "Lart: kapitujt",
   "Down the description, related videos, subtitles and more": "Poshtë: përshkrimi, videot e ngjashme, titrat dhe më shumë",
   "Left / Right chapter": "Majtas / Djathtas: kapitulli",
@@ -779,7 +779,7 @@
   "Left and Right": "Majtas dhe Djathtas",
   "What Left and Right do in a video in MeeTube's player": "Çfarë bëjnë Majtas dhe Djathtas në një video në luajtësin e MeeTube",
   "Jump at once": "Kërce menjëherë",
-  "each press jumps 10 s, as in YouTube's TV app": "çdo shtypje kërcen 10 s, si në aplikacionin e YouTube për TV",
+  "each press jumps {1} s, as in YouTube's TV app": "çdo shtypje kërcen {1} s, si në aplikacionin e YouTube për TV",
   "Jump on OK": "Kërce me OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "zhvendosin shënjuesin dhe shfaqin figurën atje; OK kërcen, Pas mbetet aty",
   "Streams by SABR": "Transmetime me SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Butoni",
   "the Mini player button in the video's controls": "butoni i luajtësit të vogël te kontrollet e videos",
   "Button and Back": "Butoni dhe Prapa",
-  "Back in a playing video opens it too": "edhe Prapa në një video që luhet e hap"
+  "Back in a playing video opens it too": "edhe Prapa në një video që luhet e hap",
+  "News": "Lajme"
 }

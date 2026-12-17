@@ -220,7 +220,7 @@
   "LIVE": "LIVE",
   "OK pause": "OK i-pause",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Kaliwa / Kanan pumili ng lugar (dalawang beses: kabanata), OK tumalon doon",
-  "Left / Right jump 10 s (twice: chapter)": "Kaliwa / Kanan tumalon ng 10 seg (dalawang beses: kabanata)",
+  "Left / Right jump {1} s (twice: chapter)": "Kaliwa / Kanan tumalon ng {1} seg (dalawang beses: kabanata)",
   "Up chapters": "Pataas mga kabanata",
   "Down the description, related videos, subtitles and more": "Pababa ang paglalarawan, mga kaugnay na video, subtitle at iba pa",
   "Left / Right chapter": "Kaliwa / Kanan kabanata",
@@ -779,7 +779,7 @@
   "Left and Right": "Kaliwa at Kanan",
   "What Left and Right do in a video in MeeTube's player": "Ang ginagawa ng Kaliwa at Kanan sa video sa player ng MeeTube",
   "Jump at once": "Tumalon agad",
-  "each press jumps 10 s, as in YouTube's TV app": "tumatalon ng 10 seg ang bawat pindot, gaya sa TV app ng YouTube",
+  "each press jumps {1} s, as in YouTube's TV app": "tumatalon ng {1} seg ang bawat pindot, gaya sa TV app ng YouTube",
   "Jump on OK": "Tumalon sa OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "inililipat nila ang marker at ipinapakita ang larawan doon; OK tumatalon, Bumalik nananatili",
   "Streams by SABR": "Mga stream sa SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Button",
   "the Mini player button in the video's controls": "ang button ng Mini player sa mga kontrol ng video",
   "Button and Back": "Button at Bumalik",
-  "Back in a playing video opens it too": "binubuksan din ito ng Bumalik sa video na nagpe-play"
+  "Back in a playing video opens it too": "binubuksan din ito ng Bumalik sa video na nagpe-play",
+  "News": "Balita"
 }

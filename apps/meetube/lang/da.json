@@ -107,7 +107,7 @@
   "Report comments in YouTube's app on your phone": "Rapportér kommentarer i YouTube-appen på din telefon",
   "LIVE": "LIVE",
   "OK pause": "OK pause",
-  "Left / Right jump 10 s (twice: chapter)": "Venstre / Højre spring 10 s (to gange: kapitel)",
+  "Left / Right jump {1} s (twice: chapter)": "Venstre / Højre spring {1} s (to gange: kapitel)",
   "Up chapters": "Op kapitler",
   "Down the description, related videos, subtitles and more": "Ned beskrivelse, relaterede videoer, undertekster og mere",
   "Left / Right chapter": "Venstre / Højre kapitel",
@@ -1072,7 +1072,7 @@
   "Left and Right": "Venstre og Højre",
   "What Left and Right do in a video in MeeTube's player": "Hvad Venstre og Højre gør i en video i MeeTubes afspiller",
   "Jump at once": "Spring med det samme",
-  "each press jumps 10 s, as in YouTube's TV app": "hvert tryk springer 10 s, som i YouTubes tv-app",
+  "each press jumps {1} s, as in YouTube's TV app": "hvert tryk springer {1} s, som i YouTubes tv-app",
   "Jump on OK": "Spring ved OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "de flytter markøren og viser billedet dér; OK springer, Tilbage bliver",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Venstre / Højre vælg et sted (to gange: kapitel), OK springer dertil",
@@ -1362,5 +1362,6 @@
   "Button": "Knap",
   "the Mini player button in the video's controls": "miniafspillerknappen i videoens kontroller",
   "Button and Back": "Knap og Tilbage",
-  "Back in a playing video opens it too": "Tilbage i en video, der afspilles, åbner den også"
+  "Back in a playing video opens it too": "Tilbage i en video, der afspilles, åbner den også",
+  "News": "Nyheder"
 }

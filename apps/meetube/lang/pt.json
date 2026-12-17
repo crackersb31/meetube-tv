@@ -107,7 +107,7 @@
   "Report comments in YouTube's app on your phone": "Denuncie comentários no app do YouTube no seu smartphone",
   "LIVE": "AO VIVO",
   "OK pause": "OK pausar",
-  "Left / Right jump 10 s (twice: chapter)": "Esquerda / Direita pular 10 s (duas vezes: capítulo)",
+  "Left / Right jump {1} s (twice: chapter)": "Esquerda / Direita pular {1} s (duas vezes: capítulo)",
   "Up chapters": "Cima capítulos",
   "Down the description, related videos, subtitles and more": "Baixo descrição, vídeos relacionados, legendas e mais",
   "Left / Right chapter": "Esquerda / Direita capítulo",
@@ -1072,7 +1072,7 @@
   "Left and Right": "Esquerda e Direita",
   "What Left and Right do in a video in MeeTube's player": "O que Esquerda e Direita fazem em um vídeo no player do MeeTube",
   "Jump at once": "Pular na hora",
-  "each press jumps 10 s, as in YouTube's TV app": "cada toque pula 10 s, como no app de TV do YouTube",
+  "each press jumps {1} s, as in YouTube's TV app": "cada toque pula {1} s, como no app de TV do YouTube",
   "Jump on OK": "Pular com OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "movem o marcador e mostram a imagem daquele ponto; OK pula, Voltar fica",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Esquerda / Direita escolher um ponto (duas vezes: capítulo), OK pula para lá",
@@ -1362,5 +1362,11 @@
   "Button": "Botão",
   "the Mini player button in the video's controls": "o botão Miniplayer nos controles do vídeo",
   "Button and Back": "Botão e Voltar",
-  "Back in a playing video opens it too": "Voltar em um vídeo em reprodução também abre"
+  "Back in a playing video opens it too": "Voltar em um vídeo em reprodução também abre",
+  "News": "Notícias",
+  "Jump length": "Tamanho do salto",
+  "How far one press of Left or Right jumps in a video": "Quanto um toque em Esquerda ou Direita pula em um vídeo",
+  "as in YouTube's TV app": "como no app do YouTube para TV",
+  "New playlist": "Nova playlist",
+  "Saved to {1}": "Salvo em {1}"
 }

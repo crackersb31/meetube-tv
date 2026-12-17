@@ -220,7 +220,7 @@
   "LIVE": "LIVE",
   "OK pause": "OK pauză",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Stânga / Dreapta alege un loc (de două ori: capitol), OK sare acolo",
-  "Left / Right jump 10 s (twice: chapter)": "Stânga / Dreapta salt 10 s (de două ori: capitol)",
+  "Left / Right jump {1} s (twice: chapter)": "Stânga / Dreapta salt {1} s (de două ori: capitol)",
   "Up chapters": "Sus capitole",
   "Down the description, related videos, subtitles and more": "Jos descrierea, videoclipuri similare, subtitrări și altele",
   "Left / Right chapter": "Stânga / Dreapta capitol",
@@ -779,7 +779,7 @@
   "Left and Right": "Stânga și Dreapta",
   "What Left and Right do in a video in MeeTube's player": "Ce fac Stânga și Dreapta într-un videoclip în playerul MeeTube",
   "Jump at once": "Salt imediat",
-  "each press jumps 10 s, as in YouTube's TV app": "fiecare apăsare sare 10 s, ca în aplicația YouTube pentru TV",
+  "each press jumps {1} s, as in YouTube's TV app": "fiecare apăsare sare {1} s, ca în aplicația YouTube pentru TV",
   "Jump on OK": "Salt la OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "mută marcajul și arată imaginea de acolo; OK sare, Înapoi rămâne",
   "Streams by SABR": "Streamuri prin SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Buton",
   "the Mini player button in the video's controls": "butonul Mini player din comenzile videoclipului",
   "Button and Back": "Buton și Înapoi",
-  "Back in a playing video opens it too": "Înapoi într-un videoclip redat îl deschide și el"
+  "Back in a playing video opens it too": "Înapoi într-un videoclip redat îl deschide și el",
+  "News": "Știri"
 }

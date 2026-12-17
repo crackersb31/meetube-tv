@@ -15,6 +15,7 @@ import { Ask, ASKED_FIRST, askIn, commandsOf, MenuItem, Page, pageOf, toastOf, V
 import { tileMenu } from '../api/menu.js';
 import { run } from '../api/watch.js';
 import { openSaveTo } from './account.js';
+import { signedIn } from './logo.js';
 import { PanelLine, SidePanel } from './side-panel.js';
 
 export interface TileMenuActions {
@@ -51,6 +52,10 @@ export function openTileMenu(panel: SidePanel, video: Video, actions: TileMenuAc
         });
         if (actions.playAll) {
             lines.unshift({ label: tr('Play all from here'), action: actions.playAll });
+        }
+        // (a guest's: YouTube's menu has no Save signed out; the playlists kept on the TV, api/local-lists.ts)
+        if (!video.page && !signedIn()) {
+            lines.push({ label: tr('Save to playlist'), stay: true, action: function () { openSaveTo(panel, video, true); } });
         }
         var pin = actions.pin ? actions.pin(channelIn(items)) : null;
         if (pin) {
@@ -117,7 +122,7 @@ function act(panel: SidePanel, video: Video, item: MenuItem, actions: TileMenuAc
         } else if (c.browseEndpoint) {
             actions.open(pageOf(c) as Page);
         } else if (saveId) {
-            openSaveTo(panel, saveId, true);
+            openSaveTo(panel, saveId === video.id ? video : { id: saveId, title: '', channel: '', length: '', info: '' }, true);
         } else if (c.playlistEditEndpoint || c.feedbackEndpoint) {
             var out = !!c.feedbackEndpoint || /ACTION_REMOVE/.test(JSON.stringify(c.playlistEditEndpoint));
             if (out) {

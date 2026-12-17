@@ -220,7 +220,7 @@
   "LIVE": "Í BEINNI",
   "OK pause": "OK hlé",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Vinstri / Hægri velja stað (tvisvar: kafli), OK hoppar þangað",
-  "Left / Right jump 10 s (twice: chapter)": "Vinstri / Hægri hoppa 10 sek. (tvisvar: kafli)",
+  "Left / Right jump {1} s (twice: chapter)": "Vinstri / Hægri hoppa {1} sek. (tvisvar: kafli)",
   "Up chapters": "Upp kaflar",
   "Down the description, related videos, subtitles and more": "Niður lýsing, tengd vídeó, skjátextar og fleira",
   "Left / Right chapter": "Vinstri / Hægri kafli",
@@ -779,7 +779,7 @@
   "Left and Right": "Vinstri og Hægri",
   "What Left and Right do in a video in MeeTube's player": "Hvað Vinstri og Hægri gera í vídeói í spilara MeeTube",
   "Jump at once": "Hoppa strax",
-  "each press jumps 10 s, as in YouTube's TV app": "hver ýting hoppar 10 sek., eins og í sjónvarpsforriti YouTube",
+  "each press jumps {1} s, as in YouTube's TV app": "hver ýting hoppar {1} sek., eins og í sjónvarpsforriti YouTube",
   "Jump on OK": "Hoppa með OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "þeir færa merkið og sýna myndina þar; OK hoppar, Til baka heldur kyrru",
   "Streams by SABR": "Streymi með SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Hnappur",
   "the Mini player button in the video's controls": "smáspilarahnappurinn í stýringum myndskeiðsins",
   "Button and Back": "Hnappur og Til baka",
-  "Back in a playing video opens it too": "Til baka í myndskeiði í spilun opnar hann líka"
+  "Back in a playing video opens it too": "Til baka í myndskeiði í spilun opnar hann líka",
+  "News": "Fréttir"
 }

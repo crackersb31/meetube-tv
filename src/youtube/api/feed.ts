@@ -379,7 +379,25 @@ export function home(): Promise<Rows> {
     return page({ browseId: 'FEwhat_to_watch' }).then(function (rows) {
         var asksToSignIn = !rows.shelves.length && !!rows.nudge && rows.nudge.buttons.some(function (b) { return !!first(b.command, 'signInEndpoint'); });
         return asksToSignIn ? guestHome(rows) : rows;
-    });
+    }).then(longer);
+}
+
+/** A Home row shorter than this has its next part asked at once */
+var LONG_ROW = 12;
+
+/** Home's rows, each YouTube sent short (5 or 6 tiles, the rest by continuation as the focus moves along it) a part
+ * longer: one request per such row, all at once; a row whose part fails stays as it came */
+function longer(rows: Rows): Promise<Rows> {
+    return Promise.all(rows.shelves.map(function (s) {
+        if (!s.next || s.grid || s.videos.length >= LONG_ROW) {
+            return null;
+        }
+        return more(s.next).then(function (got) {
+            var alike = got.shelves.filter(function (g) { return !!g.shorts === !!s.shorts; });
+            alike.forEach(function (g) { s.videos = s.videos.concat(g.videos); });
+            s.next = alike[0] && alike[0].next || got.next || '';
+        }, function () { return null; });
+    })).then(function () { return rows; });
 }
 
 /** A guest's Home: two rows from each topic page, one topic after the other; the message when no topic answers */

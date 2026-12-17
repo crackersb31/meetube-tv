@@ -107,7 +107,7 @@
   "Report comments in YouTube's app on your phone": "Denuncia comentarios en la aplicación de YouTube de tu teléfono",
   "LIVE": "EN DIRECTO",
   "OK pause": "OK pausar",
-  "Left / Right jump 10 s (twice: chapter)": "Izquierda / Derecha saltar 10 s (dos veces: capítulo)",
+  "Left / Right jump {1} s (twice: chapter)": "Izquierda / Derecha saltar {1} s (dos veces: capítulo)",
   "Up chapters": "Arriba capítulos",
   "Down the description, related videos, subtitles and more": "Abajo descripción, vídeos relacionados, subtítulos y más",
   "Left / Right chapter": "Izquierda / Derecha capítulo",
@@ -1072,7 +1072,7 @@
   "Left and Right": "Izquierda y Derecha",
   "What Left and Right do in a video in MeeTube's player": "Qué hacen Izquierda y Derecha en un vídeo en el reproductor de MeeTube",
   "Jump at once": "Saltar al instante",
-  "each press jumps 10 s, as in YouTube's TV app": "cada pulsación salta 10 s, como en la aplicación de YouTube para TV",
+  "each press jumps {1} s, as in YouTube's TV app": "cada pulsación salta {1} s, como en la aplicación de YouTube para TV",
   "Jump on OK": "Saltar con OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "mueven la marca y muestran la imagen de ese punto; OK salta, Atrás se queda",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Izquierda / Derecha elegir un punto (dos veces: capítulo), OK salta allí",
@@ -1362,5 +1362,11 @@
   "Button": "Botón",
   "the Mini player button in the video's controls": "el botón del minirreproductor en los controles del vídeo",
   "Button and Back": "Botón y Atrás",
-  "Back in a playing video opens it too": "Atrás en un vídeo en reproducción también lo abre"
+  "Back in a playing video opens it too": "Atrás en un vídeo en reproducción también lo abre",
+  "News": "Noticias",
+  "Jump length": "Longitud del salto",
+  "How far one press of Left or Right jumps in a video": "Cuánto salta una pulsación de Izquierda o Derecha en un vídeo",
+  "as in YouTube's TV app": "como en la app de YouTube para TV",
+  "New playlist": "Nueva lista de reproducción",
+  "Saved to {1}": "Guardado en {1}"
 }

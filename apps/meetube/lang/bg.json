@@ -220,7 +220,7 @@
   "LIVE": "НА ЖИВО",
   "OK pause": "OK – пауза",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Наляво / Надясно – избор на място (двукратно: глава), OK – отиване там",
-  "Left / Right jump 10 s (twice: chapter)": "Наляво / Надясно – 10 с (двукратно: глава)",
+  "Left / Right jump {1} s (twice: chapter)": "Наляво / Надясно – {1} с (двукратно: глава)",
   "Up chapters": "Нагоре – глави",
   "Down the description, related videos, subtitles and more": "Надолу – описание, свързани видеоклипове, субтитри и още",
   "Left / Right chapter": "Наляво / Надясно – глава",
@@ -779,7 +779,7 @@
   "Left and Right": "Наляво и Надясно",
   "What Left and Right do in a video in MeeTube's player": "Какво правят Наляво и Надясно във видеоклип в плейъра на MeeTube",
   "Jump at once": "Веднага прескачане",
-  "each press jumps 10 s, as in YouTube's TV app": "всяко натискане прескача 10 с, както в приложението YouTube за телевизор",
+  "each press jumps {1} s, as in YouTube's TV app": "всяко натискане прескача {1} с, както в приложението YouTube за телевизор",
   "Jump on OK": "Прескачане с OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "местят маркера и показват картината там; OK прескача, „Назад“ остава",
   "Streams by SABR": "Потоци чрез SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Бутон",
   "the Mini player button in the video's controls": "бутонът за мини плейър в контролите на видеото",
   "Button and Back": "Бутон и Назад",
-  "Back in a playing video opens it too": "Назад във видео, което се възпроизвежда, също го отваря"
+  "Back in a playing video opens it too": "Назад във видео, което се възпроизвежда, също го отваря",
+  "News": "Новини"
 }

@@ -33,6 +33,7 @@ import { screenIsOff, screenKey, screenLayer, screenOff, screenWake } from './ui
 import { googleOf, keptProfiles, ownChannel, Profile, profiles, signOut } from './api/accounts.js';
 import { saveAvatars } from './api/avatars.js';
 import { Channel, channelAhead, isChannel, isShortsTab, keptChannel } from './api/channel.js';
+import { localChannels, localLater, localLibrary } from './api/local-lists.js';
 import { dearrowFetch, dearrowOn, saveDearrow, Wanted } from './api/dearrow.js';
 import { allVideos, first, get, home, keepable, keptPage, listNext, OLD_MS, page, Page, pageAhead as fetchPageAhead, pagePicture, PageButton, PlaylistInfo, Rows, searchAhead as fetchSearchAhead, sized, SubChannel, subscriptions, tabAhead, tapAhead, text, thumbnail, toastOf, Video } from './api/feed.js';
 import { followPicture } from './ui/tint.js';
@@ -682,7 +683,7 @@ function section(id: string): Screen {
                 tiles: 'home',
                 filter: 'home'
             }) :
-            id === 'subscriptions' ? new SubscriptionsView(yourFeed(id, subscriptions),
+            id === 'subscriptions' ? new SubscriptionsView(yourFeed(id, subscriptions, false, guestSubscriptions),
                 feedTexts(tr('your subscriptions'), tr('No videos from your subscriptions.')), openTile,
                 feedOptions(id, { refreshMs: SUBSCRIPTIONS_REFRESH_MS, filter: 'subs', tiles: 'subs' }), openSubChannel, openChannels, function (c) {
                     // Focus rested on a channel: its page fetched ahead, and built once it has rested a little longer
@@ -701,9 +702,11 @@ function section(id: string): Screen {
                     // looked at and its dot goes, with no request of the dot's own (api/looked.ts)
                     lookedAt(c.page, true);
                 }) :
-            id === 'library' ? new LibraryView(yourFeed(id, function () { return page({ browseId: browse.browseId }); }),
+            id === 'library' ? new LibraryView(yourFeed(id, function () { return page({ browseId: browse.browseId }); }, false, function () { return Promise.resolve(shelved(localLibrary())); }),
                 feedTexts(tr('your library'), tr('Nothing in your library yet.')), openTile, feedOptions(id, { tiles: 'other' })) :
-            YOURS[id] ? new FeedView(yourFeed(id, function () { return page({ browseId: YOURS[id].browseId }); }),
+            YOURS[id] ? new FeedView(yourFeed(id, function () { return page({ browseId: YOURS[id].browseId }); }, false,
+                id === 'later' ? function () { return Promise.resolve(shelved(localLater())); } :
+                    id === 'playlists' ? function () { return Promise.resolve(shelved(localLibrary())); } : undefined),
                 feedTexts(YOURS[id].label, tr('Nothing in {1} yet.', YOURS[id].label)), openTile,
                 feedOptions(id, { tiles: 'other', filter: id === 'later' ? 'later' : undefined })) :
             feedSection(id, function () { return page({ browseId: browse.browseId }); }, browse.label,
@@ -1562,14 +1565,15 @@ function startShorts(list: Video[], video: Video | null): void {
 
 /** An account feed loader (for a guest YouTube's signed-out rows where guestRows, else null); records the account and
  * stores the rows for the next start */
-function yourFeed(name: string, load: () => Promise<Rows>, guestRows?: boolean): () => Promise<Rows | null> {
+function yourFeed(name: string, load: () => Promise<Rows>, guestRows?: boolean, guest?: () => Promise<Rows | null>): () => Promise<Rows | null> {
     return function () {
         return account().then(function (id) {
             feedAccounts[name] = id;
             // A guest: YouTube's signed-out rows where it has some (guestRows: Home, the topic pages), not stored; none
             // of an account's own lists (Subscriptions, Library)
+            // (guest: a guest's own lists, kept on the TV: api/local-lists.ts)
             if (!id) {
-                return guestRows ? load() : null;
+                return guest ? guest() : guestRows ? load() : null;
             }
             return load().then(function (rows) {
                 // Stored after they are drawn, so storing does not delay drawing
@@ -1584,6 +1588,33 @@ function yourFeed(name: string, load: () => Promise<Rows>, guestRows?: boolean):
             });
         });
     };
+}
+
+/** A guest's own list's rows, null where it has no videos (the screen asks them to sign in, as before) */
+function shelved(rows: Rows): Rows | null {
+    return rows.shelves.some(function (s) { return s.videos.length > 0; }) ? rows : null;
+}
+
+/** Subscriptions for a guest: each channel subscribed to on the TV, with the first row of its page (its latest videos
+ * as a rule), and the channels' column; null where there are none */
+function guestSubscriptions(): Promise<Rows | null> {
+    // ponytail: one channel page request each (kept an hour), up to 30; a merged newest-first feed would need each
+    // channel's Videos tab
+    var list = localChannels().slice(0, 30);
+    if (!list.length) {
+        return Promise.resolve(null);
+    }
+    return Promise.all(list.map(function (c) {
+        return keptChannel({ browseId: c.id }).then(function (got) { return got.rows.shelves[0] ? got.rows.shelves[0].videos : []; }, function () { return []; });
+    })).then(function (videos) {
+        return {
+            title: '', next: '',
+            shelves: list.map(function (c, i) { return { title: c.title, videos: videos[i] }; }).filter(function (s) { return s.videos.length > 0; }),
+            channels: list.map(function (c) {
+                return { title: c.title, picture: c.avatar, fresh: false, recent: false, page: { browseId: c.id }, channel: { browseId: c.id } };
+            })
+        };
+    });
 }
 
 /** A video not watched here since YouTube last said (its rows say so only once they are fetched again): what

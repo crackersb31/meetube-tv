@@ -220,7 +220,7 @@
   "LIVE": "CANLI",
   "OK pause": "OK fasilə",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Sol / Sağ yer seçir (iki dəfə: fəsil), OK ora keçir",
-  "Left / Right jump 10 s (twice: chapter)": "Sol / Sağ 10 san. keçir (iki dəfə: fəsil)",
+  "Left / Right jump {1} s (twice: chapter)": "Sol / Sağ {1} san. keçir (iki dəfə: fəsil)",
   "Up chapters": "Yuxarı fəsillər",
   "Down the description, related videos, subtitles and more": "Aşağı təsvir, oxşar videolar, subtitrlər və s.",
   "Left / Right chapter": "Sol / Sağ fəsil",
@@ -779,7 +779,7 @@
   "Left and Right": "Sol və Sağ",
   "What Left and Right do in a video in MeeTube's player": "MeeTube pleyerində videoda Sol və Sağ nə edir",
   "Jump at once": "Dərhal keçin",
-  "each press jumps 10 s, as in YouTube's TV app": "hər basış 10 san. keçir, YouTube-un TV tətbiqindəki kimi",
+  "each press jumps {1} s, as in YouTube's TV app": "hər basış {1} san. keçir, YouTube-un TV tətbiqindəki kimi",
   "Jump on OK": "OK ilə keçin",
   "they move the marker and show the picture there; OK jumps, Back stays": "markeri hərəkət etdirir və oradakı təsviri göstərir; OK keçir, Geri yerində qalır",
   "Streams by SABR": "SABR ilə yayımlar",
@@ -1362,5 +1362,6 @@
   "Button": "Düymə",
   "the Mini player button in the video's controls": "videonun idarəetməsindəki Mini pleyer düyməsi",
   "Button and Back": "Düymə və Geri",
-  "Back in a playing video opens it too": "oynayan videoda Geri də onu açır"
+  "Back in a playing video opens it too": "oynayan videoda Geri də onu açır",
+  "News": "Xəbərlər"
 }

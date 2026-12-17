@@ -1595,6 +1595,11 @@ function fillNewParts(): void {
  * (tryLook, a whole look: tryWholeLook) in place of the one set */
 function shown(part: LookPart): string {
     var fixed = plain || atHome;
+    // (a Home look that names no font, icons or floating sidebar keeps the account's: else they went back to the default
+    // on Home, the floating sidebar there gone and back again on the other screens)
+    if (fixed === atHome && atHome && !atHome.parts[part] && (part === 'font' || part === 'icons' || part === 'railIcons' || part === 'sidebarFloat')) {
+        fixed = null;
+    }
     return fixed ? valueOf(part, fixed.parts[part] || '') : trying.hasOwnProperty(part) ? valueOf(part, trying[part]) : lookPart(part);
 }
 

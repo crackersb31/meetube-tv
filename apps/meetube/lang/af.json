@@ -220,7 +220,7 @@
   "LIVE": "REGSTREEKS",
   "OK pause": "OK onderbreek",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Links / Regs kies 'n plek (twee keer: hoofstuk), OK spring daarheen",
-  "Left / Right jump 10 s (twice: chapter)": "Links / Regs spring 10 s (twee keer: hoofstuk)",
+  "Left / Right jump {1} s (twice: chapter)": "Links / Regs spring {1} s (twee keer: hoofstuk)",
   "Up chapters": "Op hoofstukke",
   "Down the description, related videos, subtitles and more": "Af die beskrywing, verwante video's, onderskrifte en meer",
   "Left / Right chapter": "Links / Regs hoofstuk",
@@ -779,7 +779,7 @@
   "Left and Right": "Links en Regs",
   "What Left and Right do in a video in MeeTube's player": "Wat Links en Regs in 'n video in MeeTube se speler doen",
   "Jump at once": "Spring dadelik",
-  "each press jumps 10 s, as in YouTube's TV app": "elke druk spring 10 s, soos in YouTube se TV-program",
+  "each press jumps {1} s, as in YouTube's TV app": "elke druk spring {1} s, soos in YouTube se TV-program",
   "Jump on OK": "Spring met OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "hulle skuif die merker en wys die beeld daar; OK spring, Terug bly",
   "Streams by SABR": "Strome deur SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Knoppie",
   "the Mini player button in the video's controls": "die Mini-speler-knoppie in die video se kontroles",
   "Button and Back": "Knoppie en Terug",
-  "Back in a playing video opens it too": "Terug in 'n spelende video maak dit ook oop"
+  "Back in a playing video opens it too": "Terug in 'n spelende video maak dit ook oop",
+  "News": "Nuus"
 }

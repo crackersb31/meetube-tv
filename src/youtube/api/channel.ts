@@ -7,6 +7,7 @@
 // Shorts tab marked (offered where Shorts show on channel pages: api/filters.ts).
 // A sub page is a page with tabs (e.g. Videos: Latest, Popular, Oldest).
 
+import { guestSubscribe } from './local-lists.js';
 import { language } from '../core/i18n.js';
 import { noteAvatar } from './avatars.js';
 import { prefs } from './prefs.js';
@@ -78,6 +79,8 @@ export function keptChannel(p: Page, how?: Wanted, unseen?: boolean): Promise<Ch
             opened(key);
         }
         noteAvatar(c.title, c.avatar);
+        // (a guest's Subscribe: kept on the TV, api/local-lists.ts)
+        c.subscribe = guestSubscribe(p.browseId, c.title, c.avatar) || c.subscribe;
         return c;
     });
 }

@@ -107,7 +107,7 @@
   "Report comments in YouTube's app on your phone": "تبصروں کی اطلاع اپنے فون پر YouTube کی ایپ میں دیں",
   "LIVE": "لائیو",
   "OK pause": "OK توقف",
-  "Left / Right jump 10 s (twice: chapter)": "بائیں / دائیں 10 سیکنڈ آگے پیچھے (دو بار: باب)",
+  "Left / Right jump {1} s (twice: chapter)": "بائیں / دائیں {1} سیکنڈ آگے پیچھے (دو بار: باب)",
   "Up chapters": "اوپر ابواب",
   "Down the description, related videos, subtitles and more": "نیچے تفصیل، متعلقہ ویڈیوز، سب ٹائٹلز اور مزید",
   "Left / Right chapter": "بائیں / دائیں باب",
@@ -1071,7 +1071,7 @@
   "Left and Right": "بائیں اور دائیں",
   "What Left and Right do in a video in MeeTube's player": "MeeTube کے پلیئر میں ویڈیو کے دوران بائیں اور دائیں کیا کرتے ہیں",
   "Jump at once": "فوراً چھلانگ",
-  "each press jumps 10 s, as in YouTube's TV app": "ہر بار دبانے پر 10 سیکنڈ کی چھلانگ، جیسے YouTube کی ٹی وی ایپ میں",
+  "each press jumps {1} s, as in YouTube's TV app": "ہر بار دبانے پر {1} سیکنڈ کی چھلانگ، جیسے YouTube کی ٹی وی ایپ میں",
   "Jump on OK": "OK پر چھلانگ",
   "they move the marker and show the picture there; OK jumps, Back stays": "یہ نشان کو حرکت دیتے ہیں اور وہاں کی تصویر دکھاتے ہیں؛ OK چھلانگ لگاتا ہے، پیچھے وہیں رہتا ہے",
   "Left / Right choose a place (twice: chapter), OK jumps there": "بائیں / دائیں جگہ منتخب کریں (دو بار: باب)، OK وہاں لے جاتا ہے",
@@ -1335,5 +1335,6 @@
   "MeeTube TV {1} is out": "MeeTube TV {1} آ گیا ہے",
   "Later": "بعد میں",
   "Update": "اپ ڈیٹ",
-  "Downloading version {1}: {2}%": "ورژن {1} ڈاؤن لوڈ ہو رہا ہے: {2}%"
+  "Downloading version {1}: {2}%": "ورژن {1} ڈاؤن لوڈ ہو رہا ہے: {2}%",
+  "News": "خبریں"
 }

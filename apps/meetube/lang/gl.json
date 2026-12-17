@@ -220,7 +220,7 @@
   "LIVE": "EN DIRECTO",
   "OK pause": "OK pausar",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Esquerda / Dereita escoller un punto (dúas veces: capítulo), OK salta alí",
-  "Left / Right jump 10 s (twice: chapter)": "Esquerda / Dereita saltar 10 s (dúas veces: capítulo)",
+  "Left / Right jump {1} s (twice: chapter)": "Esquerda / Dereita saltar {1} s (dúas veces: capítulo)",
   "Up chapters": "Arriba capítulos",
   "Down the description, related videos, subtitles and more": "Abaixo descrición, vídeos relacionados, subtítulos e máis",
   "Left / Right chapter": "Esquerda / Dereita capítulo",
@@ -779,7 +779,7 @@
   "Left and Right": "Esquerda e Dereita",
   "What Left and Right do in a video in MeeTube's player": "Que fan Esquerda e Dereita nun vídeo no reprodutor de MeeTube",
   "Jump at once": "Saltar ao momento",
-  "each press jumps 10 s, as in YouTube's TV app": "cada pulsación salta 10 s, como na aplicación de YouTube para TV",
+  "each press jumps {1} s, as in YouTube's TV app": "cada pulsación salta {1} s, como na aplicación de YouTube para TV",
   "Jump on OK": "Saltar con OK",
   "they move the marker and show the picture there; OK jumps, Back stays": "moven a marca e mostran a imaxe dese punto; OK salta, Atrás queda",
   "Streams by SABR": "Streams por SABR",
@@ -1362,5 +1362,6 @@
   "Button": "Botón",
   "the Mini player button in the video's controls": "o botón do minirreprodutor nos controis do vídeo",
   "Button and Back": "Botón e Atrás",
-  "Back in a playing video opens it too": "Atrás nun vídeo en reprodución tamén o abre"
+  "Back in a playing video opens it too": "Atrás nun vídeo en reprodución tamén o abre",
+  "News": "Novas"
 }

@@ -220,7 +220,7 @@
   "LIVE": "JONLI",
   "OK pause": "OK: pauza",
   "Left / Right choose a place (twice: chapter), OK jumps there": "Chapga / O‘ngga: joy tanlash (ikki marta: bob), OK: o‘sha yerga o‘tish",
-  "Left / Right jump 10 s (twice: chapter)": "Chapga / O‘ngga: 10 s o‘tish (ikki marta: bob)",
+  "Left / Right jump {1} s (twice: chapter)": "Chapga / O‘ngga: {1} s o‘tish (ikki marta: bob)",
   "Up chapters": "Yuqoriga: boblar",
   "Down the description, related videos, subtitles and more": "Pastga: tavsif, o‘xshash videolar, taglavhalar va boshqalar",
   "Left / Right chapter": "Chapga / O‘ngga: bob",
@@ -779,7 +779,7 @@
   "Left and Right": "Chapga va O‘ngga",
   "What Left and Right do in a video in MeeTube's player": "MeeTube pleyerida videoda Chapga va O‘ngga nima qiladi",
   "Jump at once": "Darhol o‘tish",
-  "each press jumps 10 s, as in YouTube's TV app": "har bir bosish 10 s o‘tkazadi, YouTube TV ilovasidagidek",
+  "each press jumps {1} s, as in YouTube's TV app": "har bir bosish {1} s o‘tkazadi, YouTube TV ilovasidagidek",
   "Jump on OK": "OK bilan o‘tish",
   "they move the marker and show the picture there; OK jumps, Back stays": "ular belgini siljitadi va o‘sha joy tasvirini ko‘rsatadi; OK o‘tadi, Orqaga joyida qoladi",
   "Streams by SABR": "SABR orqali oqimlar",
@@ -1362,5 +1362,6 @@
   "Button": "Tugma",
   "the Mini player button in the video's controls": "video boshqaruvidagi Mini pleyer tugmasi",
   "Button and Back": "Tugma va Orqaga",
-  "Back in a playing video opens it too": "ijro etilayotgan videoda Orqaga ham uni ochadi"
+  "Back in a playing video opens it too": "ijro etilayotgan videoda Orqaga ham uni ochadi",
+  "News": "Yangiliklar"
 }
