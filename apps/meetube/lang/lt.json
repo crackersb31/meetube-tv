@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Kiekvienas žodis rodomas, kai ištariamas, kaip YouTube",
   "Two lines at a time": "Po dvi eilutes",
   "Two lines show, then the next two take their place, as normal subtitles": "Rodomos dvi eilutės, tada jas pakeičia kitos dvi, kaip įprasti subtitrai",
+  "Sentence by sentence": "Sakinys po sakinio",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Kiekvienas sakinys rodomas visas, kai ištariamas pirmasis jo žodis, kol prasideda kitas",
   "Live chat": "Tiesioginis pokalbis",
   "On": "Įjungta",
   "Off": "Išjungta",

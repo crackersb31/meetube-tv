@@ -11,6 +11,11 @@
 // and every reply was then parsed on the main thread). There the script's text is read once, when the first request
 // is made (a file of the package: no request to the network), and the worker is started from a copy of it in memory
 // (a blob's address), then and after each idling. Until the text is in, the work runs on the main thread.
+//
+// A job (offThreadJob) is work of the worker's that answers as it goes and is told more meanwhile: a subtitle file's
+// sentences (player/captions.ts SentenceTrack; parse-worker.ts makes them in steps between its other messages). It has
+// no way to run here: without a worker there is none, and its asker shows the subtitles another way (while Android's
+// copy of the script is still being read, offThreadComing says so, and the asker asks again).
 
 import { android, oldEngine } from '../core/platform.js';
 
@@ -23,7 +28,8 @@ var IDLE_MS = 60000;
 var ANSWER_MS = 10000;
 
 /** For DevTools (__meetube.offThread): recent replies' kind, size (KB), parse and build time in the worker, and round
- * trip (ms) */
+ * trip (ms); a job's: its kind, size, the ms of work to its first answer and in all, the ms since it was asked there,
+ * and here */
 export var offThreadStats = { answers: [] as (string | number)[][] };
 var STATS_KEPT = 20;
 
@@ -38,10 +44,28 @@ interface Asked {
     timer: number;
 }
 
+/** A job under way: who hears its answers, who is told the worker broke under it, and its timer as a reply's (a
+ * job's runs anew from each answer: one at work says so, parse-worker.ts ALIVE_MS) */
+interface Running {
+    kind: string;
+    kb: number;
+    at: number;
+    heard: (m: any) => void;
+    lost: () => void;
+    timer: number;
+}
+
+/** A job's handle: tell sends its worker more (fields of a message), stop ends it (nothing of it is heard after) */
+export interface Job {
+    tell(more: { [field: string]: unknown }): void;
+    stop(): void;
+}
+
 var worker: Worker | null = null;
 /** The worker failed: all work runs on the main thread from then on */
 var failed = false;
 var asked: { [id: number]: Asked } = {};
+var jobs: { [id: number]: Running } = {};
 var count = 0;
 var idleTimer = 0;
 /** Android: the address of the script's copy in memory ('' not read yet), and that it is being read */
@@ -117,11 +141,54 @@ function ask(w: Worker, text: string, kind: string, arg: string, here: () => str
     });
 }
 
-/** Timer for request id: no reply within ANSWER_MS means the worker is stuck. While the app is hidden the TV may
- * pause the worker, so the timer restarts instead */
+/** Whether the worker that was not there just now (offThreadJob: null) is on its way: Android's, its script being
+ * read (asked again a moment later it is there, or known to fail) */
+export function offThreadComing(): boolean {
+    return !worker && !failed;
+}
+
+/** Starts the worker's job of kind on text with more (fields of its first message). heard gets each of its answers
+ * ({ made, done, ... }: parse-worker.ts work) until one says done; lost is called instead once if the worker breaks
+ * or the job throws. null: no worker (none on this device, it failed, or Android's is not read yet:
+ * offThreadComing) */
+export function offThreadJob(kind: string, text: string, more: { [field: string]: unknown }, heard: (m: any) => void, lost: () => void): Job | null {
+    var w = started();
+    if (!w) {
+        return null;
+    }
+    clearTimeout(idleTimer);
+    var id = ++count;
+    jobs[id] = { kind: kind, kb: Math.round(text.length / 1024), at: Date.now(), heard: heard, lost: lost, timer: overdue(id) };
+    var first: { [field: string]: unknown } = { id: id, kind: kind, text: text };
+    for (var field in more) {
+        first[field] = more[field];
+    }
+    w.postMessage(first);
+    return {
+        tell: function (told: { [field: string]: unknown }): void {
+            // (not after its worker ended under it: its jobs went with it, lost has said so)
+            if (jobs[id]) {
+                told.id = id;
+                w!.postMessage(told);
+            }
+        },
+        stop: function (): void {
+            var j = jobs[id];
+            if (j) {
+                clearTimeout(j.timer);
+                delete jobs[id];
+                w!.postMessage({ id: id, stop: true });
+                idle();
+            }
+        }
+    };
+}
+
+/** Timer for request or job id: no reply within ANSWER_MS means the worker is stuck. While the app is hidden the TV
+ * may pause the worker, so the timer restarts instead */
 function overdue(id: number): number {
     return setTimeout(function () {
-        var a = asked[id];
+        var a = asked[id] || jobs[id];
         if (a && document.hidden) {
             a.timer = overdue(id);
         } else if (a) {
@@ -174,6 +241,11 @@ function read(): void {
 
 function answered(e: MessageEvent): void {
     var m = e.data;
+    var j = jobs[m.id];
+    if (j) {
+        jobAnswered(j, m);
+        return;
+    }
     var a = asked[m.id];
     if (!a) {
         return;
@@ -185,18 +257,41 @@ function answered(e: MessageEvent): void {
     } else {
         a.ok(m.json);
     }
+    noted(a, m);
+    idle();
+}
+
+/** An answer in the stats (offThreadStats) */
+function noted(of: { kind: string; kb: number; at: number }, m: any): void {
     var list = offThreadStats.answers;
-    list.push([a.kind, a.kb].concat(m.took || []).concat([Date.now() - a.at]));
+    list.push([of.kind, of.kb].concat(m.took || []).concat([Date.now() - of.at]));
     if (list.length > STATS_KEPT) {
         list.shift();
     }
-    idle();
+}
+
+/** A job's answer: heard; its last one (done) or its error (lost) ends it. Its timer runs anew from each */
+function jobAnswered(j: Running, m: any): void {
+    clearTimeout(j.timer);
+    var ended = m.done || m.error !== undefined;
+    if (ended) {
+        delete jobs[m.id];
+        noted(j, m);
+        idle();
+    } else {
+        j.timer = overdue(m.id);
+    }
+    if (m.error !== undefined) {
+        j.lost();
+    } else {
+        j.heard(m);
+    }
 }
 
 /** With nothing pending, terminates the worker after IDLE_MS */
 function idle(): void {
     // No worker (none started, or none on this platform): nothing to end
-    if (!worker || Object.keys(asked).length) {
+    if (!worker || Object.keys(asked).length || Object.keys(jobs).length) {
         return;
     }
     clearTimeout(idleTimer);
@@ -227,5 +322,11 @@ function broke(): void {
         } catch (e) {
             a.fail(e);
         }
+    }
+    var lost = jobs;
+    jobs = {};
+    for (var job in lost) {
+        clearTimeout(lost[job].timer);
+        lost[job].lost();
     }
 }

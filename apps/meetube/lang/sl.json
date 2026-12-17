@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Vsaka beseda pride, ko je izrečena, kot na YouTubu",
   "Two lines at a time": "Po dve vrstici",
   "Two lines show, then the next two take their place, as normal subtitles": "Prikažeta se dve vrstici, nato ju zamenjata naslednji, kot običajni podnapisi",
+  "Sentence by sentence": "Poved za povedjo",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Vsaka poved se prikaže v celoti, ko je izrečena njena prva beseda, in ostane, dokler se ne začne naslednja",
   "Live chat": "Klepet v živo",
   "On": "Vklopljeno",
   "Off": "Izklopljeno",

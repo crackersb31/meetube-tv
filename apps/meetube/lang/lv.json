@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Katrs vārds parādās, kad tas izrunāts, kā YouTube",
   "Two lines at a time": "Divas rindas vienlaikus",
   "Two lines show, then the next two take their place, as normal subtitles": "Parādās divas rindas, tad tās nomaina nākamās divas, kā parastiem subtitriem",
+  "Sentence by sentence": "Teikumu pa teikumam",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Katrs teikums parādās pilnībā, kad izrunāts tā pirmais vārds, un paliek, līdz sākas nākamais",
   "Live chat": "Tiešraides tērzēšana",
   "On": "Ieslēgts",
   "Off": "Izslēgts",

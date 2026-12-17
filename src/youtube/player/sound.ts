@@ -21,7 +21,7 @@ import { fragmentTimes, framesBetween, soundBoxes, soundScale } from './containe
 import { pace, timeOf } from './pace.js';
 import { note } from './play-log.js';
 import { stretchKit, stretchScript, stretchWorker } from './stretch.js';
-import { ContextTime, MediaClock } from './clock.js';
+import { ContextTime, fine, MediaClock, READ_MS, READ_SPREAD_MS } from './clock.js';
 
 /** Sound is decoded and stretched this far ahead of the picture (s of the clock) */
 var AHEAD_S = 6;
@@ -49,13 +49,6 @@ var BIG_MS = 1000;
 var HUGE_S = 0.25;
 var SETTLE_S = 0.05;
 var SURE_POINTS = 15;
-/** The video's clock is read at random moments this far apart (ms: at least, and spread; ~10 a second while the sound
- * plays), not at the time updates: those come every 250 ms to the ms and the element's time changes every 200, so where
- * a change lies between two readings repeats every second and drifts as the two timers slide. On the TV (2026-11-27,
- * 1.5x, 75 s) the fit by time updates alone read the video 21-26 ms on, -5 to +54 by the 3 s, the sound that much early
- * (at times seen at the mouth); in a model of its clock by random moments, -2 to +2 ms, 95 % within 7-14 (clock.ts) */
-var READ_MS = 50;
-var READ_SPREAD_MS = 100;
 /** Pieces are started this far ahead of the clock (s): a time update comes every 0.25 s, the fit's error is taken out
  * on a piece not yet started */
 var PLAN_S = 1.5;
@@ -137,11 +130,6 @@ var blip: AudioBuffer | null = null;
 var woken = NaN;
 /** Its time against the page's fine clock (clock.ts) */
 var contextTime = new ContextTime();
-
-/** The page's fine clock (s): the video's clock is read against it, not the context's time (clock.ts) */
-function fine(): number {
-    return performance.now() / 1000;
-}
 
 function audioContext(): AudioContext | null {
     if (!contextTried) {

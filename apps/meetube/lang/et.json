@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Iga sõna ilmub siis, kui see öeldakse, nagu YouTube'is",
   "Two lines at a time": "Kaks rida korraga",
   "Two lines show, then the next two take their place, as normal subtitles": "Näha on kaks rida, siis asendavad need järgmised kaks, nagu tavalised subtiitrid",
+  "Sentence by sentence": "Lause-lauselt",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Iga lause ilmub tervikuna siis, kui selle esimene sõna öeldakse, ja jääb ekraanile, kuni algab järgmine",
   "Live chat": "Otsevestlus",
   "On": "Sees",
   "Off": "Väljas",

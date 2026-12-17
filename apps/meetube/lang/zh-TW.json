@@ -162,6 +162,8 @@
   "Each word comes as it is said, as on YouTube": "每個字隨語音出現，與 YouTube 相同",
   "Two lines at a time": "每次顯示兩行",
   "Two lines show, then the next two take their place, as normal subtitles": "先顯示兩行，再換成接下來的兩行，與一般字幕相同",
+  "Sentence by sentence": "逐句顯示",
+  "Each whole sentence shows as its first word is said, until the next one starts": "每句話在說出第一個字時完整顯示，直到下一句開始",
   "Live chat": "即時聊天室",
   "On": "開啟",
   "Off": "關閉",

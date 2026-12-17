@@ -56,7 +56,7 @@ import { logo, logoRound } from '../ui/logo.js';
 import { isSpinner, Spinner } from '../ui/spinner.js';
 import { lookPart } from '../ui/theme.js';
 import { copied, startPicture } from '../views/tiles.js';
-import { CAPTION_STYLES, Captions, loadCaptions, translationsRefused } from './captions.js';
+import { CAPTION_STYLES, Captions, loadCaptions, restyledFrom, restyles, translationsRefused } from './captions.js';
 import { DashEngine, dropAhead, prefetchHeads, SKIP_CHAIN_S } from './dash.js';
 import { DrmEngine, leaveEarly, prefetchDrm } from './drm-engine.js';
 import { applyEffects, effectsWork, enterPip, EQ_BASS_BOOST, EQ_OFF, equalizerPresets, pipWorks } from '../android/effects.js';
@@ -86,6 +86,7 @@ import { base64, base64Bytes } from '../api/sabr.js';
 import { bufferedOf, durationOf, fittingPace, pace, pacedVideos, paceFits, rateOf, rescales, seekVideo, setPace, strained, timeOf, toContent } from './pace.js';
 import { ShortsView, shortsBox } from './shorts.js';
 import { shownTime } from './sound.js';
+import { EvenTime } from './clock.js';
 import { SongScreen } from './song-screen.js';
 import { liveAskIn, liveNear, LiveWait } from './live-wait.js';
 import { CountedVideo, frameCounts, noteFlat, StatsBox } from './stats-box.js';
@@ -198,6 +199,15 @@ var LEAD_S = 6;
 /** A part is skipped by its timer from this little before its start on (s: a timer is not exact to the ms, nor the
  * element's time between the TV's own reports) */
 var SKIP_NEAR_S = 0.05;
+/** armSubtitle: a timer for the subtitles' next change nearer than this (ms of the clock; the time updates come every
+ * 250 ms), one set anew only when its time moves by this much, and how many times a timer that came early sets itself
+ * again before the next time update */
+var SUBTITLE_AHEAD_MS = 350;
+var SUBTITLE_NEAR_MS = 15;
+var SUBTITLE_TRIES = 4;
+/** subtitleTime: the element's time is not gone back to by less than this from the even time the subtitles last went
+ * by (s: it lies up to ~0.3 s behind on the TV; a sentence just shown would give way to the one before) */
+var SUBTITLE_BACK_S = 0.5;
 /** The TV's pipeline may stop at a video's very end without ending it (seen where the picture track ends a little
  * before the sound): the time standing this near the end this long ends it here */
 var END_STUCK_S = 0.5;
@@ -669,6 +679,14 @@ export class OwnPlayer {
     /** The part offered to skip (Ask first: offer), -1 none */
     private offeredPart = -1;
     private skipDue = 0;
+    /** The timer for the subtitles' next change (armSubtitle), when it is due (Date.now()), and its tries early */
+    private subtitleTimer = 0;
+    private subtitleDue = 0;
+    private subtitleEarly = 0;
+    /** The video's time read evenly while subtitles shown on time play at normal speed (subtitleTime; clock.ts: made
+     * when such subtitles first play, null until then), and the last time it gave (-1: none since a jump) */
+    private even: EvenTime | null = null;
+    private evenLast = -1;
     /** The video a shortcut saved to Watch later ('' none) */
     private savedLater = '';
     /** The subtitles' language before a shortcut turned them off ('' none) */
@@ -1078,9 +1096,21 @@ export class OwnPlayer {
             self.ended();
         });
         this.video.addEventListener('durationchange', function () { self.drawParts(); });
-        // The next part to skip is timed from where it plays and how fast: anew when either changes
+        // The next part to skip is timed from where it plays and how fast: anew when either changes. The subtitles'
+        // next change too (sentence by sentence), by a clock that starts afresh where the video's jumps or stops (off
+        // while it does not run on: evenRun) and as it plays again (after a stall its readings went on: what the
+        // element says in its first moments is not taken, counted from here)
         ['playing', 'pause', 'seeking', 'seeked', 'ratechange'].forEach(function (type) {
-            self.video.addEventListener(type, function () { self.armSkip(); });
+            self.video.addEventListener(type, function () {
+                self.armSkip();
+                if (self.even && type === 'playing') {
+                    self.even.reset();
+                }
+                if (type === 'seeking') {
+                    self.evenLast = -1;
+                }
+                self.armSubtitle(false);
+            });
         });
         // The bar's time at the new rate: a paused video has no time update to tell it (webOS: a new pace starts its
         // video anew, which does)
@@ -1088,6 +1118,9 @@ export class OwnPlayer {
         // The buffer ran dry while playing (not a start, a jump or a seek): a stall, for quality on Auto
         this.video.addEventListener('waiting', function () {
             var v = self.video;
+            if (self.even) {
+                self.even.reset();
+            }
             if (self.pictureUp() && !self.held && !v.seeking && !self.jumpComing() && !self.landing && self.dry()) {
                 var e = self.engine;
                 // (a live stream at its head waits for the broadcaster's next part: no matter of the line's)
@@ -6235,6 +6268,10 @@ export class OwnPlayer {
         this.subtitleView.setSample(on ? tr('Subtitles look like this at this size') : null);
         if (!on) {
             this.subtitleView.setSize(prefs().captionSize);
+            // (sentence by sentence: as long as fit the size chosen)
+            if (this.track && this.track.sized) {
+                this.track.sized(this.subtitleTime());
+            }
         }
     }
 
@@ -6243,11 +6280,19 @@ export class OwnPlayer {
         var self = this;
         return CAPTION_STYLES.map(function (one) {
             return { label: one.name, under: one.note, chosen: prefs().captionStyle === one.value, back: true, action: function () {
-                var changed = prefs().captionStyle !== one.value;
+                var was = prefs().captionStyle;
                 setPref('captionStyle', one.value);
-                // Reload only when the style affects them (auto-generated subtitles)
-                if (changed && self.caption && self.track && self.track.styled) {
-                    self.setCaption(self.caption);
+                // Reload only when the style affects them (auto-generated subtitles; any, to or from sentences: those
+                // made again from the file already here, not asked for again)
+                if (self.caption && self.track && restyles(self.track, was, one.value)) {
+                    var again = restyledFrom(self.track, was, one.value, !!(self.streams && self.streams.live), function () {
+                        return self.subtitleTime();
+                    });
+                    if (again) {
+                        self.restyle(again);
+                    } else {
+                        self.setCaption(self.caption);
+                    }
                 }
             } };
         });
@@ -6879,6 +6924,12 @@ export class OwnPlayer {
             this.track.stop();
         }
         this.track = null;
+        clearTimeout(this.subtitleTimer);
+        this.subtitleTimer = 0;
+        if (this.even) {
+            this.even.run(false);
+        }
+        this.evenLast = -1;
         this.captionAsked = false;
         // (the size chosen, here or in Settings)
         this.subtitleView.setSize(prefs().captionSize);
@@ -6886,6 +6937,72 @@ export class OwnPlayer {
         this.subtitleView.show(null);
         this.watch.setSubtitles(!!c);
         this.loadCaption();
+    }
+
+    /** The subtitles shown, in another style: track, made from the same file (styleLines) */
+    private restyle(track: Captions): void {
+        if (this.track && this.track.stop) {
+            this.track.stop();
+        }
+        clearTimeout(this.subtitleTimer);
+        this.subtitleTimer = 0;
+        this.showsTrack(track);
+    }
+
+    /** track is the subtitles shown from now: drawn where the video plays, and anew whenever it says what it shows
+     * became another by itself (sentences made: not at the time update after) */
+    private showsTrack(track: Captions): void {
+        var self = this;
+        this.track = track;
+        track.changed = function (): void {
+            if (self.track === track && self.ownTime()) {
+                self.drawSubtitle(false);
+            }
+        };
+        if (this.ownTime()) {
+            this.drawSubtitle(false);
+        }
+    }
+
+    /** The subtitle at the video's time now (none: nothing), and the timer for its next change (byTimer: run by it) */
+    private drawSubtitle(byTimer: boolean): void {
+        var track = this.track;
+        this.evenRun();
+        var t = this.subtitleTime();
+        this.subtitleView.show(track ? track.textAt(t) : null);
+        this.armSubtitle(byTimer, t);
+    }
+
+    /** Where the video plays, for its subtitles: by the even clock where it runs (evenWanted), else as shown. The
+     * element's own time, taken again after it (a pause, a stall), is not gone back to by its lag behind it */
+    private subtitleTime(): number {
+        var t = shownTime(this.video);
+        var even = this.even ? this.even.time() : NaN;
+        if (even === even) {
+            this.evenLast = even;
+            return even;
+        }
+        return t < this.evenLast && this.evenLast - t < SUBTITLE_BACK_S ? this.evenLast : t;
+    }
+
+    /** Whether the video's time is read evenly: subtitles are on that have something to show on time (timed), and it
+     * plays on by itself at normal speed (paced, the sound's clock is the even one: shownTime; a rate of the element's
+     * own is not this clock's) */
+    private evenWanted(): boolean {
+        var track = this.track;
+        return !!(track && track.timed && track.timed()) && this.runsOn() && pace() === 1 && rateOf(this.video) === 1;
+    }
+
+    /** The even clock reads on while it is wanted (made the first time it is), and not otherwise */
+    private evenRun(): void {
+        var self = this;
+        var wanted = this.evenWanted();
+        if (wanted && !this.even) {
+            this.even = new EvenTime(function () { return self.video.currentTime; }, function () { return self.evenWanted(); });
+        }
+        if (this.even) {
+            this.even.run(wanted);
+        }
     }
 
     private loadCaption(): void {
@@ -6897,9 +7014,14 @@ export class OwnPlayer {
         var self = this;
         var load = ++this.captionLoad;
         var still = function (): boolean { return self.caption === c && self.captionLoad === load; };
-        loadCaptions(c.url, still, c.kind === 'translated').then(function (track) {
+        loadCaptions(c.url, still, c.kind === 'translated', !!(this.streams && this.streams.live), function () {
+            return self.subtitleTime();
+        }).then(function (track) {
             if (track && still()) {
-                self.track = track;
+                self.showsTrack(track);
+            } else if (track && track.stop) {
+                // (not wanted any more: what it started, sentences in the making, ends)
+                track.stop();
             }
         }, function () {
             if (!still()) {
@@ -7178,7 +7300,7 @@ export class OwnPlayer {
             this.showTime(length);
             this.showLoaded();
         }
-        this.subtitleView.show(this.track ? this.track.textAt(shownTime(v)) : null);
+        this.drawSubtitle(false);
         this.stats.tick();
         // A part the playhead is in (its timer missed it, or a jump landed in it), only once the picture moves: a start
         // skips segments itself, and before that the time may be stale; nor while a jump waits in the engine (it plays
@@ -7264,6 +7386,45 @@ export class OwnPlayer {
         var s = this.segments[at];
         var v = this.video;
         toast(tr('{1} · OK to skip', segmentName(s)), undefined, skipEdge(s.category), Math.max(1000, (s.end - timeOf(v)) * 1000 / (rateOf(v) || 1)));
+    }
+
+    /** Subtitles that tell when their text changes next (sentence by sentence: captions.ts nextAt) show the change then,
+     * not at the time update after (a quarter second late at most: a sentence shown after its first word is said). As
+     * armSkip: a timer from where it plays and at its speed, set when the change is nearer than SUBTITLE_AHEAD_MS (else
+     * a time update comes first and sets it), looked at anew at each time update, pause, seek and change of speed. Run
+     * (byTimer), it shows the text there and sets the next; early (the picture stood meanwhile) it is set anew, at most
+     * SUBTITLE_TRIES times until the next time update. Where it plays is told by the even clock (subtitleTime), read
+     * while such subtitles play: the element's own time alone set a sentence 0.2 s late on the TV. at: that time, where
+     * the caller has just taken it */
+    private armSubtitle(byTimer: boolean, at?: number): void {
+        var self = this;
+        var v = this.video;
+        var track = this.track;
+        if (at === undefined) {
+            this.evenRun();
+        }
+        var t = at === undefined ? this.subtitleTime() : at;
+        var next = track && track.nextAt && this.runsOn() ? track.nextAt(t) : -1;
+        var wait = next >= 0 ? (next - t) * 1000 / rateOf(v) : -1;
+        var due = wait >= 0 && wait < SUBTITLE_AHEAD_MS ? Date.now() + wait : 0;
+        if (!byTimer) {
+            this.subtitleEarly = 0;
+        }
+        if (this.subtitleTimer && due && Math.abs(due - this.subtitleDue) < SUBTITLE_NEAR_MS) {
+            return;
+        }
+        clearTimeout(this.subtitleTimer);
+        this.subtitleTimer = 0;
+        this.subtitleDue = due;
+        if (!due || byTimer && ++this.subtitleEarly > SUBTITLE_TRIES) {
+            return;
+        }
+        this.subtitleTimer = setTimeout(function () {
+            self.subtitleTimer = 0;
+            if (self.track === track && self.ownTime()) {
+                self.drawSubtitle(true);
+            }
+        }, wait + 1) as unknown as number;
     }
 
     /** Skips part at (SponsorBlock's) now: its notice, the parts that follow it at once with it (skipFrom), and a jump

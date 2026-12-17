@@ -3,15 +3,20 @@
 // current one, with a time before each word (<00:00:03.151>). Shown whole at
 // the cue start, a line would appear up to 3 s before it is spoken, so words
 // appear at their times. Uploaded subtitles have no word times and are shown
-// as they are. Settings › Subtitle style: word by word, or two lines at a time.
+// as they are. Settings › Subtitle style: word by word, two lines at a time, or
+// sentence by sentence (each sentence whole as its first word is said, of
+// automatic and uploaded subtitles alike; not on live streams).
 //
 // Parsing runs on the main thread after playback starts. An hour of words
 // (~8,000 cues, 370 KB) takes ~335 ms on the TV even in one pass, so it is
 // read in slices with a pause between them, leaving room for appends and frames.
+// The sentences take four times that work: the app's worker makes them
+// (SentenceTrack; sentences.ts is the worker's, nothing here imports it).
 
 import { getText } from '../core/http.js';
 import { tr } from '../core/i18n.js';
 import { cleanText, Cue, parseVtt, pieceAt, SubtitleTrack } from './subtitles.js';
+import { Job, offThreadComing, offThreadJob } from '../api/off-thread.js';
 import { prefs } from '../api/prefs.js';
 import { note } from './play-log.js';
 
@@ -31,18 +36,60 @@ var GAP_S = 0.1;
 var SLICE_LINES = 600;
 /** Two lines with a pause this long between them are not paired (the second would show long before it is said) */
 var PAIR_GAP_S = 1;
+/** Sentence by sentence: a sentence's most characters at a subtitle size of 100 % or less (Electric Eel's: about three
+ * lines) */
+var SENTENCE_CHARS = 120;
+/** A part of a long file's sentences is asked for again only for a place this far from the one asked for last (s: not
+ * at each time update while one is on its way) */
+var ASK_APART_S = 5;
 
 /** Subtitle style options (Settings and player): value, name and description */
 export var CAPTION_STYLES = [
     { value: 'words', name: tr('Word by word'), note: tr('Each word comes as it is said, as on YouTube') },
-    { value: 'lines', name: tr('Two lines at a time'), note: tr('Two lines show, then the next two take their place, as normal subtitles') }
+    { value: 'lines', name: tr('Two lines at a time'), note: tr('Two lines show, then the next two take their place, as normal subtitles') },
+    { value: 'sentences', name: tr('Sentence by sentence'), note: tr('Each whole sentence shows as its first word is said, until the next one starts') }
 ];
 
-/** The text shown at a time (null: none); styled: auto-generated, in a Subtitle style; stop: stop parsing */
+/** The text shown at a time (null: none); styled: in a Subtitle style; stop: stop parsing; nextAt: when the text
+ * changes after a time (-1: not known), for a style shown on time (sentences), and timed: whether it has anything to
+ * show that way now; source: the WebVTT it was made of
+ * (loadCaptions keeps it, for restyledFrom); changed: set by who shows it, called when what it shows at a time became
+ * another by itself (sentences made); sized: the subtitle size changed, the video at a time (sentences are as long as
+ * fit it) */
 export interface Captions {
     textAt(t: number): string | null;
     styled?: boolean;
     stop?(): void;
+    nextAt?(t: number): number;
+    timed?(): boolean;
+    source?: string;
+    changed?: (() => void) | null;
+    sized?(at: number): void;
+}
+
+/** A sentence's most characters at a subtitle size (percent): as many fewer above 100 % as the letters are larger, so
+ * it stays about three lines. On the TV (2026-12-15) Electric Eel's 120 took 2-3 lines at 100 %, 4-5 at 150 % and 5-6
+ * at 200 %, where the top one of wide letters left the screen */
+export function sentenceChars(percent: number): number {
+    return percent > 100 ? Math.round(SENTENCE_CHARS * 100 / percent) : SENTENCE_CHARS;
+}
+
+/** Whether subtitles shown as track are shown otherwise once the style is to instead of from: those in a style, and
+ * any (uploaded ones too) to or from sentence by sentence */
+export function restyles(track: Captions, from: string, to: string): boolean {
+    return from !== to && (!!track.styled || from === 'sentences' || to === 'sentences');
+}
+
+/** track in style to, made again from the file it was made of, without asking YouTube for it again: for a change to or
+ * from sentence by sentence (null otherwise, or if its file was not kept: then it is loaded again, as before). at:
+ * where the video plays (s; captionsOf) */
+export function restyledFrom(track: Captions, from: string, to: string, live?: boolean, at?: () => number): Captions | null {
+    if (!track.source || from === to || from !== 'sentences' && to !== 'sentences') {
+        return null;
+    }
+    var again = captionsOf(track.source, to, live, at);
+    again.source = track.source;
+    return again;
 }
 
 /** Turns cues with word times into display cues: called per cue (times and raw text), then at the end */
@@ -57,8 +104,9 @@ export function translationsRefused(): boolean {
 }
 
 /** Load the subtitles at url in the set style, if still() says they are still wanted (else null). Retries once on
- * failure; a translation (translated) is not asked for while YouTube refuses them, and a refusal rejects at once. */
-export function loadCaptions(url: string, still: () => boolean, translated: boolean): Promise<Captions | null> {
+ * failure; a translation (translated) is not asked for while YouTube refuses them, and a refusal rejects at once. A
+ * live stream's (live) are not shown sentence by sentence (captionsOf). at: where the video plays (s; captionsOf) */
+export function loadCaptions(url: string, still: () => boolean, translated: boolean, live?: boolean, at?: () => number): Promise<Captions | null> {
     if (translated && translationsRefused()) {
         return Promise.reject({ status: 429 });
     }
@@ -80,7 +128,14 @@ export function loadCaptions(url: string, still: () => boolean, translated: bool
                 }
             }, AGAIN_MS);
         });
-    }).then(function (vtt) { return still() ? captionsOf(vtt, prefs().captionStyle) : null; });
+    }).then(function (vtt) {
+        if (!still()) {
+            return null;
+        }
+        var track = captionsOf(vtt, prefs().captionStyle, live, at);
+        track.source = vtt;
+        return track;
+    });
 }
 
 /** Whether e is YouTube refusing a translation (429); if so, none is asked for REFUSED_MS (also after a retry) */
@@ -92,9 +147,15 @@ function refusal(e: any, translated: boolean): boolean {
     return refused;
 }
 
-/** YouTube's WebVTT as a track: with word times, word by word ('words') or two lines at a time ('lines'); without
- * word times, as it is */
-export function captionsOf(vtt: string, style: string): Captions {
+/** YouTube's WebVTT as a track: sentence by sentence ('sentences', with word times or without; as follows if there
+ * are none or no worker to make them); else with word times, word by word ('words') or two lines at a time ('lines');
+ * without word times, as it is. A live stream's (live) are never sentence by sentence: its file may hold only what
+ * has been said so far, and Electric Eel shows a live stream's as they come too. at: where the video plays (s; not
+ * given: not known), asked for a long file's first sentences only */
+export function captionsOf(vtt: string, style: string, live?: boolean, at?: () => number): Captions {
+    if (style === 'sentences' && !live) {
+        return new SentenceTrack(vtt, at ? at() : NaN);
+    }
     if (!WORD_TIME.test(vtt)) {
         return new SubtitleTrack(parseVtt(vtt));
     }
@@ -268,6 +329,169 @@ class SpeechTrack implements Captions {
         }
         this.starts.push(start);
         this.texts.push(text);
+    }
+}
+
+/** Sentence by sentence: the file's sentences, each whole from when its first word is said. The app's worker makes
+ * them (off-thread.ts offThreadJob; parse-worker.ts, sentences.ts): of a long file first those around where the video
+ * plays, here ~0.1 s after the file on the TV, then all of them, which take their place (a place outside the first is
+ * asked for as the video comes there: aim). Nothing shows until the first are here. With no worker, a file without
+ * sentences (no text, not WebVTT) or their making failed, it shows as word by word does instead ("shown as they come",
+ * as Electric Eel does then) */
+class SentenceTrack implements Captions {
+    styled = true;
+    changed: (() => void) | null = null;
+    /** Seconds */
+    private starts: number[] = [];
+    private ends: number[] = [];
+    private texts: string[] = [];
+    /** What they are good for (s): nothing yet, a part's span, or all of it once the whole file is made */
+    private from = 0;
+    private to = 0;
+    /** Sentence of the previous lookup: playback asks for nearby times */
+    private last = 0;
+    /** Their making under way (null: none, or done), the place it was last told (NaN: none), and the sentences' most
+     * characters it makes them with */
+    private job: Job | null = null;
+    private aimed = NaN;
+    private chars: number;
+    /** The worker was not there yet when they were to be made (Android: its script still being read): asked again
+     * at the next time looked up */
+    private waits = false;
+    private instead: Captions | null = null;
+    private stopped = false;
+
+    constructor(public source: string, at: number) {
+        this.chars = sentenceChars(prefs().captionSize);
+        this.make(at);
+    }
+
+    textAt(t: number): string | null {
+        if (this.waits) {
+            this.make(t);
+        }
+        if (this.instead) {
+            return this.instead.textAt(t);
+        }
+        // (NaN before metadata)
+        if (!(t >= this.from && t < this.to)) {
+            this.aim(t);
+            return null;
+        }
+        var starts = this.starts;
+        if (!starts.length || t < starts[0]) {
+            return null;
+        }
+        var k = this.last = pieceAt(starts, this.last, t);
+        return t < this.ends[k] ? this.texts[k] : null;
+    }
+
+    /** When the text shown changes next after t (seconds; -1: not known, or never): the player shows it then, not at
+     * the time update after (own-player.ts armSubtitle) */
+    nextAt(t: number): number {
+        var starts = this.starts;
+        if (this.instead || !starts.length || !(t >= this.from && t < this.to)) {
+            return -1;
+        }
+        if (t < starts[0]) {
+            return starts[0];
+        }
+        var k = pieceAt(starts, this.last, t);
+        if (t < this.ends[k]) {
+            return this.ends[k];
+        }
+        return k + 1 < starts.length ? starts[k + 1] : -1;
+    }
+
+    /** Whether there are sentences to show on time (not before the first are made, nor shown as word by word) */
+    timed(): boolean {
+        return !this.instead && this.starts.length > 0;
+    }
+
+    /** The subtitle size changed: made again if its sentences are of another length (those here stay shown until the
+     * first of the new are) */
+    sized(at: number): void {
+        var chars = sentenceChars(prefs().captionSize);
+        if (chars !== this.chars && !this.instead && !this.stopped) {
+            this.chars = chars;
+            this.make(at);
+        }
+    }
+
+    /** Stop making them (other subtitles, another style, or the player closed) */
+    stop(): void {
+        this.stopped = true;
+        this.waits = false;
+        this.changed = null;
+        this.end();
+        if (this.instead && this.instead.stop) {
+            this.instead.stop();
+        }
+    }
+
+    private end(): void {
+        if (this.job) {
+            this.job.stop();
+            this.job = null;
+        }
+    }
+
+    private make(at: number): void {
+        var self = this;
+        this.end();
+        this.aimed = at;
+        this.job = offThreadJob('sentences', this.source, { chars: this.chars, at: at }, function (m) { self.heard(m); },
+            function () { self.fall(); });
+        this.waits = !this.job && offThreadComing();
+        if (!this.job && !this.waits) {
+            this.fall();
+        }
+    }
+
+    /** The worker's answer: sentences (a part's, or the whole file's with done), none with done (the file has none),
+     * or neither (it is at work) */
+    private heard(m: { made: { from: number; to: number; starts: number[]; ends: number[]; text: string } | null; done: boolean }): void {
+        var made = m.made;
+        if (m.done) {
+            this.job = null;
+        }
+        if (!made) {
+            if (m.done) {
+                this.fall();
+            }
+            return;
+        }
+        this.starts = made.starts;
+        this.ends = made.ends;
+        this.texts = made.text.split('\n');
+        this.from = made.from;
+        this.to = made.to;
+        this.last = 0;
+        // (these took the place of those before: a place they are not good for is asked for anew, the last one too)
+        this.aimed = NaN;
+        if (this.changed) {
+            this.changed();
+        }
+    }
+
+    /** The video plays at a place the sentences here are not good for (a jump, a long file's whole not made yet): the
+     * worker makes those around it first */
+    private aim(t: number): void {
+        if (this.job && t === t && !(Math.abs(t - this.aimed) < ASK_APART_S)) {
+            this.aimed = t;
+            this.job.tell({ aim: t });
+        }
+    }
+
+    /** Shown as word by word does instead */
+    private fall(): void {
+        this.end();
+        if (!this.stopped) {
+            this.instead = captionsOf(this.source, 'words');
+            if (this.changed) {
+                this.changed();
+            }
+        }
     }
 }
 

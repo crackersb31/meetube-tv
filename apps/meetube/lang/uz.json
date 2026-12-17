@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Har bir so‘z aytilishi bilan chiqadi, YouTube’dagidek",
   "Two lines at a time": "Bir vaqtda ikki qator",
   "Two lines show, then the next two take their place, as normal subtitles": "Ikki qator chiqadi, keyin ularning o‘rnini keyingi ikkitasi egallaydi, oddiy taglavhalardek",
+  "Sentence by sentence": "Gapma-gap",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Har bir gap birinchi so‘zi aytilishi bilan to‘liq chiqadi va keyingisi boshlanguncha qoladi",
   "Live chat": "Jonli chat",
   "On": "Yoniq",
   "Off": "O‘chiq",

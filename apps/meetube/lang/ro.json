@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Fiecare cuvânt apare când este rostit, ca pe YouTube",
   "Two lines at a time": "Câte două rânduri",
   "Two lines show, then the next two take their place, as normal subtitles": "Apar două rânduri, apoi următoarele două le iau locul, ca subtitrările obișnuite",
+  "Sentence by sentence": "Frază cu frază",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Fiecare frază apare întreagă când este rostit primul ei cuvânt și rămâne până începe următoarea",
   "Live chat": "Chat live",
   "On": "Activat",
   "Off": "Dezactivat",

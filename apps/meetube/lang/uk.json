@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Кожне слово з’являється, щойно його вимовлено, як на YouTube",
   "Two lines at a time": "По два рядки",
   "Two lines show, then the next two take their place, as normal subtitles": "Показуються два рядки, потім їх змінюють наступні два, як у звичайних субтитрах",
+  "Sentence by sentence": "Речення за реченням",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Кожне речення з’являється повністю, щойно вимовлено його перше слово, і лишається до початку наступного",
   "Live chat": "Чат трансляції",
   "On": "Увімк.",
   "Off": "Вимк.",

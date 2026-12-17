@@ -2,7 +2,11 @@
 // YouTube, the TV being a "screen" the phones join. Follows open-source
 // receivers (yt-cast-receiver, SmartTube, vibecast, plaincast). The screen keeps
 // a lasting id (a new one each time would fill the phone's cast list) and a
-// lounge token (14 days, renewed after 13). It binds a channel (Google's
+// lounge token (14 days, renewed after 13). Since December 2026 YouTube gives a
+// new id a secret and refuses a screen that does not name it (HTTP 403 "Invalid
+// or missing screen id secret." to the channel, a pairing code and a link code:
+// casting stopped on every TV): the id is asked for with its secret, both are
+// kept, and an id kept from before is made anew. It binds a channel (Google's
 // BrowserChannel) whose back channel streams the phones' commands; its own
 // messages go one numbered request at a time. A phone's pairing code (from its
 // cast, via LG's DIAL server) is registered as soon as the channel opens, before
@@ -12,11 +16,13 @@
 // yt-cast-receiver's; without it the phone pairs, then gives up: seen on your
 // TV 2026-11-14).
 
-import { dropped, quiet } from '../core/problems.js';
+import { dropped, problem, quiet } from '../core/problems.js';
 import { load, save } from '../core/store.js';
 import { answer, jsonEnd, randomText, uuid, youtubePage } from './youtube.js';
 
 var PAIRING = '/api/lounge/pairing/';
+/** A new screen id asked for with its secret, as YouTube's own TV app asks (its switch of the same name) */
+var NEW_SCREEN = PAIRING + 'generate_screen_id?enable_screen_id_secret_generation=true';
 var BIND = '/api/lounge/bc/bind';
 var KEY = 'youtube.lounge';
 /** As YouTube's TV app: its app id and capabilities (without them no commands come) */
@@ -37,11 +43,20 @@ var BRIEF_MS = 1000;
 /** A channel YouTube refuses this soon after it was bound is not bound again at once (it waits as any failure) */
 var REBIND_MS = 30000;
 var RETRY_MAX_MS = 5 * 60000;
+/** A screen YouTube refuses for its id or secret is made anew only if it was made longer ago than this: one YouTube
+ * gave within the day and refuses, it refuses anew as well, and each new one is one more TV in the phones' lists, with
+ * the phones linked by a code unlinked */
+var REMAKE_MS = 24 * 3600 * 1000;
 
 /** The screen's stored state */
 interface Kept {
     deviceId: string;
     screenId: string;
+    /** The screen id's secret ('': YouTube gave none with the id; not there: an id from before YouTube gave any, which
+     * it refuses now) */
+    secret?: string;
+    /** When the screen id was made (ms; not there: by a version that did not keep it) */
+    madeAt?: number;
     token: string;
     refreshAt: number;
 }
@@ -59,6 +74,9 @@ interface Reply {
 export class Lounge {
     /** Called with a phone's command (its name and fields) */
     onCommand: (name: string, fields: { [name: string]: string }) => void = function () { return undefined; };
+    /** Called when the screen's id or token changed after the start gave them (a screen made anew, a token renewed):
+     * what was told of them elsewhere (dialData, to LG's DIAL server) is to be told again */
+    onScreen: () => void = function () { return undefined; };
     private kept: Kept;
     /** The start (screen registered, channel opening; null: not started, or it failed) */
     private starting: Promise<void> | null = null;
@@ -86,6 +104,11 @@ export class Lounge {
     private gen = 0;
     /** A pairing code to register once the channel is open */
     private pairing = '';
+    /** The first start is over (its screen and token given to whoever started it) */
+    private started = false;
+    /** YouTube refuses the screen and a new one would not help: nothing is asked until someone needs the channel (the
+     * app back in front, a phone's cast, a link code), as with a wait to retry, but with no timer */
+    private idle = false;
 
     constructor() {
         this.kept = load<Kept>(KEY) || { deviceId: uuid(), screenId: '', token: '', refreshAt: 0 };
@@ -110,6 +133,7 @@ export class Lounge {
         if (!this.starting) {
             var self = this;
             this.starting = this.reopen();
+            this.starting.then(function () { self.started = true; });
             // Back in front (e.g. the TV woke up): no wait for a retry
             document.addEventListener('visibilitychange', function () {
                 if (!document.hidden) {
@@ -124,7 +148,7 @@ export class Lounge {
      * opens it now, as the phone gives up soon */
     pair(code: string): void {
         this.pairing = code;
-        if (this.retryTimer) {
+        if (this.retryTimer || this.idle) {
             this.wake();
         } else if (this.sid) {
             this.register();
@@ -136,16 +160,17 @@ export class Lounge {
     linkCode(): Promise<string> {
         var k = this.kept;
         // Waiting to retry (e.g. the start failed): now, as someone waits for the code
-        return (this.retryTimer ? this.wake() : this.start()).then(function () {
+        return (this.retryTimer || this.idle ? this.wake() : this.start()).then(function () {
             if (!k.token) {
                 throw new Error('no screen');
             }
-            return request('POST', PAIRING + 'get_pairing_code?ctx=pair', form({
-                access_type: 'permanent', app: APP, lounge_token: k.token, screen_id: k.screenId, screen_name: NAME, device_id: k.deviceId
-            }));
+            return request('POST', PAIRING + 'get_pairing_code?ctx=pair', pairingForm(k, { lounge_token: k.token }));
         }).then(function (r) {
             var code = r.text.replace(/\D/g, '');
             if (r.status !== 200 || code.length !== 12) {
+                if (r.status !== 200) {
+                    problem('warn', 'phone', 'a link code for a phone was not given', refusalOf(r));
+                }
                 throw new Error('no code');
             }
             return code;
@@ -166,20 +191,23 @@ export class Lounge {
 
     // ---- the screen
 
-    /** Ensures the screen id (made once) and its lounge token (renewed when due; a new id if YouTube no longer knows
-     * the old one) */
+    /** Ensures the screen id (made once, with its secret) and its lounge token (renewed when due; a new id if YouTube
+     * no longer knows the old one, or if it was kept without a secret: phones linked by a code are linked again then) */
     private identity(fresh?: boolean): Promise<void> {
         var k = this.kept;
         var self = this;
-        var id: Promise<string> = k.screenId && !fresh ? Promise.resolve(k.screenId) : request('GET', PAIRING + 'generate_screen_id', null).then(function (r) {
-            var made = r.text.trim();
-            if (r.status !== 200 || !/^[a-z0-9]+$/i.test(made)) {
+        var was = k.screenId + ' ' + k.token;
+        var id: Promise<string> = k.screenId && k.secret !== undefined && !fresh ? Promise.resolve(k.screenId) : request('GET', NEW_SCREEN, null).then(function (r) {
+            var made = r.status === 200 ? screenOf(r.text) : null;
+            if (!made) {
                 throw new Error('no screen id');
             }
-            k.screenId = made;
+            k.screenId = made.id;
+            k.secret = made.secret;
+            k.madeAt = Date.now();
             k.token = '';
             save(KEY, k);
-            return made;
+            return made.id;
         });
         return id.then(function (screenId) {
             if (k.token && Date.now() < k.refreshAt) {
@@ -198,6 +226,10 @@ export class Lounge {
                 k.token = screen.loungeToken;
                 k.refreshAt = Date.now() + (+screen.refreshIntervalMs || TOKEN_REFRESH_MS);
                 save(KEY, k);
+                // (told once: where a new id is asked for from within this, below, that call comes here, this one not)
+                if (self.started && was !== k.screenId + ' ' + k.token) {
+                    self.onScreen();
+                }
                 return undefined;
             });
         });
@@ -208,9 +240,12 @@ export class Lounge {
         var code = this.pairing;
         var k = this.kept;
         this.pairing = '';
-        request('POST', PAIRING + 'register_pairing_code', form({
-            access_type: 'permanent', app: APP, pairing_code: code, screen_id: k.screenId, screen_name: NAME, device_id: k.deviceId
-        })).then(null, quiet('phone', 'a phone\'s pairing code was not registered', 'warn'));
+        request('POST', PAIRING + 'register_pairing_code', pairingForm(k, { pairing_code: code })).then(function (r) {
+            // (refused, as a screen without its secret is: the phone waits for nothing and gives up, so it is said)
+            if (r.status !== 200) {
+                problem('warn', 'phone', 'a phone\'s pairing code was not registered', refusalOf(r));
+            }
+        }, quiet('phone', 'a phone\'s pairing code was not registered', 'warn'));
     }
 
     // ---- the channel
@@ -221,6 +256,11 @@ export class Lounge {
             device: 'LOUNGE_SCREEN', id: this.kept.deviceId, name: NAME, app: APP, theme: 'cl', cst: CST, capabilities: CAPABILITIES,
             mdxVersion: '2', loungeIdToken: this.kept.token, VER: '8', v: '2', t: '1', zx: randomText(12, 'abcdefghijklmnopqrstuvwxyz0123456789')
         };
+        // (as YouTube's own TV app names it to the channel: without the two, HTTP 403)
+        if (this.kept.secret) {
+            p.screenIdSecret = this.kept.secret;
+            p.enforce_screen_id_secret_validation = 'true';
+        }
         for (var name in extra) {
             p[name] = extra[name];
         }
@@ -251,6 +291,10 @@ export class Lounge {
                 self.renew();
                 return;
             }
+            if (r.status === 403) {
+                self.refused(r);
+                return;
+            }
             if (r.status !== 200) {
                 self.retry(true);
                 return;
@@ -276,6 +320,25 @@ export class Lounge {
         });
     }
 
+    /** YouTube refuses the screen's channel outright (HTTP 403): said in the Error log, as no phone reaches the TV while
+     * it lasts and nothing else tells of it. Where it is the screen's id or secret it refuses: a screen made more than
+     * REMAKE_MS ago (or at a time the clock has since gone back behind) is made anew at once, and a link code asked
+     * for while that runs waits for it (start). One made within that time, or a new one that does not come, leaves the
+     * channel alone until someone needs it (idle): no retry without an end for an answer that does not change by
+     * itself. Any other refusal is tried again after the wait of any failure */
+    private refused(r: Reply): void {
+        problem('warn', 'phone', 'YouTube refuses the phone link\'s channel', refusalOf(r));
+        var self = this;
+        var age = Date.now() - (this.kept.madeAt || 0);
+        if (!/screen id/i.test(r.text)) {
+            this.retry(true);
+        } else if (age >= 0 && age <= REMAKE_MS) {
+            this.idle = true;
+        } else {
+            this.starting = this.identity(true).then(function () { self.bind(); }, function () { self.idle = true; });
+        }
+    }
+
     /** Renews the token, then binds a new channel (at once the first time, after a wait if that failed too) */
     private renew(): void {
         this.kept.refreshAt = 0;
@@ -293,14 +356,15 @@ export class Lounge {
         return this.identity().then(function () { self.bind(); }, function () { self.retry(true); });
     }
 
-    /** Waiting to retry after failures: a new channel now (also when the old one may still be known: messages in flight
-     * go with the new one) */
+    /** Waiting to retry after failures, or left alone after a refusal: a new channel now (also when the old one may
+     * still be known: messages in flight go with the new one) */
     private wake(): Promise<void> {
-        if (!this.retryTimer) {
+        if (!this.retryTimer && !this.idle) {
             return Promise.resolve();
         }
         clearTimeout(this.retryTimer);
         this.retryTimer = 0;
+        this.idle = false;
         this.failures = 0;
         return this.reopen();
     }
@@ -546,6 +610,44 @@ function request(method: string, path: string, body: string | null): Promise<Rep
     return youtubePage().then(function (w) {
         return answer(w, method, path, body, body !== null ? { 'Content-Type': 'application/x-www-form-urlencoded' } : {});
     });
+}
+
+/** A pairing request's form (a phone's pairing code registered, a link code asked for): its own field, and what names
+ * the screen, with the screen's secret where it has one (by the name a channel's address gives it too) */
+function pairingForm(k: Kept, own: { [name: string]: string }): string {
+    own.access_type = 'permanent';
+    own.app = APP;
+    own.screen_id = k.screenId;
+    own.screen_name = NAME;
+    own.device_id = k.deviceId;
+    if (k.secret) {
+        own.screenIdSecret = k.secret;
+    }
+    return form(own);
+}
+
+/** A new screen as YouTube gives it: JSON with its id and the id's secret; or the id alone, as it gave it before
+ * December 2026 and still does where no secret is asked for (secret ''). null: neither */
+export function screenOf(text: string): { id: string; secret: string } | null {
+    var made = text.trim();
+    var secret = '';
+    if (made.charAt(0) === '{') {
+        try {
+            var o = JSON.parse(made) as { screenId?: unknown; screenIdSecret?: unknown };
+            made = typeof o.screenId === 'string' ? o.screenId : '';
+            secret = typeof o.screenIdSecret === 'string' ? o.screenIdSecret : '';
+        } catch (e) {
+            return null;
+        }
+    }
+    return /^[a-z0-9]+$/i.test(made) ? { id: made, secret: secret } : null;
+}
+
+/** A refusal for the Error log: its status and what YouTube says (an error page's title, else the reply's start) */
+export function refusalOf(r: Reply): string {
+    var title = /<title>([^<]*)/i.exec(r.text);
+    var said = (title ? title[1] : r.text.substring(0, 80)).trim();
+    return 'HTTP ' + r.status + (said ? ' ' + said : '');
 }
 
 export function form(fields: { [name: string]: string }): string {

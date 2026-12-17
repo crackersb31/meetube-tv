@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Hər söz deyildiyi anda görünür, YouTube-da olduğu kimi",
   "Two lines at a time": "Eyni anda iki sətir",
   "Two lines show, then the next two take their place, as normal subtitles": "İki sətir görünür, sonra növbəti ikisi onların yerini alır, adi subtitrlər kimi",
+  "Sentence by sentence": "Cümlə-cümlə",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Hər cümlə ilk sözü deyildiyi anda tam görünür və növbəti cümlə başlayana qədər qalır",
   "Live chat": "Canlı çat",
   "On": "Aktiv",
   "Off": "Deaktiv",

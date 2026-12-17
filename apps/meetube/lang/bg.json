@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Всяка дума се появява, когато бъде изречена, както в YouTube",
   "Two lines at a time": "По два реда",
   "Two lines show, then the next two take their place, as normal subtitles": "Показват се два реда, после следващите два заемат мястото им, както при обикновени субтитри",
+  "Sentence by sentence": "Изречение по изречение",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Всяко изречение се появява изцяло, щом бъде изречена първата му дума, и остава до началото на следващото",
   "Live chat": "Чат на живо",
   "On": "Вкл.",
   "Off": "Изкл.",

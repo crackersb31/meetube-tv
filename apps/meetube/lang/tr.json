@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Her kelime söylendiği anda gelir, YouTube'daki gibi",
   "Two lines at a time": "Bir seferde iki satır",
   "Two lines show, then the next two take their place, as normal subtitles": "İki satır görünür, sonra yerlerini sonraki ikisi alır, normal altyazılar gibi",
+  "Sentence by sentence": "Cümle cümle",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Her cümle, ilk kelimesi söylendiği anda bütünüyle görünür ve sonraki cümle başlayana kadar kalır",
   "Live chat": "Canlı sohbet",
   "On": "Açık",
   "Off": "Kapalı",

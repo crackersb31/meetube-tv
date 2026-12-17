@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Hvert ord kommer når det blir sagt, som på YouTube",
   "Two lines at a time": "To linjer om gangen",
   "Two lines show, then the next two take their place, as normal subtitles": "To linjer vises og byttes så ut med de neste to, som vanlige undertekster",
+  "Sentence by sentence": "Setning for setning",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Hver setning kommer i sin helhet når det første ordet blir sagt, og blir stående til den neste begynner",
   "Live chat": "Direktechat",
   "On": "På",
   "Off": "Av",

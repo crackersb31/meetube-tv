@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Hitz bakoitza esaten den unean agertzen da, YouTube-n bezala",
   "Two lines at a time": "Bi lerro aldi berean",
   "Two lines show, then the next two take their place, as normal subtitles": "Bi lerro agertzen dira, eta hurrengo biek hartzen dute haien lekua, azpititulu arruntetan bezala",
+  "Sentence by sentence": "Esaldiz esaldi",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Esaldi bakoitza osorik agertzen da bere lehen hitza esaten den unean, eta ikusgai geratzen da hurrengoa hasi arte",
   "Live chat": "Zuzeneko txata",
   "On": "Aktibatuta",
   "Off": "Desaktibatuta",

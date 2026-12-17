@@ -92,6 +92,8 @@
   "Each word comes as it is said, as on YouTube": "YouTube처럼 말하는 대로 단어가 하나씩 표시됩니다",
   "Two lines at a time": "한 번에 두 줄",
   "Two lines show, then the next two take their place, as normal subtitles": "일반 자막처럼 두 줄이 표시된 후 다음 두 줄로 바뀝니다",
+  "Sentence by sentence": "문장별",
+  "Each whole sentence shows as its first word is said, until the next one starts": "문장의 첫 단어를 말하는 순간 문장 전체가 표시되며 다음 문장이 시작될 때까지 유지됩니다",
   "Open the YouTube app on a mobile device": "휴대기기에서 YouTube 앱 열기",
   "Connect to the same account as this TV": "이 TV와 같은 계정에 연결",
   "Need any help? Make sure that both devices are signed in to the same account, then restart the YouTube mobile app.": "도움이 필요하신가요? 두 기기가 모두 같은 계정에 로그인되어 있는지 확인한 후 YouTube 모바일 앱을 다시 시작하세요.",

@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Ар бир сөз айтылган замат чыгат, YouTube'дагыдай",
   "Two lines at a time": "Бир убакта эки сап",
   "Two lines show, then the next two take their place, as normal subtitles": "Эки сап чыгат, андан кийин алардын ордуна кийинки экөө, кадимки коштомо жазуулардай",
+  "Sentence by sentence": "Сүйлөммө-сүйлөм",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Ар бир сүйлөм биринчи сөзү айтылган замат толук чыгат жана кийинкиси башталганча турат",
   "Live chat": "Түз ободогу чат",
   "On": "Күйүк",
   "Off": "Өчүк",

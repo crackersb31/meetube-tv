@@ -74,6 +74,8 @@ export class Cast {
         private alone: (id: string) => Promise<WatchInfo> = videoAlone) {
         var self = this;
         this.lounge.onCommand = function (name, fields) { self.command(name, fields); };
+        // (a screen made anew or a token renewed while the app runs: phones on the network get the new ones)
+        this.lounge.onScreen = function () { self.announce(); };
         player.onChange = function () { self.changed(); };
         player.onCaptionPicked = function () { self.pickedOnTv(); };
         player.onVolume = function () {

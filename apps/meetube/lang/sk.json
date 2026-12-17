@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Každé slovo sa zobrazí, keď zaznie, ako na YouTube",
   "Two lines at a time": "Dva riadky naraz",
   "Two lines show, then the next two take their place, as normal subtitles": "Zobrazia sa dva riadky, potom ich nahradia ďalšie dva, ako bežné titulky",
+  "Sentence by sentence": "Vetu po vete",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Celá veta sa zobrazí, keď zaznie jej prvé slovo, a zostane, kým nezačne ďalšia",
   "Live chat": "Živý chat",
   "On": "Zapnuté",
   "Off": "Vypnuté",

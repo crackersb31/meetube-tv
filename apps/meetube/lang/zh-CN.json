@@ -162,6 +162,8 @@
   "Each word comes as it is said, as on YouTube": "像 YouTube 一样，随着语音逐字显示字幕",
   "Two lines at a time": "每次显示两行",
   "Two lines show, then the next two take their place, as normal subtitles": "像普通字幕一样，每次显示两行并依次更新",
+  "Sentence by sentence": "逐句显示",
+  "Each whole sentence shows as its first word is said, until the next one starts": "每句话在说出第一个字时完整显示，直到下一句开始",
   "Live chat": "直播聊天",
   "On": "开启",
   "Off": "关闭",

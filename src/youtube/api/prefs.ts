@@ -190,7 +190,8 @@ export interface Prefs {
     /** The audio a start plays where a video has dubs: '' its own (the original), else its dub in the language of that
      * code; the original where it has none such (api/streams.ts startTrack) */
     audioLanguage: string;
-    /** Auto-generated subtitles: 'words' (word by word, as YouTube shows them) or 'lines' (two lines at a time) */
+    /** Auto-generated subtitles: 'words' (word by word, as YouTube shows them), 'lines' (two lines at a time) or
+     * 'sentences' (sentence by sentence, uploaded subtitles too: player/sentences.ts) */
     captionStyle: string;
     /** Subtitles' size, a percentage of the stylesheet's (one of CAPTION_SIZES; Settings › Subtitle size, the player's
      * Subtitles › Size) */

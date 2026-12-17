@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Үг бүр хэлэгдэх үедээ гарна, YouTube дээрх шиг",
   "Two lines at a time": "Нэг удаад хоёр мөр",
   "Two lines show, then the next two take their place, as normal subtitles": "Хоёр мөр гарч, дараа нь дараагийн хоёр орлоно, энгийн хадмал шиг",
+  "Sentence by sentence": "Өгүүлбэр өгүүлбэрээр",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Өгүүлбэр бүр эхний үг нь хэлэгдэх үед бүтнээрээ гарч, дараагийнх эхлэх хүртэл харагдана",
   "Live chat": "Шууд чат",
   "On": "Асаалттай",
   "Off": "Унтраалттай",

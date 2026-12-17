@@ -92,6 +92,8 @@
   "Each word comes as it is said, as on YouTube": "YouTube と同様に、話された言葉が 1 語ずつ表示されます",
   "Two lines at a time": "2 行ずつ",
   "Two lines show, then the next two take their place, as normal subtitles": "通常の字幕と同様に 2 行ずつ表示され、次の 2 行に切り替わります",
+  "Sentence by sentence": "1 文ずつ",
+  "Each whole sentence shows as its first word is said, until the next one starts": "文の最初の語が話された時点で文全体が表示され、次の文が始まるまで残ります",
   "Open the YouTube app on a mobile device": "モバイル デバイスで YouTube アプリを開く",
   "Connect to the same account as this TV": "このテレビと同じアカウントに接続する",
   "Need any help? Make sure that both devices are signed in to the same account, then restart the YouTube mobile app.": "うまくいかない場合は、両方のデバイスが同じアカウントにログインしていることを確認してから、YouTube モバイルアプリを再起動してください。",

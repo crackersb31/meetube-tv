@@ -9,7 +9,7 @@
 // steps of 42.7 or 85.3 ms on the TV (2048 frames at 48 kHz, often two at once); ContextTime takes one to the other.
 // Its slope is taken as 1: the element plays its media at 1x (the pace is in the media's timeline, pace.ts), and a
 // slope fitted over a few seconds of points this noisy would add more error at the line's end than it takes out.
-// Readings come at random moments 50-150 ms apart (sound.ts READ_MS: not at the time updates, whose beat with the
+// Readings come at random moments 50-150 ms apart (READ_MS: not at the time updates, whose beat with the
 // changes stood the fit off), none per frame. After a start (a play, a jump, a speed picked) the TV's element runs its
 // time ahead of the picture (~0.25 s at 1.25x to ~0.32 at 2x, changing every 40 ms, then falling in a step or two)
 // until ~0.3 s after its playing event, then steps on the picture's line: what it says in its first WARM_S is not
@@ -46,6 +46,32 @@ var LEAP_S = 0.5;
 var LEAD_SPAN_S = 2;
 var STOOD_S = 0.2;
 var FELL_S = 0.1;
+
+/** The video's clock is read at random moments this far apart (ms: at least, and spread; ~10 a second while it is
+ * read: the paced sound, sound.ts, and EvenTime), not at the time updates: those come every 250 ms to the ms and the
+ * element's time changes every 200, so where a change lies between two readings repeats every second and drifts as the
+ * two timers slide. On the TV (2026-11-27, 1.5x, 75 s) the fit by time updates alone read the video 21-26 ms on, -5 to
+ * +54 by the 3 s, the sound that much early (at times seen at the mouth); in a model of its clock by random moments,
+ * -2 to +2 ms, 95 % within 7-14 */
+export var READ_MS = 50;
+export var READ_SPREAD_MS = 100;
+/** A video's time read evenly at normal speed (EvenTime). An element's time unchanged for EVEN_STOOD_S stands (s: the
+ * TV's changes every 0.16-0.28 s): its fit goes; unchanged for EVEN_IDLE_S (a stall, an end the element does not
+ * tell) it is not read any more until it is run again */
+var EVEN_STOOD_S = 0.6;
+var EVEN_IDLE_S = 2;
+/** A fit this far from the element's own time is not taken (s: the TV's own lies up to ~0.3 s behind its fit) */
+var EVEN_FAR_S = 0.5;
+/** The element's time moves in steps (so a fit through them tells more than a reading) where at least one reading in
+ * this many found it as the one before did: on the TV about every second one does. Where none does, it moves on by
+ * itself (Android's web view, a newer engine), is right as read, and a fit through the midpoints between its readings
+ * would run ahead of it by half the time between two: known after twice as many readings, it is not read any more */
+var EVEN_STEPS = 16;
+
+/** The page's fine clock (s): a video's clock is read against it, not the AudioContext's time */
+export function fine(): number {
+    return performance.now() / 1000;
+}
 
 function ascending(a: number, b: number): number {
     return a - b;
@@ -226,5 +252,111 @@ export class ContextTime {
     /** Whether its time stands (unchanged for STOOD_S as last read) */
     stood(): boolean {
         return this.stands;
+    }
+}
+
+/** A video's time at normal speed, read evenly: for what is shown at a time of its own and not at the element's next
+ * time update (subtitles sentence by sentence, own-player.ts armSubtitle). On the TV the element's time steps every
+ * ~0.2 s and lies up to ~0.3 s behind (2026-12-15: a sentence set by it showed 0.2-0.23 s after its first word, at the
+ * median); a MediaClock read while on gives the time between the steps. While the video is paced the sound's clock
+ * does (sound.ts shownTime), and this one is off */
+export class EvenTime {
+    private clock = new MediaClock();
+    private on = false;
+    private timer = 0;
+    private readNext: () => void;
+    /** Readings since the reset, and those that found the time as the one before did */
+    private readings = 0;
+    private same = 0;
+    /** The last reading (NaN: none), and the fine clock's time of the last that differed from the one before */
+    private last = NaN;
+    private changedAt = 0;
+    /** The element's time moves on by itself (EVEN_STEPS), found once: never read again */
+    private smooth = false;
+
+    /** read: the element's time now (s); wanted: whether it is still read by (asked before each reading: one that
+     * nobody turned off ends by itself) */
+    constructor(private read: () => number, private wanted: () => boolean) {
+        var self = this;
+        this.readNext = function (): void {
+            self.timer = 0;
+            if (self.on && self.wanted() && self.see()) {
+                self.wait();
+            } else {
+                self.run(false);
+            }
+        };
+    }
+
+    /** Reads on while on (the video plays at normal speed, and something is shown by its time); off, its fit goes */
+    run(on: boolean): void {
+        on = on && !this.smooth;
+        if (on === this.on) {
+            return;
+        }
+        this.on = on;
+        if (on) {
+            this.see();
+            this.wait();
+        } else {
+            clearTimeout(this.timer);
+            this.timer = 0;
+            this.reset();
+        }
+    }
+
+    /** The video's clock jumped or stopped (a seek, a stall, a pause): its fit starts afresh */
+    reset(): void {
+        this.clock.reset();
+        this.readings = 0;
+        this.same = 0;
+        this.last = NaN;
+    }
+
+    /** The video's time now (s). NaN: not reading, no fit yet (about a second after a start), the element's time
+     * stands (see) or lies far from the fit, or it moves on by itself (EVEN_STEPS): then the element's own is the one.
+     * That it stands is known from the readings alone, not from how long ago the last one was: a page held up while
+     * the video played on (the TV's own collections, 0.3-0.4 s) still has its fit after */
+    time(): number {
+        var fit = this.clock.offset();
+        if (!this.on || fit !== fit || this.same * EVEN_STEPS < this.readings) {
+            return NaN;
+        }
+        var t = fine() + fit;
+        return Math.abs(t - this.read()) < EVEN_FAR_S ? t : NaN;
+    }
+
+    /** A reading. false: the last one (the element's time stands for long, or moves on by itself) */
+    private see(): boolean {
+        var now = fine();
+        var media = this.read();
+        this.readings++;
+        if (media === this.last) {
+            this.same++;
+            var stood = now - this.changedAt;
+            if (stood > EVEN_IDLE_S) {
+                return false;
+            }
+            if (stood > EVEN_STOOD_S) {
+                // The video stands (a stall no event told of): its fit goes, and what is counted with it; since when
+                // it stands is kept, so that looks at the time meanwhile do not put the reading's end off
+                this.reset();
+                this.last = media;
+                return true;
+            }
+        } else {
+            this.last = media;
+            this.changedAt = now;
+        }
+        if (this.readings >= 2 * EVEN_STEPS && this.same * EVEN_STEPS < this.readings) {
+            this.smooth = true;
+            return false;
+        }
+        this.clock.see(media, now);
+        return true;
+    }
+
+    private wait(): void {
+        this.timer = setTimeout(this.readNext, READ_MS + Math.random() * READ_SPREAD_MS) as unknown as number;
     }
 }

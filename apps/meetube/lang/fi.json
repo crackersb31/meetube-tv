@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Jokainen sana tulee, kun se sanotaan, kuten YouTubessa",
   "Two lines at a time": "Kaksi riviä kerrallaan",
   "Two lines show, then the next two take their place, as normal subtitles": "Kaksi riviä näkyy, sitten seuraavat kaksi tulevat tilalle, kuten tavallisissa tekstityksissä",
+  "Sentence by sentence": "Lause kerrallaan",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Jokainen lause tulee kokonaan näkyviin, kun sen ensimmäinen sana sanotaan, ja pysyy näkyvissä, kunnes seuraava alkaa",
   "Live chat": "Live-chat",
   "On": "Päällä",
   "Off": "Pois",

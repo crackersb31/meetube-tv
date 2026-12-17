@@ -141,6 +141,8 @@
   "Each word comes as it is said, as on YouTube": "Свака реч се појављује када се изговори, као на YouTube-у",
   "Two lines at a time": "По два реда",
   "Two lines show, then the next two take their place, as normal subtitles": "Приказују се два реда, затим их замењују следећа два, као обични титлови",
+  "Sentence by sentence": "Реченицу по реченицу",
+  "Each whole sentence shows as its first word is said, until the next one starts": "Свака реченица се појављује цела када се изговори њена прва реч и остаје док не почне следећа",
   "Live chat": "Ћаскање уживо",
   "On": "Укључено",
   "Off": "Искључено",
