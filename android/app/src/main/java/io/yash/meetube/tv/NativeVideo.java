@@ -33,6 +33,8 @@ import android.widget.FrameLayout;
 
 import androidx.media3.common.AudioAttributes;
 import androidx.media3.common.C;
+import androidx.media3.common.MediaItem;
+import androidx.media3.common.Timeline;
 import androidx.media3.common.PlaybackException;
 import androidx.media3.common.PlaybackParameters;
 import androidx.media3.common.Player;
@@ -49,6 +51,7 @@ import androidx.media3.exoplayer.ExoPlayer;
 import androidx.media3.exoplayer.analytics.AnalyticsListener;
 import androidx.media3.exoplayer.dash.DashMediaSource;
 import androidx.media3.exoplayer.dash.DefaultDashChunkSource;
+import androidx.media3.exoplayer.hls.HlsMediaSource;
 import androidx.media3.exoplayer.drm.DefaultDrmSessionManager;
 import androidx.media3.exoplayer.drm.ExoMediaDrm;
 import androidx.media3.exoplayer.drm.FrameworkMediaDrm;
@@ -114,6 +117,11 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     private final Effects effects = new Effects();
     private Loading loading;
     private DataSource.Factory requests;
+    /** Plain requests, for a live stream YouTube gives as HLS alone (hls) */
+    private DataSource.Factory plain;
+    /** The load is such a stream: the page's times are on its period's scale, which stays put as its window moves on
+     * (hlsShiftMs: where the window starts on it) */
+    private boolean hls;
     private String agent;
     private boolean wired;
     /** The app's window is gone: no player is made any more */
@@ -328,6 +336,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         // networks; a host's addresses tried at almost the same time)
         HttpDataSource.Factory http = new OkHttpDataSource.Factory(Net.client()).setUserAgent(agent);
         requests = () -> new Ranged(http.createDataSource(), this);
+        plain = http;
         // (the audio chain with spatial sound at its start: the player's own speed and silence skipping come after it)
         DefaultRenderersFactory renderers = new DefaultRenderersFactory(activity) {
             @Override
@@ -612,7 +621,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
      * loaded move then; never while it rests) */
     private void send() {
         long length = player.getDuration();
-        long position = indexing ? indexingAtMs : player.getCurrentPosition();
+        long shift = hlsShiftMs();
+        long position = (indexing ? indexingAtMs : player.getCurrentPosition()) + shift;
         if (session != null) {
             session.at(position, player.isPlaying() ? player.getPlaybackParameters().speed : 0, loading.behindUs());
         }
@@ -627,7 +637,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             playedOut = true;
             player.setPlayWhenReady(false);
         }
-        long loaded = player.getBufferedPosition();
+        long loaded = player.getBufferedPosition() + shift;
         if (live != null) {
             // (all of it in: the player says the day's end)
             loaded = Math.min(loaded, Math.max(live.edgeUs() / 1000, position));
@@ -639,7 +649,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                 .append(",pl:").append(player.isPlaying() ? 1 : 0)
                 .append(",pos:").append(position / 1000.0).append(",t:").append(System.currentTimeMillis())
                 .append(",buf:").append(loaded / 1000.0).append(",back:").append(loading.behindUs() / 1000000.0)
-                .append(",dur:").append(length == C.TIME_UNSET || live != null ? 0 : length / 1000.0)
+                .append(",dur:").append(length == C.TIME_UNSET || live != null || hls ? 0 : length / 1000.0)
                 .append(",w:").append(width).append(",h:").append(height);
         DecoderCounters frames = player.getVideoDecoderCounters();
         if (frames != null) {
@@ -684,6 +694,10 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         }
         if (live != null) {
             live.report(s);
+        } else if (hls && length != C.TIME_UNSET) {
+            // (its window's start and head, and whether what is loaded reaches the head)
+            s.append(",live:[").append(shift / 1000.0).append(',').append((shift + length) / 1000.0).append(',')
+                    .append(loaded >= shift + length - 1000 ? 1 : 0).append(",0]");
         }
         if (session != null) {
             session.report(s);
@@ -701,6 +715,15 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         if (player.isPlaying() || player.isLoading() && !(session != null && session.resting())) {
             main.postDelayed(report, end >= 0 && !out ? Math.max(20, Math.min(REPORT_MS, end - position)) : REPORT_MS);
         }
+    }
+
+    /** Where an HLS stream's window starts on its period's scale (ms; 0 for anything else, or not known yet) */
+    private long hlsShiftMs() {
+        if (!hls) {
+            return 0;
+        }
+        Timeline timeline = player.getCurrentTimeline();
+        return timeline.isEmpty() ? 0 : timeline.getWindow(player.getCurrentMediaItemIndex(), new Timeline.Window()).getPositionInFirstPeriodMs();
     }
 
     /** The player goes on after a live stream's end stood it (a jump back into it) */
@@ -750,7 +773,24 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         }
         back.setVisibility(View.VISIBLE);
         web.setBackgroundColor(Color.TRANSPARENT);
+        hls = false;
         try {
+            String manifest = o.optString("hls");
+            if (!manifest.isEmpty()) {
+                // A live stream YouTube gives as HLS alone (made for kids, to the iOS client): played from its
+                // manifest, as Android's player picks the quality, from where it puts a live start
+                hls = true;
+                picker.video.id = picker.audio.id = "";
+                player.setPlayWhenReady(false);
+                player.setPlaybackParameters(new PlaybackParameters((float) o.optDouble("rate", 1)));
+                player.setVolume((float) o.optDouble("volume", 1));
+                player.setMediaSource(new HlsMediaSource.Factory(plain).setLoadErrorHandlingPolicy(onFailure)
+                        .createMediaSource(MediaItem.fromUri(manifest)));
+                player.prepare();
+                step("asked");
+                tell();
+                return;
+            }
             List<Sent> v = Sent.list(o.getJSONArray("video"), true);
             List<Sent> a = Sent.list(o.getJSONArray("audio"), false);
             videos = v;
@@ -1124,6 +1164,12 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                 // page's engine moves by whole segments)
                 Numbered stream = live;
                 long to = stream != null ? stream.landUs(Math.round(t * 1000000)) / 1000 + 1 : Math.round(t * 1000);
+                if (hls) {
+                    // (from the period's scale to its window's, within the window)
+                    long length = player.getDuration();
+                    to = Math.max(0, to - hlsShiftMs());
+                    to = length == C.TIME_UNSET ? to : Math.min(to, length);
+                }
                 long from = player.getCurrentPosition();
                 boolean out = to < from - loading.behindUs() / 1000 || to > player.getBufferedPosition();
                 player.seekTo(to);
@@ -1154,6 +1200,10 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                 if (!key.equals(k)) {
                     return;
                 }
+                // (an HLS stream has no formats of the page's: Android's player picks)
+                if (hls) {
+                    return;
+                }
                 boolean video = "v".equals(kind);
                 Sent format = (video ? videos : audios).get(i);
                 format.url = url;
@@ -1174,9 +1224,17 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                 if (!key.equals(k)) {
                     return;
                 }
+                staleTold = false;
+                if (hls) {
+                    // (its manifest anew, from where a live start goes)
+                    player.setMediaSource(new HlsMediaSource.Factory(plain).setLoadErrorHandlingPolicy(onFailure)
+                            .createMediaSource(MediaItem.fromUri(video)));
+                    player.prepare();
+                    tell();
+                    return;
+                }
                 videos.get(v).url = video;
                 audios.get(a).url = audio;
-                staleTold = false;
                 revive();
                 tell();
             });

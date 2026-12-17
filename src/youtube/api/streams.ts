@@ -217,6 +217,9 @@ export interface Streams {
     storyboard: Storyboard | null;
     /** A live stream (null: a video): its formats come as numbered segments (player/live-engine.ts) */
     live: Live | null;
+    /** A live stream YouTube gives as HLS alone (to the iOS client, for one made for kids): its manifest, which only
+     * the Android app's own player plays (videos and audios then hold one stand-in format each) */
+    hls?: string;
 }
 
 /** A live stream's segments: about this long each (s), and how far back they reach (s). over: the stream has ended
@@ -1904,6 +1907,13 @@ export function streamsOf(reply: any, sabr?: boolean, only?: (f: any) => boolean
     var numbered = sabr && !details.isLive ? [] : formats.filter(function (f) { return f.targetDurationSec; });
     var over = !sabr && !details.isLive && !!details.isLiveContent && !formats.some(function (f) { return f.indexRange; });
     var live = details.isLive || over ? numbered[0] || null : null;
+    // (a live stream with no numbered formats, its HLS manifest alone: one stand-in format of each kind for it)
+    var hls = details.isLive && !live && reply.streamingData && reply.streamingData.hlsManifestUrl || '';
+    if (hls) {
+        formats = [{ itag: 0, url: hls, mimeType: 'video/mp4; codecs="avc1.4d401f"', width: 1280, height: 720, qualityLabel: '720p', fps: 30, targetDurationSec: 5 },
+            { itag: 0, url: hls, mimeType: 'audio/mp4; codecs="mp4a.40.2"', audioChannels: 2, targetDurationSec: 5 }];
+        live = formats[0];
+    }
     var playable = formats.filter(only || function (f) {
         // (a WebM video needs its length: its last segment ends there; a live stream's segments are numbered, SABR's
         // come whole)
@@ -1961,6 +1971,9 @@ export function streamsOf(reply: any, sabr?: boolean, only?: (f: any) => boolean
         live: live ? { segment: +live.targetDurationSec, dvr: +live.maxDvrDurationSec || 0 } : null
     };
     // (one that has ended reaches back over all of it where YouTube names no window)
+    if (hls) {
+        s.hls = hls;
+    }
     if (s.live && (over || liveAsOver)) {
         s.live.over = true;
         s.live.dvr = s.live.dvr || +details.lengthSeconds || 0;

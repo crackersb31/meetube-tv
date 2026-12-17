@@ -99,7 +99,6 @@ import { noticeChip, setNotice, SoundNow, WatchPage } from './watch-page.js';
  * are asked at once together, so they are usually in by then) */
 var SEGMENTS_WAIT_MS = 1000;
 var START_SEGMENTS_MS = 300;
-var JUMP_S = 10;
 /** aim's wait for a jump that waits for OK (Jump on OK: okWait) */
 var ON_OK = -2;
 /** The Sound panel's audio codec is taken once the choice has rested this long */
@@ -291,7 +290,7 @@ var SHOWN_MS = 370;
 var FILL_NOW_MS = 200;
 function keysLine(chapters: boolean): string {
     var parts = [tr('OK pause'), prefs().jumpOn === 'ok' ? tr('Left / Right choose a place (twice: chapter), OK jumps there') :
-        tr('Left / Right jump 10 s (twice: chapter)')];
+        tr('Left / Right jump {1} s (twice: chapter)', prefs().jumpSeconds)];
     if (chapters) {
         parts.push(tr('Up chapters'));
     }
@@ -1325,7 +1324,7 @@ export class OwnPlayer {
             toggle: function () { self.playPause('toggle'); },
             controlsShown: function () { return self.osd.shown; },
             hideControls: function () { self.osd.hide(); },
-            jump: function (by: number) { self.jump(by * JUMP_S); },
+            jump: function (by: number) { self.jump(by * prefs().jumpSeconds); },
             stuck: function () {
                 self.stop();
                 toast(cannotPlayText(''), undefined, PROBLEM);
@@ -2105,7 +2104,7 @@ export class OwnPlayer {
                 // (the chapter row open: closed first, as its Back closes it; else it stayed open on a chapter the video
                 // had left, its marker the jump's)
                 this.closeChapters(true);
-                this.jump(code === KEY.REWIND ? -JUMP_S : JUMP_S);
+                this.jump(code === KEY.REWIND ? -prefs().jumpSeconds : prefs().jumpSeconds);
             }
             return true;
         }
@@ -2147,7 +2146,7 @@ export class OwnPlayer {
                 return true;
             case KEY.LEFT:
             case KEY.RIGHT:
-                this.jump(code === KEY.LEFT ? -JUMP_S : JUMP_S, true);
+                this.jump(code === KEY.LEFT ? -prefs().jumpSeconds : prefs().jumpSeconds, true);
                 return true;
             case KEY.UP:
                 // The bar, with the chapters to pick from; Up again closes it (back to the picture alone)
@@ -3870,7 +3869,8 @@ export class OwnPlayer {
             // quality and audio language
             var first = firstOf(s, self.format ? self.format.itag : want.itag, self.audioTrack ? self.audioTrack.id : want.audioId);
             var video = first.video;
-            if (!video || !s.audios.length) {
+            // (an HLS stream: Android's own player alone plays it)
+            if (!video || !s.audios.length || s.hls && !nativePlays(s)) {
                 self.giveUp('no stream for this TV');
                 return;
             }

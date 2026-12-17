@@ -102,6 +102,7 @@ val okhttp = "5.4.0"
 dependencies {
     implementation("androidx.media3:media3-exoplayer:$media3")
     implementation("androidx.media3:media3-exoplayer-dash:$media3")
+    implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-datasource-okhttp:$media3")
     implementation("com.squareup.okhttp3:okhttp:$okhttp")
     // (the library's classes are marked with these annotations: the compiler reads them, the APK has them by the

@@ -481,7 +481,7 @@ export class NativeEngine implements LivePlays {
             video: this.videos.map(as), audio: this.audios.map(as), v: this.v, a: this.a,
             sabr: sabr ? { url: sabr.url, config: sabr.config, client: sabr.client } : undefined,
             drm: drm ? { cpn: drm.cpn, cver: drm.cver, ago: Math.max(0, Date.now() - drm.at) } : undefined,
-            live: this.s.live ? { segment: this.s.live.segment, dvr: this.s.live.dvr, over: this.over } : undefined }));
+            live: this.s.live ? { segment: this.s.live.segment, dvr: this.s.live.dvr, over: this.over } : undefined, hls: this.s.hls }));
         // The picture's place follows the element's style, and its player's (hidden with it, or put in a box)
         var self = this;
         this.watcher = new MutationObserver(function () { self.place(); });

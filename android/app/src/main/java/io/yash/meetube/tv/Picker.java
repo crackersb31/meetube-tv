@@ -100,9 +100,20 @@ final class Picker extends MappingTrackSelector {
             selected = wanted();
         }
 
-        /** The wanted track's place among these (the one selected, where it is none of them) */
+        /** The wanted track's place among these (the one selected, where it is none of them; none wanted, as for an
+         * HLS stream: the one of most bits) */
         private int wanted() {
             String id = wish.id;
+            if (id.isEmpty()) {
+                // ponytail: the top quality always, no stepping down on a slow line; an HLS stream is a rare fallback
+                int best = 0;
+                for (int i = 1; i < length; i++) {
+                    if (getFormat(i).bitrate > getFormat(best).bitrate) {
+                        best = i;
+                    }
+                }
+                return best;
+            }
             for (int i = 0; i < length; i++) {
                 if (id.equals(getFormat(i).id)) {
                     return i;
