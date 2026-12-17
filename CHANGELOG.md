@@ -9,6 +9,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**2.0.6**](#206) | 2026-12-17 | Sound right after a seek, the theme kept, new videos on coming back |
 | [**2.0.5**](#205) | 2026-12-17 | Legacy mode: the 1.x app is back inside, one click away |
 | [**2.0.3**](#203) | 2026-12-17 | Playlists without signing in, live streams fixed, casting from the phone back |
 | [**2.0.2**](#202) | 2026-12-16 | A mini player, zoom, smoother scrolling, MeeTube look by default |
@@ -20,6 +21,22 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | [**1.1.0**](#110) | 2026-11-13 | Videos open almost at once, glowing focus, AV1, lighter on memory |
 | [**1.0.0**](#100) | 2026-11-05 | First stable: in-app updates, Shorts player, faster starts |
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
+
+
+## 2.0.6
+
+> **Sound right after a seek, the theme kept**<br>
+> 📅 2026-12-17 · closes #34, #36
+
+### Fixed
+
+- Sound comes back right away after a seek, together with the picture.
+- The theme you pick stays after the app restarts, instead of showing as none.
+- New videos show when you come back to the app, no need to close it.
+
+### Changed
+
+- Polish for the skip notice on the player and the rest of Settings.
 
 
 ## 2.0.5

@@ -37,9 +37,9 @@ No Downloader? Open [aftv.news/1355347](http://aftv.news/1355347) in any browser
 
 | Your TV | APK |
 |:--|:--|
-| Every Android TV and Google TV | [MeeTubeTV_2.0.5_universal.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.0.5/MeeTubeTV_2.0.5_universal.apk) |
+| Every Android TV and Google TV | [MeeTubeTV_2.0.6_universal.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.0.6/MeeTubeTV_2.0.6_universal.apk) |
 
-Updates: MeeTube TV finds its new versions and installs them (Settings, About, Update). Already on 1.x? It updates to 2.0.5 by itself, and your account comes over without a new code.
+Updates: MeeTube TV finds its new versions and installs them (Settings, About, Update). Already on 1.x? It updates to 2.0.6 by itself, and your account comes over without a new code.
 
 ## New in 2.0.0
 
