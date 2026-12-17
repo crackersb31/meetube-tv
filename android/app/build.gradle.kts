@@ -41,6 +41,8 @@ android {
         targetSdk = 36
         versionName = appVersion
         versionCode = versionCodeOf(appVersion)
+        // What other apps can start of legacy mode is off until it is on (Mode)
+        manifestPlaceholders["legacyEnabled"] = "false"
         manifestPlaceholders["label"] = info["title"] as String + if (sideBySide) " 2" else ""
         // A part only one app's build has (MainActivity.Extra: its class's name; null: none)
         buildConfigField("String", "EXTRA", quoted("io.yash.meetube.tv.NativeVideo"))
@@ -80,7 +82,7 @@ android {
             // (shrunk to what the app uses of its libraries. R8's own rules keep what the web view calls by name; the
             // video layer itself is made by name: proguard-native.pro)
             isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-native.pro")
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-native.pro", "proguard-legacy.pro")
         }
     }
 
@@ -89,7 +91,20 @@ android {
             // (Kotlin's descriptions of itself, which Media3's AndroidX parts bring: the shell has no Kotlin)
             excludes += listOf("kotlin/**", "META-INF/*.version")
         }
+        jniLibs {
+            // (legacy mode is for ARM alone: its script engine is built for nothing else. An Intel device still takes the
+            // APK, by the one small library left for it)
+            excludes += listOf("lib/x86*/libcronet*", "lib/armeabi/**", "lib/mips*/**")
+        }
     }
+}
+
+// (legacy mode has its own copies of these two)
+configurations.all {
+    exclude(group = "androidx.leanback", module = "leanback")
+    exclude(group = "androidx.fragment", module = "fragment")
+    // (its TLS library for Android 4: OkHttp would load it in normal mode's start too)
+    exclude(group = "org.conscrypt")
 }
 
 // Android's own video player under the web view (app/src/main/java/io/yash/meetube/tv: NativeVideo and the classes
@@ -108,4 +123,10 @@ dependencies {
     // (the library's classes are marked with these annotations: the compiler reads them, the APK has them by the
     // library)
     compileOnly("androidx.annotation:annotation:1.6.0")
+    // Legacy mode (App, Mode), with all its libraries; OkHttp's parts in one version
+    implementation("io.yash.meetube.legacy:app:1")
+    implementation("androidx.startup:startup-runtime:1.2.0")
+    compileOnly("androidx.multidex:multidex:2.0.1")
+    compileOnly("androidx.work:work-runtime:2.9.1")
+    implementation(platform("com.squareup.okhttp3:okhttp-bom:$okhttp"))
 }

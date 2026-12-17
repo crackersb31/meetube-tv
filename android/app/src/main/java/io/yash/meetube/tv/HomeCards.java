@@ -62,6 +62,9 @@ final class HomeCards {
     static void show(Context app, String cards) {
         final Context c = app.getApplicationContext();
         THREAD.execute(() -> {
+            if (Mode.legacy(c)) {
+                return;
+            }
             try {
                 JSONArray list = new JSONArray(cards);
                 SharedPreferences kept = c.getSharedPreferences(KEPT, Context.MODE_PRIVATE);
@@ -135,6 +138,9 @@ final class HomeCards {
         }
         final Context c = app.getApplicationContext();
         THREAD.execute(() -> {
+            if (Mode.legacy(c)) {
+                return;
+            }
             try {
                 channels(c, new JSONArray(rows), ask);
             } catch (Throwable e) {
@@ -153,7 +159,7 @@ final class HomeCards {
             return;
         }
         final Context c = app.getApplicationContext();
-        THREAD.execute(() -> HomeRefresh.plan(c, !c.getSharedPreferences(ROWS, Context.MODE_PRIVATE).getAll().isEmpty()
+        THREAD.execute(() -> HomeRefresh.plan(c, !Mode.legacy(c) && !c.getSharedPreferences(ROWS, Context.MODE_PRIVATE).getAll().isEmpty()
                 && shown(c).length() > 0));
     }
 
@@ -178,6 +184,31 @@ final class HomeCards {
             }
         }
         return keys;
+    }
+
+    /** Nothing of the app's shown on the home screen any more (Mode: the app's other mode is to show its own). The rows
+     * themselves stay, without videos, which hides them: the home screen keeps whether the viewer showed each. On the
+     * cards' own thread (after) */
+    static void empty(Context c) {
+        c.getSharedPreferences(KEPT, Context.MODE_PRIVATE).edit().clear().apply();
+        SharedPreferences rows = c.getSharedPreferences(ROWS, Context.MODE_PRIVATE);
+        SharedPreferences.Editor now = rows.edit();
+        for (String key : rows.getAll().keySet()) {
+            if (key.startsWith("videos:")) {
+                now.remove(key);
+            }
+        }
+        now.apply();
+        if (Build.VERSION.SDK_INT < 26) {
+            return;
+        }
+        try {
+            c.getContentResolver().delete(TvContract.PreviewPrograms.CONTENT_URI, null, null);
+            c.getContentResolver().delete(TvContract.WatchNextPrograms.CONTENT_URI, null, null);
+        } catch (RuntimeException e) {
+            // (a device without the TV provider)
+            Log.w(TAG, "nothing emptied: " + e);
+        }
     }
 
     /** then run once what was given before it is written (on the cards' own thread) */

@@ -1,0 +1,99 @@
+// Legacy mode's screens (the Java app MeeTube TV was before 2.0): a library in MeeTube TV's APK, or with -Pstandalone an
+// app of its own for TVs the 2.x app cannot run on
+def standalone = project.hasProperty('standalone')
+
+apply from: gradle.ext.sharedModulesConstants
+apply plugin: standalone ? 'com.android.application' : 'com.android.library'
+
+def appInfo = new groovy.json.JsonSlurper().parse(rootProject.file('../apps/meetube/appinfo.json'))
+def keys = new Properties()
+def keysFile = rootProject.file('../keystore.properties')
+if (keysFile.exists()) keysFile.withInputStream { keys.load(it) }
+
+android {
+    // FIX: Default interface methods are only supported starting with Android N (--min-api 24)
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    compileSdkVersion project.properties.compileSdkVersion
+    buildToolsVersion project.properties.buildToolsVersion
+
+    defaultConfig {
+        minSdkVersion project.properties.minSdkVersion
+        targetSdkVersion project.properties.compileSdkVersion
+        // What other apps can start is off until legacy mode is on (Mode.java in ../android)
+        manifestPlaceholders = [legacyEnabled: standalone ? 'true' : 'false']
+        if (standalone) {
+            applicationId 'io.yash.meetube.tv'
+            def (major, minor, patch) = appInfo.version.tokenize('.')*.toInteger()
+            versionName appInfo.version
+            versionCode major * 10000 + minor * 100 + patch
+            multiDexEnabled = true
+            // Trying to fix VerifyError/ClassNotFoundException
+            multiDexKeepProguard file("multidex-keep.pro")
+            ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }
+        } else {
+        }
+    }
+
+    if (standalone) {
+        sourceSets.release.manifest.srcFile 'src/standalone/AndroidManifest.xml'
+        signingConfigs {
+            release {
+                if (keys.storeFile) {
+                    storeFile = file(keys.storeFile)
+                    storePassword = keys.storePassword
+                    keyAlias = keys.keyAlias
+                    keyPassword = keys.keyPassword
+                }
+            }
+        }
+        buildTypes {
+            release { if (keys.storeFile) signingConfig signingConfigs.release }
+        }
+    }
+}
+
+dependencies {
+    // Installs src/main/baseline-prof.txt on first launch, so sideloaded installs and updates get startup code compiled
+    // ahead of time
+    implementation 'androidx.profileinstaller:profileinstaller:1.3.1'
+    implementation 'androidx.leanback:leanback-preference:' + leanbackXVersion
+    implementation 'androidx.recommendation:recommendation:' + leanbackXVersion
+    implementation 'androidx.annotation:annotation:' + annotationXVersion
+    implementation 'androidx.recyclerview:recyclerview:' + recyclerviewXVersion // exoplayer 2.12.1 fix
+    implementation 'androidx.media:media:' + mediaXVersion // exoplayer fix
+    implementation 'androidx.constraintlayout:constraintlayout:' + constraintLayoutXVersion
+
+    implementation 'com.github.bumptech.glide:glide:' + glideVersion
+    implementation 'com.github.bumptech.glide:annotations:' + glideVersion
+    annotationProcessor 'com.github.bumptech.glide:compiler:' + glideVersion
+    implementation 'com.github.zjupure:webpdecoder:' + webpDecoderVersion
+    implementation 'androidx.multidex:multidex:' + multiDexVersion
+
+    implementation project(':exoplayer-library-core')
+    implementation project(':exoplayer-library-ui')
+    implementation project(':exoplayer-extension-leanback')
+    implementation project(':exoplayer-extension-mediasession')
+
+    implementation project(':fragment-1.1.0')
+    implementation project(':leanback-1.0.0')
+    implementation project(':common')
+    implementation project(':sharedutils')
+    implementation project(':mediaserviceinterfaces')
+    implementation project(':youtubeapi')
+    implementation project(':chatkit')
+    implementation project(':doubletapplayerview')
+
+    implementation 'io.reactivex.rxjava2:rxandroid:' + rxAndroidVersion
+    implementation 'io.reactivex.rxjava2:rxjava:' + rxJavaVersion
+
+    implementation 'net.gotev:speech:' + gotevSpeechVersion
+
+    // ByeByeDPI fix
+    implementation 'org.conscrypt:conscrypt-android:' + conscryptVersion
+
+    implementation 'androidx.work:work-runtime:' + workVersion
+}

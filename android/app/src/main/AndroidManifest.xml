@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Android TV and Google TV (no touch screen, no Play services); the app's name and id come from
      app/build.gradle.kts -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -56,6 +57,8 @@
     <!-- The app's own banner is the logo on its cards in Play Next (HomeCards; seen on Android 11's home screen, whose
          list of apps takes each entry's banner instead) -->
     <application
+        android:name=".App"
+        android:largeHeap="true"
         android:label="${label}"
         android:icon="@drawable/icon"
         android:banner="@drawable/banner"
@@ -315,5 +318,14 @@
             android:exported="false"
             android:foregroundServiceType="mediaPlayback"
             android:stopWithTask="true" />
+
+        <!-- Legacy mode's WorkManager starts when it first asks for it, in its own process, never with the app -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data android:name="androidx.work.WorkManagerInitializer" tools:node="remove" />
+        </provider>
     </application>
 </manifest>

@@ -6,6 +6,10 @@
 export interface AndroidShell {
     /** Leave the app: the launcher shows, the app stays ready behind it */
     exit(): void;
+    /** Legacy mode, the app MeeTube TV was before 2.0 (Mode.java): whether this device has it, and the way to it (this page
+     * goes). Missing in shells built before it */
+    hasLegacy?(): boolean;
+    legacy?(): void;
     /** The YouTube address another app opened the app with, once ('' none): main.ts openLink */
     link?(): string;
     /** The device has a small window for a video (android/effects.ts), the viewer's choice of it, and it now */

@@ -9,15 +9,14 @@ import androidx.media3.exoplayer.upstream.DefaultAllocator;
  * picture while it holds no more than MOST_BYTES in all, and in any case ALWAYS_MS ahead, so a dense part of a video
  * plays on; behind the picture BEHIND_MS for a jump back, but no more than BEHIND_BYTES of it (the media is held in
  * the app's own memory: a 4K video's 20 s would be most of it; MOST_BYTES is at most a third of what the device lets
- * the app have, and what is behind the picture at most a quarter of that: KEPT_BEHIND). The picture starts with
+ * the app have, and what is behind the picture at most a quarter of that: keptBehind). The picture starts with
  * START_MS of media in, and RESTART_MS after it ran dry. */
 final class Loading extends DefaultLoadControl {
     private static final int AHEAD_MS = 30000;
     private static final int ALWAYS_MS = 6000;
     private static final int BEHIND_MS = 20000;
     private static final long BEHIND_BYTES = 16 * 1024 * 1024;
-    private static final int MOST_BYTES = (int) Math.min(64 * 1024 * 1024, Runtime.getRuntime().maxMemory() / 3);
-    private static final long KEPT_BEHIND = Math.min(BEHIND_BYTES, MOST_BYTES / 4);
+    private static final int MOST_BYTES = 64 * 1024 * 1024;
     private static final int START_MS = 250;
     private static final int RESTART_MS = 1000;
 
@@ -33,15 +32,27 @@ final class Loading extends DefaultLoadControl {
      * request for more than it means to send ahead with nothing (Sabr.READAHEAD_US) */
     volatile long mostUs;
 
-    Loading() {
-        super(new DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE), AHEAD_MS, AHEAD_MS, START_MS, RESTART_MS, MOST_BYTES, false,
+    /** At most this much held in all, and of it behind the picture */
+    private final int mostBytes;
+    private final long keptBehind;
+
+    /** heapMb: what the device means an app to have (its memory class: not the large heap the app asks for, which is
+     * for legacy mode) */
+    static Loading of(int heapMb) {
+        return new Loading((int) Math.min(MOST_BYTES, heapMb * 1024L * 1024 / 3));
+    }
+
+    private Loading(int mostBytes) {
+        super(new DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE), AHEAD_MS, AHEAD_MS, START_MS, RESTART_MS, mostBytes, false,
                 BEHIND_MS, true);
+        this.mostBytes = mostBytes;
+        keptBehind = Math.min(BEHIND_BYTES, mostBytes / 4);
     }
 
     /** How much is kept behind the picture (us) */
     long behindUs() {
         int rate = bitrate;
-        return rate > 0 ? Math.min(BEHIND_MS * 1000L, KEPT_BEHIND * 8 * 1000000 / rate) : BEHIND_MS * 1000L;
+        return rate > 0 ? Math.min(BEHIND_MS * 1000L, keptBehind * 8 * 1000000 / rate) : BEHIND_MS * 1000L;
     }
 
     @Override
@@ -54,6 +65,6 @@ final class Loading extends DefaultLoadControl {
         long ahead = parameters.bufferedDurationUs;
         long hold = holdUs;
         long most = mostUs > 0 ? mostUs : AHEAD_MS * 1000L;
-        return !held && (hold <= 0 || ahead < hold) && (ahead < ALWAYS_MS * 1000L || ahead < most && getAllocator().getTotalBytesAllocated() < MOST_BYTES);
+        return !held && (hold <= 0 || ahead < hold) && (ahead < ALWAYS_MS * 1000L || ahead < most && getAllocator().getTotalBytesAllocated() < mostBytes);
     }
 }

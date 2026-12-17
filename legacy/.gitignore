@@ -1,0 +1,2 @@
+# Sources, not build output
+!**/src/**/gen/

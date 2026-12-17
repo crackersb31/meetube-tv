@@ -1924,7 +1924,7 @@ function restartApp(): void {
     window.location.reload();
 }
 
-/** The logo's list: the account ("Your channel", Sign out), Switch account, Edit sidebar, Restart app (Settings is at
+/** The logo's list: the account ("Your channel", Sign out), Switch account, Edit sidebar, Legacy mode, Restart app (Settings is at
  * the rail's bottom, as in YouTube; hidden from it, Settings here too) */
 function logoEntries(): RailEntry[] {
     var p = me;
@@ -1937,6 +1937,10 @@ function logoEntries(): RailEntry[] {
     }
     list.push({ label: tr('Switch account'), action: openAccounts });
     list.push({ label: tr('Edit sidebar'), action: function () { editSidebar(false); } });
+    var shell = android();
+    if (shell && shell.hasLegacy && shell.hasLegacy()) {
+        list.push({ label: tr('Legacy mode'), action: function () { saveKept(); android()!.legacy!(); } });
+    }
     // (Settings hidden from the sidebar: here, so it is always at hand)
     if (!menu.shows('settings')) {
         list.push({ label: tr('Settings'), action: function () { switchSection('settings'); leaveMenu(); } });

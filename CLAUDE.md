@@ -10,17 +10,30 @@ folder and CLAUDE.md). Never change it from here.
 ## Repos
 - `origin` = github.com/yashoncode/meetube-tv, branch `main`.
 - `legacy` = yashoncode/meetube branch `tv`, where the TV app lived until 2026-11-14 (releases tv-v0.0.1-beta
-  to tv-v1.1.0 are there). The 1.x app (Java) is in history only: tag `tv-v1.1.7`.
+  to tv-v1.1.0 are there). The 1.x app (Java) is Legacy mode now (below).
 - `web` (local remote, the web app credited in the README): its new commits are synced in by hand. Last synced:
   `efe8ccd` (its 0.1.401), on 2026-12-16. Method: `.git/web-sync/maptree.py` maps each new commit's tree to our
   package and names, the mapped commits are chained on the last one, and each is cherry-picked with `--no-commit`.
   Ours always wins for the updater (`api/update.ts`, `Updater.java`), logos, banner, theme and version; the
   web app's own updater, Homebrew and GitHub texts never come in. No commit, changelog or comment names it.
 
+## Legacy mode
+- `legacy/` is the 1.x app (1.1.7 and the fixes after it) as libraries: its own Gradle build (7.5, JDK 17) publishes
+  them into `legacy/build/repo`, where `android/` picks them up. Its notice is `legacy/LICENSE`: keep it.
+- It runs in its own process (`:legacy`) and keeps the 1.x app's own accounts and settings. Only one mode is alive:
+  `Mode.java` switches (the file `legacy_mode` in the app's files folder says which one starts), `App.java` starts the
+  right code for the process, MainActivity forwards launches, links and shares. Its exported activities are off
+  (`legacyEnabled`), so links have one way in.
+- In: the logo's menu > Legacy mode (`logoEntries` in `src/youtube/main.ts`; ARM TVs only). Out: its account
+  picture > Normal mode (`NormalMode.java`).
+- Code that is found by reflection needs a keep rule in `android/app/proguard-legacy.pro`: test Home, playback,
+  search and a live chat in a release build after touching it.
+
 ## Build
 ```
 npx tsc --noEmit -p .        # typecheck (there are no tests)
 npm run build                # the web app into apps/meetube and the Android assets
+(cd legacy && ./gradlew publish)   # JDK 17; first time, and after a change in legacy/
 cd android && ./gradlew :app:assembleRelease
 # -> android/app/build/outputs/apk/release/app-release.apk (one APK for every TV)
 ```

@@ -14,6 +14,9 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        // Legacy mode's screens (../legacy: ./gradlew publish), and two libraries of theirs that are only there
+        maven("../legacy/build/repo") { content { includeGroup("io.yash.meetube.legacy") } }
+        maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github\\..*") } }
     }
 }
 

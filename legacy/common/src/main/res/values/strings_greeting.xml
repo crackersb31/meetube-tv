@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MEETUBE: browse-title greeting and its User interface setting. -->
+    <string name="greeting_hey">Hey, %s</string>
+    <string name="title_greeting">Greeting in the top bar</string>
+    <string name="clock_logo">Show the app icon next to the clock</string>
+    <string name="sidebar_rail">Show the sidebar icon rail</string>
+    <string name="glow_effects">Glow effects</string>
+    <string name="search_suggestions">Search suggestions</string>
+    <string name="loader_title">Loading spinner</string>
+    <string name="loader_neon">Neon ring</string>
+    <string name="loader_frosted">Frosted glass</string>
+    <string name="loader_cookie">Cookie</string>
+    <string name="loader_frosted_cookie">Frosted cookie</string>
+    <string name="loader_liquid_ring">Liquid ring</string>
+    <string name="loader_glass_orb">Glass orb</string>
+    <string name="loader_morphing_blob">Liquid blob</string>
+    <string name="loader_glass_orbit">Glass orbit</string>
+    <string name="equalizer">Equalizer</string>
+    <string name="equalizer_bass_boost">Bass boost</string>
+    <string name="spatial_sound">Spatial sound</string>
+    <string name="spatial_light">Light</string>
+    <string name="spatial_wide">Wide</string>
+</resources>

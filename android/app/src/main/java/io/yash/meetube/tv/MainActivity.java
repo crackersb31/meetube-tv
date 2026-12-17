@@ -41,6 +41,7 @@ import android.util.Rational;
 import android.util.TypedValue;
 import android.view.Display;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
@@ -170,10 +171,17 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if (Mode.legacy(this)) {
+            Mode.forward(this, getIntent());
+            return;
+        }
+        Mode.leave(this);
         if ((getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             // DevTools over adb
             WebView.setWebContentsDebuggingEnabled(true);
         }
+        // (legacy mode's screens turn round for languages written from the right; the page does that by itself)
+        getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         web = new WebView(this);
         opaque(web);
         WebSettings s = web.getSettings();
@@ -251,6 +259,10 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        if (Mode.legacy(this)) {
+            Mode.forward(this, intent);
+            return;
+        }
         String card = HomeCards.linkOf(intent);
         if (card != null) {
             homeLink = card;
@@ -408,6 +420,12 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (web == null) {
+            // (legacy mode is on: nothing was made)
+            super.onDestroy();
+            Mode.end();
+            return;
+        }
         letOff();
         updater.unregister();
         if (extra != null) {
@@ -420,6 +438,9 @@ public class MainActivity extends Activity {
         ((ViewGroup) web.getParent()).removeView(web);
         web.destroy();
         super.onDestroy();
+        if (Mode.legacy(this)) {
+            Mode.end();
+        }
     }
 
     @Override
@@ -1410,6 +1431,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void pip() {
             runOnUiThread(MainActivity.this::enterPip);
+        }
+
+        /** Legacy mode (Mode): whether this device has it, and the way to it */
+        @JavascriptInterface
+        public boolean hasLegacy() {
+            return Mode.offered();
+        }
+
+        @JavascriptInterface
+        public void legacy() {
+            runOnUiThread(() -> Mode.enter(MainActivity.this));
         }
 
         @JavascriptInterface

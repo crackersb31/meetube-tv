@@ -331,7 +331,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         }
         Activity activity = (Activity) web.getContext();
         picker = new Picker();
-        loading = new Loading();
+        loading = Loading.of(((android.app.ActivityManager) activity.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryClass());
         // (by the layer's client: no data for Net.STALL_MS a stall, the next request to another of the video's
         // networks; a host's addresses tried at almost the same time)
         HttpDataSource.Factory http = new OkHttpDataSource.Factory(Net.client()).setUserAgent(agent);

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- MEETUBE: sidebar rhythm and the shared list/orb alignment, without changing global Leanback sizes. -->
+    <dimen name="browse_sidebar_item_height">44dp</dimen>
+    <dimen name="browse_sidebar_item_spacing">10dp</dimen>
+    <dimen name="browse_sidebar_icon_size">24dp</dimen>
+    <dimen name="browse_sidebar_text_size">16sp</dimen>
+    <dimen name="browse_sidebar_item_padding_start">8dp</dimen>
+    <dimen name="browse_sidebar_item_padding_end">14dp</dimen>
+    <dimen name="browse_sidebar_panel_inset">6dp</dimen>
+    <dimen name="browse_sidebar_panel_padding">10dp</dimen>
+    <!-- MEETUBE: the closed sidebar's icon rail, on screen; the rows start after it. -->
+    <dimen name="browse_sidebar_rail_width">66dp</dimen>
+    <!-- MEETUBE: a compact expanded panel. -->
+    <dimen name="lb_browse_headers_width">224dp</dimen>
+    <!-- MEETUBE: sidebar and top-left buttons, moved off the edge; content keeps its place. -->
+    <dimen name="browse_sidebar_shift">10dp</dimen>
+</resources>

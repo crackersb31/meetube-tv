@@ -2,7 +2,7 @@
 # - The release commit subject is exactly "MeeTube TV X.Y.Z": a tag run is titled after it.
 # - Push a tag tv-vX.Y.Z or tv-vX.Y.Z-beta on main, where X.Y.Z is the version in apps/meetube/appinfo.json and
 #   CHANGELOG.md starts with "## X.Y.Z": publishes "MeeTube TV X.Y.Z" (a -beta tag: "MeeTube TV X.Y.Z Beta",
-#   as a pre-release) with the APK (one for every TV: the app has no native code). Its notes are a download link,
+#   as a pre-release) with the APK (one for every TV). Its notes are a download link,
 #   then the changelog entry.
 # - The TV's in-app updater (and the one in MeeTube TV 1.x) reads meetube_tv.json from main
 #   (raw.githubusercontent.com), so a stable release commit bumps it to the new version, versionCode and
@@ -62,6 +62,12 @@ jobs:
         run: |
           npm ci
           npx tsc --noEmit -p .
+
+      - name: Build Legacy mode
+        run: |
+          cd legacy
+          chmod +x gradlew
+          ./gradlew publish
 
       - name: Build
         run: |

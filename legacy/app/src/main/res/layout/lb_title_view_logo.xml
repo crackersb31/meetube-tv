@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!-- Title Logo with embedded clock -->
+
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/title_branding"
+              android:layout_width="wrap_content"
+              android:layout_height="wrap_content"
+              android:layout_gravity="center_vertical|end"
+              android:orientation="horizontal">
+    <!-- MEETUBE: browse-only greeting; all title pills use the orbs' 52dp height. -->
+    <TextView
+        android:id="@+id/title_greeting"
+        android:layout_width="wrap_content"
+        android:layout_height="@dimen/lb_search_orb_size"
+        android:layout_marginEnd="12dp"
+        android:maxWidth="160dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:gravity="center"
+        android:includeFontPadding="false"
+        android:singleLine="true"
+        android:ellipsize="end"
+        android:textSize="18sp"
+        android:textColor="@color/white"
+        android:background="@drawable/browse_glass_title_pill"
+        android:visibility="gone" />
+
+    <!-- MEETUBE: the heart and the clock share one pill (BrowseGlassDecoration styles it). -->
+    <LinearLayout android:id="@+id/title_clock_pill"
+                  android:layout_width="wrap_content"
+                  android:layout_height="@dimen/lb_search_orb_size"
+                  android:layout_gravity="center_vertical"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+    <ImageView
+        android:id="@+id/title_heart"
+        android:layout_width="34dp"
+        android:layout_height="34dp"
+        android:src="@mipmap/app_icon"
+        android:scaleType="fitCenter"
+        android:layout_marginEnd="8dp"
+        android:importantForAccessibility="no" />
+    <!-- Global clock -->
+    <LinearLayout android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:gravity="center"
+                  android:orientation="vertical">
+        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
+            android:id="@+id/global_time"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="20sp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:textColor="#D9FFFFFF"
+            android:shadowColor="#40FFFFFF"
+            android:shadowDx="0"
+            android:shadowDy="0"
+            android:shadowRadius="12"
+            android:paddingHorizontal="10dp"
+            android:layout_marginHorizontal="-10dp"
+            android:textStyle="bold"
+            style="?attr/browseTitleTextStyle"
+            android:visibility="gone" />
+        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.time.DateTimeView
+            android:id="@+id/global_date"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="12sp"
+            android:includeFontPadding="false"
+            android:singleLine="true"
+            android:textColor="#B3FFFFFF"
+            android:alpha="0.8"
+            android:shadowColor="#66000000"
+            android:shadowDx="0"
+            android:shadowDy="0"
+            android:shadowRadius="6"
+            android:textStyle="bold"
+            style="?attr/browseTitleTextStyle"
+            android:visibility="gone" />
+    </LinearLayout>
+    </LinearLayout>
+
+    <!-- MEETUBE: the logo PNG is already a glass pill (heart + MeeTube, its own rim): no extra pill or padding,
+         just its 470x150 art at the bar height. The text fallback gets the title pill. -->
+    <FrameLayout android:id="@+id/title_brand"
+                 android:layout_width="wrap_content"
+                 android:layout_height="@dimen/lb_search_orb_size"
+                 android:layout_marginStart="12dp"
+                 android:layout_gravity="center_vertical">
+        <ImageView
+            android:id="@+id/title_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/lb_search_orb_size"
+            android:maxWidth="220dp"
+            android:scaleType="fitCenter"
+            android:adjustViewBounds="true"
+            android:src="@null"
+            android:visibility="gone"
+            style="?attr/browseTitleIconStyle"/>
+
+        <TextView
+            android:id="@+id/title_text"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/lb_search_orb_size"
+            android:maxWidth="160dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:textSize="18sp"
+            android:background="@drawable/browse_glass_title_pill"
+            style="?attr/browseTitleTextStyle"/>
+    </FrameLayout>
+</LinearLayout>
