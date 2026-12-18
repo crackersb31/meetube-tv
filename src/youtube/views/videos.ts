@@ -397,6 +397,9 @@ export interface FeedOptions {
     early?: boolean;
     /** Rows this old are refreshed behind the ones shown (default REFRESH_MS) */
     refreshMs?: number;
+    /** Asked anew each time it shows or a video stops covering it, the fresh rows drawn at once unless a key comes first:
+     * History and Liked videos, which each video watched or liked changes (issues #40, #41) */
+    anew?: boolean;
     /** Fresh rows that differ from the ones shown replace them at once while the focus is not in the rows (a channel's
      * page, the focus on its header: a copy kept from hours ago would else hide a new video for the whole visit);
      * else, as ever, once the rows are out of view */
@@ -739,7 +742,7 @@ export class FeedView implements View {
                 this.fetch(false, rest);
             }
         } else if (!this.held) {
-            this.renewIfOld(rest);
+            this.renew(rest);
             // (not for a screen passed by in the sidebar, nor while its rows are asked for anew)
             if (!rest && !this.loading) {
                 this.rowAhead();
@@ -774,9 +777,21 @@ export class FeedView implements View {
         if (covered) {
             this.freshenAfterClick();
         } else {
+            // (the player closed over History or Liked videos: what was just watched or liked shows)
+            if (this.shown && this.opts.anew) {
+                this.renew();
+            }
             this.rowAhead();
             this.aheadInSight();
         }
+    }
+
+    /** Old rows refetched behind the ones shown; opts.anew: whatever their age, drawn at once unless a key comes first */
+    private renew(rest?: boolean): void {
+        if (this.opts.anew) {
+            this.atOnce = true;
+        }
+        this.renewIfOld(rest, this.opts.anew);
     }
 
     hide(): void {

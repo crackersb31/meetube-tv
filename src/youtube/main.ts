@@ -708,7 +708,7 @@ function section(id: string): Screen {
                 id === 'later' ? function () { return Promise.resolve(shelved(localLater())); } :
                     id === 'playlists' ? function () { return Promise.resolve(shelved(localLibrary())); } : undefined),
                 feedTexts(YOURS[id].label, tr('Nothing in {1} yet.', YOURS[id].label)), openTile,
-                feedOptions(id, { tiles: 'other', filter: id === 'later' ? 'later' : undefined })) :
+                feedOptions(id, { tiles: 'other', filter: id === 'later' ? 'later' : undefined, anew: id === 'history' })) :
             feedSection(id, function () { return page({ browseId: browse.browseId }); }, browse.label,
                 tr('Nothing in {1} yet.', browse.label), {
                     // Topic pages have Home's search bar, as in YouTube (Library has none), and the topic screens' tiles
@@ -1373,6 +1373,7 @@ function pageView(p: Page, known?: KnownChannel): Screen {
     if (!sub) {
         o.tiles = 'other';
     }
+    o.anew = p.browseId === 'FEhistory' || p.browseId === 'VLLL';
     return new FeedView(function (renew) {
         var got = keptPage(p, renew);
         // (Android: Watch later's first videos as cards on the TV's home screen, a page that is a row there as that
