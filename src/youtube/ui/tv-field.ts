@@ -39,6 +39,9 @@ function androidKeyboard(shown: boolean): void {
 export class TvField {
     /** The real text field */
     input: HTMLInputElement;
+    /** The app's own keyboard, hidden while the TV's is up: one keyboard on the screen, not two (a viewer, 2026-12-18).
+     * Hidden in place (visibility), so the rows under it keep where they are */
+    keys: HTMLElement | null = null;
     /** It has the focus and the keys now, since enteredAt (ms) */
     active = false;
     private enteredAt = 0;
@@ -92,6 +95,9 @@ export class TvField {
         input.value = text;
         setShown(this.shown, false);
         setShown(input, true);
+        if (this.keys) {
+            this.keys.style.visibility = 'hidden';
+        }
         setTyping(function (code) { return self.key(code); });
         input.focus();
         androidKeyboard(true);
@@ -114,6 +120,9 @@ export class TvField {
         this.input.blur();
         setShown(this.input, false);
         setShown(this.shown, true);
+        if (this.keys) {
+            this.keys.style.visibility = '';
+        }
         this.onLeave();
     }
 

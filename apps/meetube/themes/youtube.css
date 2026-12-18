@@ -520,6 +520,16 @@ html, body { background: #0f0f0f; }
 .by-settings-button .by-check { right: 28px; }
 /* An icon's style may draw a little past its box (Bubble's badge, App tiles' tile, Glass's disc): not cut there */
 [data-icon] svg, .by-icons-sample svg, .by-icons-cell svg { overflow: visible; }
+/* Glass icons (ui/icons.ts glass) in a round button: their disc (r 15 round a 24 icon) grown to the button's edge, the
+   icon being half the button's width in each, so the whole button is the glass and not a smaller disc on it (a viewer,
+   2026-12-18) */
+.by-watch-button:not(.by-watch-pill) .by-glass-disc, .bd-page--list .by-page-button:not(.by-page-button--wide) .by-glass-disc, .by-page-back .by-glass-disc,
+.by-search-back .by-glass-disc, .by-search-mic .by-glass-disc, .by-comment-button .by-glass-disc,
+.by-shorts-button .by-glass-disc, .by-colours-panels-button .by-glass-disc {
+    -webkit-transform: translate(12px, 12px) scale(1.6) translate(-12px, -12px); transform: translate(12px, 12px) scale(1.6) translate(-12px, -12px); }
+/* (Home's bar as glass capsules, ui/theme.ts capsuleRules: the microphone and the magnifier buttons 44 round a 24 icon) */
+.by-search--capsule .by-search-mic .by-glass-disc, .by-search--capsule .by-search-glyph .by-glass-disc {
+    -webkit-transform: translate(12px, 12px) scale(1.47) translate(-12px, -12px); transform: translate(12px, 12px) scale(1.47) translate(-12px, -12px); }
 /* After the item's and button's own colours, which it replaces */
 /* (the logo's menu too: base.css draws it white; here, so the highlight's rules are made for it: tools/light_theme.mjs) */
 .by-settings-item--focused, .by-settings-button--focused, .bd-menu-drop-item--focused { background: #f1f1f1; color: #0f0f0f; }

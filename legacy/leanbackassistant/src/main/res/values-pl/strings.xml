@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_hint">Szukaj filmów</string>
+    <string name="settings_description">Filmy MeeTube TV</string>
+    <string name="cant_play_video">Nie można odtworzyć tego filmu</string>
+    <string name="header_subscriptions">Subskrypcje</string>
+    <string name="header_history">Historia</string>
+    <string name="recommended">Polecane</string>
+</resources>

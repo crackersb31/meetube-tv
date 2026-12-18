@@ -195,6 +195,16 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         onDataChange();
     }
 
+    // MEETUBE: on, a card's text under the title is one line again (channel, views, date); off, the channel has its own line.
+    public boolean isOldCardTextEnabled() {
+        return mPrefs.getBoolean("meetube_old_card_text", false);
+    }
+
+    public void setOldCardTextEnabled(boolean enabled) {
+        mPrefs.putBoolean("meetube_old_card_text", enabled);
+        onDataChange();
+    }
+
     // MEETUBE: Home's chips share one segmented glass track unless this is on.
     public boolean isHomeChipPillsEnabled() {
         return mPrefs.getBoolean("meetube_home_chip_pills", false);

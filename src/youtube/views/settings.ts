@@ -1655,6 +1655,9 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                 { value: 'app', name: tr('MeeTube\'s keyboard'), note: tr('its keyboard key brings the TV\'s') },
                 { value: 'tv', name: tr('The TV\'s keyboard'), note: tr('Back on it brings MeeTube\'s') }
             ]),
+            // (main.ts: Search takes it as it opens next)
+            pref(tr('Search glow'), tr('The coloured light that goes once around the screen\'s edges as Search opens'), pic('clear_search_history'),
+                'searchGlow', onOff(tr('the edges light up as Search opens'), tr('Search opens without it'))),
             tr('Subscriptions'),
             // The one in force is ticked: the viewer's choice, else the theme's (the screen takes it when it shows next).
             // Its picture drawn for the app, as Most replayed's

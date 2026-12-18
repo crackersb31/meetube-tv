@@ -335,6 +335,13 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                 },
                 mMainUIData.isHomeChipPillsEnabled()));
 
+        options.add(UiOptionItem.from(getContext().getString(R.string.old_card_text),
+                option -> {
+                    mMainUIData.setOldCardTextEnabled(option.isSelected());
+                    mRestartApp = true;
+                },
+                mMainUIData.isOldCardTextEnabled()));
+
         options.add(UiOptionItem.from(getContext().getString(R.string.channel_list_pinned),
                 option -> {
                     mMainUIData.setChannelListPinned(option.isSelected());

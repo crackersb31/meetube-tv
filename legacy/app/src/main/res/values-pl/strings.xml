@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="shorts_hints">▲ ▼  Poprzedni / następny short\nOK  Odtwórz / wstrzymaj\n◀ ▶  Sterowanie odtwarzaczem</string>
+    <string name="search_results">Wyniki wyszukiwania dla \'%1$s\'</string>
+    <string name="no_search_results">Brak wyników wyszukiwania dla \'%1$s\'</string>
+    <string name="videos_loading_error">Nie udało się wczytać filmów. Sprawdź połączenie z siecią.</string>
+    <string name="error_fragment_message">Wystąpił błąd</string>
+    <string name="dismiss_error">Zamknij</string>
+    <string name="search_hint">Szukaj filmów</string>
+    <string name="no_title">Bez tytułu</string>
+    <string name="title_oops">Ups</string>
+    <string name="title_no_videos">Brak filmów</string>
+    <string name="message_try_again">Spróbować ponownie?</string>
+    <string name="message_check_again">Sprawdzić ponownie?</string>
+    <string name="text_search_results">Wyniki wyszukiwania dla %s</string>
+    <string name="text_post_results_title">Posty dla %s</string>
+    <string name="text_no_results">Brak wyników</string>
+    <string name="error_message_network_needed">Ups, do tego potrzebne jest połączenie z siecią!</string>
+    <string name="search_filter_all">Wszystko</string>
+    <string name="search_filter_videos">Filmy</string>
+    <string name="search_filter_channels">Kanały</string>
+    <string name="search_filter_playlists">Playlisty</string>
+    <string name="search_filter_movies">Filmy kinowe</string>
+</resources>

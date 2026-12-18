@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_update_new_version">Dostępna jest nowa wersja (%1$s) aplikacji %2$s!</string>
+    <string name="upgrade">Aktualizuj</string>
+    <string name="cancel">Anuluj</string>
+    <string name="pref_check_updates_title">Sprawdzaj aktualizacje</string>
+    <string name="pref_min_interval_title">Minimalna częstotliwość aktualizacji</string>
+    <string name="pref_min_interval_summary">Sprawdza aktualizacje najwyżej co tyle minut</string>
+    <string name="no_external_storage_error">Nie można zainstalować aktualizacji. Brak pamięci zewnętrznej.</string>
+    <string name="cant_download_msg">Nie można pobrać aktualizacji. Spróbuj później.</string>
+</resources>

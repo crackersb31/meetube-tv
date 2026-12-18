@@ -50,6 +50,7 @@ public class VideoCardPresenter extends LongClickPresenter {
     private int mWidth;
     private int mHeight;
     private final boolean mBrowseGlass;
+    private boolean mOldCardText;
 
     public VideoCardPresenter() {
         this(false);
@@ -77,6 +78,7 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         boolean isCardMultilineTitleEnabled = isCardMultilineTitleEnabled(context);
         boolean isCardMultilineSubtitleEnabled = isCardMultilineSubtitleEnabled(context);
+        mOldCardText = MainUIData.instance(context).isOldCardTextEnabled();
         boolean isCardTextAutoScrollEnabled = isCardTextAutoScrollEnabled(context);
         float cardTextScrollSpeed = getCardTextScrollSpeed(context);
 
@@ -94,7 +96,8 @@ public class VideoCardPresenter extends LongClickPresenter {
         };
 
         cardView.setTitleLinesNum(isCardMultilineTitleEnabled ? 2 : 1);
-        cardView.setContentLinesNum(isCardMultilineSubtitleEnabled ? 2 : 1);
+        // MEETUBE: the new card text puts the channel on a line of its own, the views and date under it
+        cardView.setContentLinesNum(isCardMultilineSubtitleEnabled || !mOldCardText ? 2 : 1);
         cardView.enableTextAutoScroll(isCardTextAutoScrollEnabled);
         cardView.setTextScrollSpeed(cardTextScrollSpeed);
         cardView.setFocusable(true);
@@ -140,9 +143,39 @@ public class VideoCardPresenter extends LongClickPresenter {
 
     // MEETUBE: TV tiles send the gap between channel, views and date as a spaced out
     // non breaking space, other lists as a bullet
+    private static final Pattern BIDI_MARKS = Pattern.compile("[\u200E\u200F\u202A-\u202E\u2066-\u2069]");
     private static final Pattern PARTS_GAP = Pattern.compile(" +\u00A0 +| \u2022 ");
 
-    private static CharSequence dotted(CharSequence info) {
+    /** MEETUBE: "Channel\n49K views \u2022 14 hours ago"; the old look (a setting) is one line, "Channel \u00B7 49K views \u00B7 ..." */
+    private CharSequence cardText(Video video) {
+        CharSequence info = video.getSecondTitle();
+
+        if (mOldCardText || info == null) {
+            return dotted(info, "\u00B7");
+        }
+
+        // Only when the line starts with the channel (a channel's own page has none: views and date only). TV tiles
+        // carry no author of their own: getAuthor() takes the line's first part then, never a count of views
+        String author = video.getAuthor();
+        Matcher gap = PARTS_GAP.matcher(info);
+
+        if (author != null && gap.find()) {
+            // (each part is wrapped in direction marks: compared without them)
+            String first = BIDI_MARKS.matcher(info.subSequence(0, gap.start())).replaceAll("").trim();
+            author = BIDI_MARKS.matcher(author).replaceAll("").trim();
+            if (author.isEmpty() || Character.isDigit(author.charAt(0)) || !first.equals(author)) {
+                return dotted(info, "\u2022");
+            }
+
+            return new SpannableStringBuilder(info.subSequence(0, gap.start()))
+                    .append('\n')
+                    .append(dotted(info.subSequence(gap.end(), info.length()), "\u2022"));
+        }
+
+        return dotted(info, "\u2022");
+    }
+
+    private static CharSequence dotted(CharSequence info, String dot) {
         if (info == null) {
             return null;
         }
@@ -153,7 +186,7 @@ public class VideoCardPresenter extends LongClickPresenter {
 
         while (gap.find()) {
             // The first space doesn't break, so a line never starts with the dot
-            result.replace(gap.start() + shift, gap.end() + shift, "\u00A0\u00B7 ");
+            result.replace(gap.start() + shift, gap.end() + shift, "\u00A0" + dot + " ");
             shift += 3 - (gap.end() - gap.start());
         }
 
@@ -170,7 +203,7 @@ public class VideoCardPresenter extends LongClickPresenter {
         Context context = cardView.getContext();
 
         cardView.setTitleText(video.getTitle());
-        cardView.setContentText(dotted(video.getSecondTitle()));
+        cardView.setContentText(cardText(video));
         // Count progress that very close to zero. E.g. when user closed video immediately.
         cardView.setProgress(video.percentWatched > 0 && video.percentWatched < 1 ? 1 : Math.round(video.percentWatched));
         cardView.setBadgeText(

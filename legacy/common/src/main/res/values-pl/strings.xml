@@ -767,4 +767,44 @@
         <item quantity="many">%s sekund</item>
         <item quantity="other">%s sekundy</item>
     </plurals>
+    <!-- MEETUBE -->
+    <string name="normal_mode">Tryb normalny</string>
+    <string name="app_font">Czcionka</string>
+    <string name="app_background">Tło</string>
+    <string name="msg_restarting_to_apply">Ponowne uruchamianie, aby zastosować</string>
+    <string name="channels_all">Wszystkie</string>
+    <string name="hidden_title_words">Ukryj filmy według słów w tytule</string>
+    <string name="hidden_title_words_hint">Słowa oddzielone przecinkami</string>
+    <string name="hidden_title_words_clear">Wyczyść ukryte słowa z tytułów</string>
+    <string name="hidden_title_words_cleared">Wyczyszczono ukryte słowa z tytułów</string>
+    <string name="hide_videos_shorter">Ukryj filmy krótsze niż</string>
+    <string name="hide_videos_longer">Ukryj filmy dłuższe niż</string>
+    <string name="channel_list_pinned">Subskrypcje: lista kanałów zawsze otwarta</string>
+    <string name="donate_title">Wesprzyj MeeTube</string>
+    <string name="donate_hint">Zeskanuj kod aparatem telefonu</string>
+    <string name="donate_international">Międzynarodowo</string>
+    <string name="donate_india">Indie</string>
+    <string name="greeting_hey">Hej, %s</string>
+    <string name="title_greeting">Powitanie na górnym pasku</string>
+    <string name="clock_logo">Pokaż ikonę aplikacji obok zegara</string>
+    <string name="sidebar_rail">Pokaż pasek ikon w panelu bocznym</string>
+    <string name="glow_effects">Efekty poświaty</string>
+    <string name="search_suggestions">Podpowiedzi wyszukiwania</string>
+    <string name="loader_title">Wskaźnik ładowania</string>
+    <string name="loader_neon">Neonowy pierścień</string>
+    <string name="loader_frosted">Matowe szkło</string>
+    <string name="loader_cookie">Ciasteczko</string>
+    <string name="loader_frosted_cookie">Matowe ciasteczko</string>
+    <string name="loader_liquid_ring">Płynny pierścień</string>
+    <string name="loader_glass_orb">Szklana kula</string>
+    <string name="loader_morphing_blob">Płynna plama</string>
+    <string name="loader_glass_orbit">Szklana orbita</string>
+    <string name="equalizer">Korektor</string>
+    <string name="equalizer_bass_boost">Wzmocnienie basów</string>
+    <string name="spatial_sound">Dźwięk przestrzenny</string>
+    <string name="spatial_light">Lekki</string>
+    <string name="spatial_wide">Szeroki</string>
+    <string name="home_chips_pills">Kategorie strony głównej jako osobne przyciski</string>
+    <string name="settings_search_subtitles">Wyszukiwanie i napisy</string>
+    <string name="old_card_text">Stary wygląd tekstu pod miniaturami</string>
 </resources>

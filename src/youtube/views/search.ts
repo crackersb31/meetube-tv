@@ -160,6 +160,7 @@ export class SearchView implements View {
         // The TV's own keyboard: what is typed there is typed here (suggestions as it changes), Enter searches it
         this.tv = new TvField(this.el, 'bd-search-query', this.query);
         this.tv.input.setAttribute('dir', 'auto');
+        this.tv.keys = this.keyboard.el;
         this.tv.onText = function (text) {
             if (text !== self.keyboard.text) {
                 self.keyboard.setValue(text);

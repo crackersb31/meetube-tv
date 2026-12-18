@@ -1165,7 +1165,9 @@ function switchSection(id: string, rest?: boolean, quiet?: boolean): void {
     }
     if (id === 'search') {
         beforeSearch = current;
-        glow();
+        if (prefs().searchGlow) {
+            glow();
+        }
     }
     current = id;
     pages = pagesOf[id] = pagesOf[id] || [];

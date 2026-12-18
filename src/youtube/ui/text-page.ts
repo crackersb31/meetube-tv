@@ -65,6 +65,7 @@ export class TextPage {
         this.dress();
         var keys = this.el.appendChild(h('div', 'by-langs-keys')) as HTMLElement;
         keys.appendChild(this.keyboard.el);
+        this.tv.keys = this.keyboard.el;
         setShown(this.el, false);
         parent.appendChild(this.el);
     }

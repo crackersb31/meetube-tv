@@ -182,7 +182,17 @@ public class MainActivity extends Activity {
         }
         // (legacy mode's screens turn round for languages written from the right; the page does that by itself)
         getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        web = new WebView(this);
+        web = new WebView(this) {
+            /** Back on Android's keyboard puts it away, which the page would not learn of until its next OK or
+             * arrow (and MeeTube's own keyboard stays hidden meanwhile): told it at once, as other TVs' hosts do */
+            @Override
+            public boolean onKeyPreIme(int keyCode, KeyEvent e) {
+                if (typing && keyCode == KeyEvent.KEYCODE_BACK && e.getAction() == KeyEvent.ACTION_UP) {
+                    evaluateJavascript("document.dispatchEvent(new CustomEvent('keyboardStateChange',{detail:{visibility:false}}))", null);
+                }
+                return super.onKeyPreIme(keyCode, e);
+            }
+        };
         opaque(web);
         WebSettings s = web.getSettings();
         asksAsApp(web);

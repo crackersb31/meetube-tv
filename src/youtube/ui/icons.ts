@@ -175,12 +175,13 @@ function vhs(rows: string): string {
 }
 
 /** Glass: the symbol (as big as the filled one) on a frosted disc round it: a faint tint of the text's colour, a soft
- * light over its upper half, a thin bright rim, a soft shadow under it (the sidebar's Glass too: the same style) */
+ * light over its upper half, a thin bright rim, a soft shadow under it (the sidebar's Glass too: the same style). In a
+ * round button the disc grows to the button's edge (themes/youtube.css by-glass-disc) */
 function glass(path: string): string {
-    return svg('<ellipse cx="12" cy="28" rx="10" ry="2" fill="#000000" fill-opacity=".28"/>' +
+    return svg('<g class="by-glass-disc"><ellipse cx="12" cy="28" rx="10" ry="2" fill="#000000" fill-opacity=".28"/>' +
         '<circle cx="12" cy="12" r="15" fill="currentColor" fill-opacity=".13"/>' +
         '<ellipse cx="12" cy="4.6" rx="10.5" ry="6" fill="#ffffff" fill-opacity=".13"/>' +
-        '<circle cx="12" cy="12" r="15" fill="none" stroke="#ffffff" stroke-opacity=".38" stroke-width=".8"/>' +
+        '<circle cx="12" cy="12" r="15" fill="none" stroke="#ffffff" stroke-opacity=".38" stroke-width=".8"/></g>' +
         '<path d="' + path + '" fill="currentColor"/>');
 }
 
