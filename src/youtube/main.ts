@@ -47,7 +47,7 @@ import { prepareNames } from './api/languages.js';
 import { ownerIs, ownKey, prefs, setPref, Shortcut, ShortcutTarget } from './api/prefs.js';
 import { forgetRecentSearches } from './api/suggest.js';
 import { takeOldPins, takeOldSignIn } from './api/oldapp.js';
-import { checkAgain, checkVersion } from './api/update.js';
+import { appKind, checkAgain, checkVersion, hasVersionCheck, legacyFits, STANDARD, updateNow, WITH_LEGACY } from './api/update.js';
 import { bindable, passShortcutKeys, PLAYER, releaseKeys, runsOver, SCREENS, shortcutAt } from './api/shortcuts.js';
 import { forgetSaves, run, Subscribe, watchInfo } from './api/watch.js';
 import { forgetRows, keepRows, keptFor, keptRows } from './api/kept-rows.js';
@@ -1941,6 +1941,9 @@ function logoEntries(): RailEntry[] {
     var shell = android();
     if (shell && shell.hasLegacy && shell.hasLegacy()) {
         list.push({ label: tr('Legacy mode'), action: function () { saveKept(); android()!.legacy!(); } });
+    } else if (appKind() === STANDARD && legacyFits() && hasVersionCheck()) {
+        // (the standard build, issue #38: the build with it, downloaded and installed over this one)
+        list.push({ label: tr('Get Legacy mode'), action: function () { leaveMenu(); updateNow(function (text) { toast(text, 'info'); }, WITH_LEGACY); } });
     }
     // (Settings hidden from the sidebar: here, so it is always at hand)
     if (!menu.shows('settings')) {

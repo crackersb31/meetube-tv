@@ -60,6 +60,20 @@ android {
         buildConfig = true
     }
 
+    // Two builds of every version, the same id and key, so either installs over the other (issue #38): standard, the
+    // app alone, and with_legacy, Legacy mode (../legacy, the 1.x app) inside too, with its ARM libraries
+    flavorDimensions += "build"
+    productFlavors {
+        create("standard") {
+            dimension = "build"
+            buildConfigField("boolean", "LEGACY", "false")
+        }
+        create("withLegacy") {
+            dimension = "build"
+            buildConfigField("boolean", "LEGACY", "true")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -123,8 +137,8 @@ dependencies {
     // (the library's classes are marked with these annotations: the compiler reads them, the APK has them by the
     // library)
     compileOnly("androidx.annotation:annotation:1.6.0")
-    // Legacy mode (App, Mode), with all its libraries; OkHttp's parts in one version
-    implementation("io.yash.meetube.legacy:app:1")
+    // Legacy mode (the with_legacy build's App, Mode), with all its libraries; OkHttp's parts in one version
+    "withLegacyImplementation"("io.yash.meetube.legacy:app:1")
     implementation("androidx.startup:startup-runtime:1.2.0")
     compileOnly("androidx.multidex:multidex:2.0.1")
     compileOnly("androidx.work:work-runtime:2.9.1")

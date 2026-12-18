@@ -18,6 +18,10 @@ folder and CLAUDE.md). Never change it from here.
   web app's own updater, Homebrew and GitHub texts never come in. No commit, changelog or comment names it.
 
 ## Legacy mode
+- Two builds of every version (issue #38), product flavors in `android/app/build.gradle.kts`, the same id and key:
+  `standard` (no Legacy mode: 6.9 MB, with_legacy 35.6 MB at 2.0.6) and `withLegacy` (APK name `with_legacy`). `BuildConfig.LEGACY` gates
+  `Mode.offered()`/`Mode.legacy()`; each flavor has its own `App.java` (`src/standard`, `src/withLegacy`). The page asks
+  the shell's `kind()`; About > Update offers the other build, and Standard's logo menu has Get Legacy mode.
 - `legacy/` is the 1.x app (1.1.7 and the fixes after it) as libraries: its own Gradle build (7.5, JDK 17) publishes
   them into `legacy/build/repo`, where `android/` picks them up. Its notice is `legacy/LICENSE`: keep it.
 - It runs in its own process (`:legacy`) and keeps the 1.x app's own accounts and settings. Only one mode is alive:
@@ -34,8 +38,8 @@ folder and CLAUDE.md). Never change it from here.
 npx tsc --noEmit -p .        # typecheck (there are no tests)
 npm run build                # the web app into apps/meetube and the Android assets
 (cd legacy && ./gradlew publish)   # JDK 17; first time, and after a change in legacy/
-cd android && ./gradlew :app:assembleRelease
-# -> android/app/build/outputs/apk/release/app-release.apk (one APK for every TV)
+cd android && ./gradlew :app:assembleStandardRelease :app:assembleWithLegacyRelease
+# -> android/app/build/outputs/apk/{standard,withLegacy}/release/app-*-release.apk (each for every TV)
 ```
 - With `keystore.properties` in the repo root the release build is signed with the release key. Every TV
   release must use that key or installed TVs refuse the update.
@@ -44,11 +48,13 @@ cd android && ./gradlew :app:assembleRelease
 
 ## Releases
 - Bump `version` in apps/meetube/appinfo.json and package.json, put `## X.Y.Z` on top of CHANGELOG.md and,
-  for a stable release, bump meetube_tv.json (version, versionCode x*10000+y*100+z, tv-vX.Y.Z APK links).
+  for a stable release, bump meetube_tv.json (version, versionCode x*10000+y*100+z, tv-vX.Y.Z APK links):
+  `downloadUrl_standard` the standard APK; `downloadUrl_with_legacy`, `downloadUrl` and every `downloadUrlList_`
+  the with_legacy one (versions before 2.0.7 read the old keys and all had Legacy mode).
 - Release commit subject is exactly `MeeTube TV X.Y.Z` (`MeeTube TV X.Y.Z Beta` for a beta).
 - Tag `tv-vX.Y.Z` (or `-beta`) on main: release-tv.yml builds the signed APK and publishes the release with
-  `MeeTubeTV_X.Y.Z_universal.apk` and `MeeTubeTV.apk` (the fixed name the Downloader code 1355347 points at:
-  releases/latest/download/MeeTubeTV.apk). Repo secrets: SIGNING_KEY, KEY_STORE_PASSWORD, ALIAS, KEY_PASSWORD.
+  `MeeTubeTV_X.Y.Z_standard.apk`, `MeeTubeTV_X.Y.Z_with_legacy.apk` and `MeeTubeTV.apk` (standard, under the fixed
+  name the Downloader code 1355347 points at: releases/latest/download/MeeTubeTV.apk). Repo secrets: SIGNING_KEY, KEY_STORE_PASSWORD, ALIAS, KEY_PASSWORD.
 - TVs on 1.1.0 or older read `raw.githubusercontent.com/yashoncode/meetube/tv/meetube_tv.json`: each stable
   release also bumps that file on `legacy/tv` to the new APK links.
 

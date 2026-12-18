@@ -29,15 +29,18 @@ Clear glass, no ads, and videos that start the moment you press OK.
 On Google TV and Android TV, with the free Downloader app:
 
 1. On your TV, install **Downloader** by AFTVnews from the Google Play Store.
-2. Open Downloader, enter the code **1355347** and press **Go**. It always gets the latest MeeTube TV.
+2. Open Downloader, enter the code **1355347** and press **Go**. It always gets the latest MeeTube TV (Standard).
 3. When the download ends, press **Install**. The first time, Android asks you to allow installs from Downloader: turn it on, go back and press **Install** again.
 4. Open MeeTube TV. Sign in with a code to see your subscriptions, or skip that.
 
-No Downloader? Open [aftv.news/1355347](http://aftv.news/1355347) in any browser on the TV, or download the APK from the [latest release](https://github.com/yashoncode/meetube-tv/releases/latest):
+No Downloader? Open [aftv.news/1355347](http://aftv.news/1355347) in any browser on the TV, or download an APK from the [latest release](https://github.com/yashoncode/meetube-tv/releases/latest). Each version comes in two builds:
 
-| Your TV | APK |
+| Build | APK |
 |:--|:--|
-| Every Android TV and Google TV | [MeeTubeTV_2.0.6_universal.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v2.0.6/MeeTubeTV_2.0.6_universal.apk) |
+| Standard: every Android TV and Google TV | `MeeTubeTV_<version>_standard.apk` |
+| With Legacy mode: the 1.x app inside too, a bigger download (ARM TVs) | `MeeTubeTV_<version>_with_legacy.apk` |
+
+Either one installs over the other and keeps your sign-in and settings. Settings, About, Update switches between them.
 
 Updates: MeeTube TV finds its new versions and installs them (Settings, About, Update). Already on 1.x? It updates to 2.0.6 by itself, and your account comes over without a new code.
 
@@ -97,7 +100,7 @@ Type or say what you want, and the results line up in rows: the best matches fir
 <td>
 
 ### Legacy mode
-Miss the 1.x app? It is inside too, kept up to date. Press the logo or your profile picture and pick Legacy mode, right below Edit sidebar. In Legacy mode, Normal mode in the account list brings you back. Each mode keeps its own settings and accounts.
+Miss the 1.x app? It is inside the With Legacy mode build, kept up to date (on Standard, the logo's menu has Get Legacy mode). Press the logo or your profile picture and pick Legacy mode, right below Edit sidebar. In Legacy mode, Normal mode in the account list brings you back. Each mode keeps its own settings and accounts.
 
 </td>
 </tr>
@@ -153,11 +156,12 @@ Node and JDK 17, then:
 ```
 git clone https://github.com/yashoncode/meetube-tv.git
 npm ci && npm run build
-cd android && ./gradlew assembleRelease   # signed with keystore.properties if present
-# APK: android/app/build/outputs/apk/release/app-release.apk
+cd android && ./gradlew assembleStandardRelease   # signed with keystore.properties if present
+# APK: android/app/build/outputs/apk/standard/release/app-standard-release.apk
+# With Legacy mode: (cd legacy && ./gradlew publish) first, then assembleWithLegacyRelease
 ```
 
-Releases are made by pushing a `tv-vX.Y.Z` tag (`tv-vX.Y.Z-beta` for a beta) on `main`: [release-tv.yml](.github/workflows/release-tv.yml) builds the signed APK and publishes the release. A stable release commit also bumps [meetube_tv.json](meetube_tv.json), which the in-app updater reads. Developer notes are in [CLAUDE.md](CLAUDE.md).
+Releases are made by pushing a `tv-vX.Y.Z` tag (`tv-vX.Y.Z-beta` for a beta) on `main`: [release-tv.yml](.github/workflows/release-tv.yml) builds both signed APKs and publishes the release. A stable release commit also bumps [meetube_tv.json](meetube_tv.json), which the in-app updater reads. Developer notes are in [CLAUDE.md](CLAUDE.md).
 
 ## Support MeeTube
 

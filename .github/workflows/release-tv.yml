@@ -1,12 +1,15 @@
-# Builds the signed MeeTube TV APK from main.
+# Builds the two signed MeeTube TV APKs from main: standard (the app alone) and with_legacy (Legacy mode, the 1.x app,
+# inside too). Same id and key, so either installs over the other (issue #38).
 # - The release commit subject is exactly "MeeTube TV X.Y.Z": a tag run is titled after it.
 # - Push a tag tv-vX.Y.Z or tv-vX.Y.Z-beta on main, where X.Y.Z is the version in apps/meetube/appinfo.json and
 #   CHANGELOG.md starts with "## X.Y.Z": publishes "MeeTube TV X.Y.Z" (a -beta tag: "MeeTube TV X.Y.Z Beta",
-#   as a pre-release) with the APK (one for every TV). Its notes are a download link,
+#   as a pre-release) with both APKs (each for every TV). Its notes are the download links,
 #   then the changelog entry.
 # - The TV's in-app updater (and the one in MeeTube TV 1.x) reads meetube_tv.json from main
 #   (raw.githubusercontent.com), so a stable release commit bumps it to the new version, versionCode and
-#   tv-vX.Y.Z APK link; this run checks that. Until this run publishes the APK a TV that checks gets a failed
+#   tv-vX.Y.Z APK links; this run checks that. downloadUrl_standard and downloadUrl_with_legacy are each build's
+#   (2.0.7 and newer read them); downloadUrl and the downloadUrlList_ keys, which older versions read and which all
+#   had Legacy mode, name the with_legacy APK. Until this run publishes the APK a TV that checks gets a failed
 #   download and simply tries again later. TVs on 1.1.0 or older read meetube_tv.json from branch tv of
 #   yashoncode/meetube: bump that copy too.
 # - Run it by hand (Actions > Release TV > Run workflow, on main): builds and keeps the APK as an artifact only.
@@ -74,7 +77,7 @@ jobs:
           npm run build
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease
+          ./gradlew assembleStandardRelease assembleWithLegacyRelease
 
       - name: Collect APK
         id: meta
@@ -82,9 +85,10 @@ jobs:
           version=$(node -p "require('./apps/meetube/appinfo.json').version")
           IFS=. read -r major minor patch <<< "$version"
           mkdir dist
-          cp android/app/build/outputs/apk/release/app-release.apk "dist/MeeTubeTV_${version}_universal.apk"
-          # (the same APK under a name that never changes: releases/latest/download/MeeTubeTV.apk, the Downloader code's link)
-          cp android/app/build/outputs/apk/release/app-release.apk dist/MeeTubeTV.apk
+          cp android/app/build/outputs/apk/standard/release/app-standard-release.apk "dist/MeeTubeTV_${version}_standard.apk"
+          cp android/app/build/outputs/apk/withLegacy/release/app-withLegacy-release.apk "dist/MeeTubeTV_${version}_with_legacy.apk"
+          # (standard under a name that never changes: releases/latest/download/MeeTubeTV.apk, the Downloader code's link)
+          cp android/app/build/outputs/apk/standard/release/app-standard-release.apk dist/MeeTubeTV.apk
           ls -l dist
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "code=$((major * 10000 + minor * 100 + patch))" >> "$GITHUB_OUTPUT"
@@ -108,26 +112,30 @@ jobs:
           tagged="${TAG#tv-v}"
           number="${tagged%%-*}"
           if [ "$number" != "$VERSION" ]; then echo "::error::tag $TAG does not match the version $VERSION"; exit 1; fi
-          test -f "dist/MeeTubeTV_${number}_universal.apk"
+          test -f "dist/MeeTubeTV_${number}_standard.apk"
+          test -f "dist/MeeTubeTV_${number}_with_legacy.apk"
           title="MeeTube TV $number"
           prerelease=""
           case "$tagged" in
             *-beta*) title="$title Beta"; prerelease="--prerelease";;
             # A stable release must be what the TVs' updater offers (meetube_tv.json, see the top).
-            *) python3 -c 'import json,sys; v,c,t=sys.argv[1:]; m=json.load(open("meetube_tv.json")); p=m["package"]; urls=[p["downloadUrl"]]+[u for k in p if k.startswith("downloadUrlList") for u in p[k]]; sys.exit(not (m[v]["versionCode"] == int(c) and all(t in u for u in urls)))' \
+            *) python3 -c 'import json,sys; v,c,t=sys.argv[1:]; m=json.load(open("meetube_tv.json")); p=m["package"]; urls=[p["downloadUrl"],p["downloadUrl_with_legacy"]]+[u for k in p if k.startswith("downloadUrlList") for u in p[k]]; sys.exit(not (m[v]["versionCode"] == int(c) and all(t in u and u.endswith("_with_legacy.apk") for u in urls) and t in p["downloadUrl_standard"] and p["downloadUrl_standard"].endswith("_standard.apk")))' \
                  "$number" "$CODE" "/$TAG/" \
                  || { echo "::error::meetube_tv.json does not offer $TAG (versionCode $CODE)"; exit 1; };;
           esac
           # This version's CHANGELOG.md section without its heading ("## 0.0.1 Beta").
           awk -v h="## $number" '$0 == h || index($0, h " ") == 1 {on=1; next} on && /^## / {exit} on' CHANGELOG.md > changes.md
           test -s changes.md
-          url="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/MeeTubeTV_${number}_universal.apk"
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
           {
             echo "### Download"
             echo
-            echo "| Your TV | APK |"
+            echo "| Build | APK |"
             echo "| :-- | :-- |"
-            echo "| **Every Android TV and Google TV** | [MeeTubeTV_${number}_universal.apk](${url}) |"
+            echo "| **Standard**: every Android TV and Google TV | [MeeTubeTV_${number}_standard.apk](${base}/MeeTubeTV_${number}_standard.apk) |"
+            echo "| **With Legacy mode**: the 1.x app inside too (ARM TVs) | [MeeTubeTV_${number}_with_legacy.apk](${base}/MeeTubeTV_${number}_with_legacy.apk) |"
+            echo
+            echo "Either installs over the other, your sign-in and settings kept. Settings › About › Update switches between them."
             echo
             cat changes.md
           } > notes.md

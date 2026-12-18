@@ -1604,6 +1604,12 @@ public class MainActivity extends Activity {
             return profiles != null && decoder(type, true, profiles, width, height, fps, true);
         }
 
+        /** Which build this is: "standard", or "with_legacy" (Legacy mode inside): api/update.ts */
+        @JavascriptInterface
+        public String kind() {
+            return BuildConfig.LEGACY ? "with_legacy" : "standard";
+        }
+
         @JavascriptInterface
         public void netAnew() {
             Net.anew();

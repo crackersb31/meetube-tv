@@ -5,6 +5,10 @@
 // the viewer to confirm. The APK is signed with the app's own key, so it installs over the running app, its sign-in
 // and settings kept. A check is asked at most once a day, some time after the app has started, and again when the app
 // comes back on screen (checkAgain); one that fails says nothing and is made again at the next start.
+// Each version comes in two builds that install over each other (issue #38): standard, and with_legacy with Legacy mode
+// inside. An update keeps the build that runs unless the viewer picks the other (updateNow's kind). The list names
+// each build's APK (downloadUrl_standard, downloadUrl_with_legacy); its older keys, which the versions before 2.0.7 read
+// and which all had Legacy mode, name with_legacy's.
 
 import { tr } from '../core/i18n.js';
 import { getJson } from '../core/http.js';
@@ -29,6 +33,25 @@ export interface Newest {
     version: string;
     url: string;
     changelog: string[];
+    /** Each build's APK, by its kind (KINDS) */
+    kinds: { [kind: string]: string };
+}
+
+/** The builds: without Legacy mode, and with it */
+export var STANDARD = 'standard';
+export var WITH_LEGACY = 'with_legacy';
+var KINDS = [STANDARD, WITH_LEGACY];
+
+/** The build that runs (a shell before the two builds: with Legacy mode, as all of them had it) */
+export function appKind(): string {
+    var shell = android();
+    return shell && shell.kind ? shell.kind() : WITH_LEGACY;
+}
+
+/** Whether this device can take the build with Legacy mode: its player is built for ARM alone */
+export function legacyFits(): boolean {
+    var shell = android();
+    return !!shell && !!shell.abi && shell.abi().indexOf('arm') === 0;
 }
 
 /** What is kept: the date of the last answered check (UTC's), the newest version it named ('' none), the newer version
@@ -87,7 +110,16 @@ export function newestIn(list: { [key: string]: unknown } | null, abi: string): 
     if (!best || typeof url !== 'string') {
         return null;
     }
-    return { version: best, url: url, changelog: notes && notes.changelog instanceof Array ? notes.changelog.map(String) : [] };
+    var kinds: { [kind: string]: string } = {};
+    KINDS.forEach(function (kind) {
+        var named = files && files['downloadUrl_' + kind];
+        if (typeof named === 'string') {
+            kinds[kind] = named;
+        }
+    });
+    // (a list from before the two builds: its APK has Legacy mode)
+    kinds[WITH_LEGACY] = kinds[WITH_LEGACY] || url;
+    return { version: best, url: url, changelog: notes && notes.changelog instanceof Array ? notes.changelog.map(String) : [], kinds: kinds };
 }
 
 /** The version that is out and newer than the running one ('' none known, or checking is off) */
@@ -119,12 +151,12 @@ function ask(): Promise<Newest | null> {
 
 /** Downloads the APK of newest and hands it to Android's installer; on tells how it goes: 'progress' (the percent as
  * text, "-1" unknown), 'installing' (the installer's confirmation is open), 'failed' (and why) */
-function install(newest: Newest, on: (state: string, text: string) => void): void {
+function install(url: string, on: (state: string, text: string) => void): void {
     var shell = android();
     var w = window as unknown as { meetubeUpdate?: (state: string, text: string) => void };
     w.meetubeUpdate = on;
     if (shell && shell.update) {
-        shell.update(newest.url);
+        shell.update(url);
     } else {
         on('failed', '');
     }
@@ -132,8 +164,10 @@ function install(newest: Newest, on: (state: string, text: string) => void): voi
 
 var working = false;
 
-/** About › Update: looks for a newer version and, if there is one, takes it (said: tells the viewer how it goes) */
-export function updateNow(said: (text: string) => void): void {
+/** About › Update: looks for a newer version and, if there is one, takes it (said: tells the viewer how it goes). kind:
+ * the build to take (KINDS; default: the one that runs); the other build is taken at the newest version even where
+ * that is this one, and installs over it */
+export function updateNow(said: (text: string) => void, kind?: string): void {
     if (working) {
         return;
     }
@@ -145,14 +179,21 @@ export function updateNow(said: (text: string) => void): void {
             said(tr('Could not reach the list of versions'));
             return;
         }
-        if (!isNewer(newest.version, appVersion())) {
+        var other = !!kind && kind !== appKind();
+        if (!other && !isNewer(newest.version, appVersion())) {
             working = false;
             said(tr('MeeTube TV {1} is the newest version', appVersion()));
             return;
         }
+        var url = newest.kinds[kind || appKind()];
+        if (!url) {
+            working = false;
+            said(tr('Version {1} has no download of that kind yet', newest.version));
+            return;
+        }
         said(tr('Downloading version {1}', newest.version));
         var told = 0;
-        install(newest, function (state, text) {
+        install(url, function (state, text) {
             if (state === 'progress') {
                 // (every fifth of it)
                 var step = Math.floor(+text / 20);

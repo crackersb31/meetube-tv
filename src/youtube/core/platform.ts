@@ -23,6 +23,9 @@ export interface AndroidShell {
      * (api/update.ts) */
     abi?(): string;
     update?(url: string): void;
+    /** Which build this is: "standard", or "with_legacy" (Legacy mode inside: every shell before it). Missing in
+     * shells built before it */
+    kind?(): string;
     /** The accounts MeeTube TV 1.x left in this app's files, as it wrote them ('' none): api/oldapp.ts */
     oldAccounts?(): string;
     /** MeeTube TV 1.x's sidebar as it wrote it, every profile's joined by %FILE% ('' none): api/oldapp.ts */

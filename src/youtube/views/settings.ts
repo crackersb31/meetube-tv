@@ -45,7 +45,7 @@ import { CAPTION_SIZES, Choice, CLOCK_STYLES, Choices, ChoiceSetting, HIGHEST, H
 import { keyName, shortcutOf, shortcuts } from '../api/shortcuts.js';
 import { PARTS } from '../api/sponsorblock.js';
 import { codecPlays, codecUntried, hdrBlocked, hdrState, routeState, smallScreen, soundName, soundPlays, SOUNDS } from '../api/streams.js';
-import { appVersion, checkAgain, hasVersionCheck, newerVersion, updateNow } from '../api/update.js';
+import { appKind, appVersion, checkAgain, hasVersionCheck, legacyFits, newerVersion, STANDARD, updateNow, WITH_LEGACY } from '../api/update.js';
 import { account } from '../api/youtube.js';
 import { apply, askToClear } from '../ui/account.js';
 import { choiceButton, choiceTile } from '../ui/choice-button.js';
@@ -1008,14 +1008,22 @@ function versionCheck(): Setting {
 }
 
 /** About › Update: looks for a newer version and installs it over this one (api/update.ts updateNow, the shell's Updater);
- * how it goes is told by toasts, Android asks to confirm the installation */
+ * how it goes is told by toasts, Android asks to confirm the installation. The other build is the second choice: with
+ * Legacy mode (on ARM alone, where it runs) or without it (issue #38) */
 function updateSetting(): Setting {
     return pick(tr('Update'), tr('Gets the newest version of the app and installs it over this one; your sign-in and settings stay'),
         logoFile(LOGOS[0]), function () {
             var newer = newerVersion();
-            return [{ value: 0, name: newer ? tr('Update to version {1}', newer) : tr('Check for updates'), note: newer ? '' : tr('this is version {1}', appVersion()) }];
-        }, function () { return -1; }, function () {
-            updateNow(function (text) { toast(text, 'info'); });
+            var standard = appKind() === STANDARD;
+            var list = [{ value: 0, name: newer ? tr('Update to version {1}', newer) : tr('Check for updates'),
+                note: (newer ? '' : tr('this is version {1}', appVersion()) + ', ') + (standard ? tr('without Legacy mode') : tr('with Legacy mode')) }];
+            if (!standard || legacyFits()) {
+                list.push({ value: 1, name: standard ? tr('Get Legacy mode') : tr('Remove Legacy mode'),
+                    note: standard ? tr('the app with the 1.x app inside, a bigger download') : tr('the smaller app, without the 1.x app inside') });
+            }
+            return list;
+        }, function () { return -1; }, function (way) {
+            updateNow(function (text) { toast(text, 'info'); }, way === 1 ? (appKind() === STANDARD ? WITH_LEGACY : STANDARD) : undefined);
         });
 }
 

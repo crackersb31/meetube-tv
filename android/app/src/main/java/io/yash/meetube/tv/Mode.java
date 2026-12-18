@@ -48,13 +48,14 @@ final class Mode {
     private Mode() {
     }
 
-    /** Legacy mode's player needs a library built for ARM alone */
+    /** Only the with_legacy build has legacy mode, and its player needs a library built for ARM alone */
     static boolean offered() {
-        return Build.SUPPORTED_ABIS[0].startsWith("arm");
+        return BuildConfig.LEGACY && Build.SUPPORTED_ABIS[0].startsWith("arm");
     }
 
+    /** On (the standard build installed over legacy mode: never, normal mode starts) */
     static boolean legacy(Context c) {
-        return new File(c.getFilesDir(), ON).exists();
+        return BuildConfig.LEGACY && new File(c.getFilesDir(), ON).exists();
     }
 
     /** To legacy mode: its first screen, and this activity gone with its web view and (end) its process */
