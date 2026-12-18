@@ -27,6 +27,9 @@ export interface AndroidShell {
     oldAccounts?(): string;
     /** MeeTube TV 1.x's sidebar as it wrote it, every profile's joined by %FILE% ('' none): api/oldapp.ts */
     oldSidebar?(): string;
+    /** The shell's media networks passed over and its connections kept, let go: as a start of the app has them
+     * (own-player.ts runAnew). Missing in shells built before it */
+    netAnew?(): void;
     /** Keep the screen on (no screensaver) while true */
     keepScreenOn(on: boolean): void;
     /** Starts Android's speech recognition; what was said goes to

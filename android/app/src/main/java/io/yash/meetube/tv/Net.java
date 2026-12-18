@@ -248,6 +248,15 @@ final class Net {
         }
     }
 
+    /** As a start of the app has it (the page asks, YouTube failing a video on a line that answers: issue #37): no
+     * network passed over, no idle connection kept (one in use ends with its request) */
+    static void anew() {
+        synchronized (Net.class) {
+            FAILURES.clear();
+        }
+        CLIENT.connectionPool().evictAll();
+    }
+
     /** A network u names in mn: its name and its place there (the host's number, from 1) */
     private static final class Network {
         final String name;

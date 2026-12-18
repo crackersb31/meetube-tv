@@ -1605,6 +1605,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void netAnew() {
+            Net.anew();
+        }
+
+        @JavascriptInterface
         public void keepScreenOn(boolean on) {
             runOnUiThread(() -> web.setKeepScreenOn(on));
         }

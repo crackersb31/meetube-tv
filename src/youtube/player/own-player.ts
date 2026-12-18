@@ -42,7 +42,8 @@ import { captionsFor, channelCaptions, chooseCaptions } from '../api/channel-cap
 import { ownSubtitles } from '../api/languages.js';
 import { chooseSpeed, keepsSpeeds, keptAs, keptSpeed, nearestSpeed, nextQuarter, readKeptSpeeds, speedName, SPEEDS, storeSpeeds } from '../api/speeds.js';
 import { keyName, PLAYER, shortcutAt, wakeKey } from '../api/shortcuts.js';
-import { holdScript, keepsScript } from '../api/player-script.js';
+import { forgetScript, holdScript, keepsScript } from '../api/player-script.js';
+import { restartPage } from '../api/youtube.js';
 import { Replays, replays } from '../api/replays.js';
 import { Segment, segmentAt, segmentName, segments, skippedText } from '../api/sponsorblock.js';
 import { WatchReport } from '../api/stats.js';
@@ -98,6 +99,11 @@ import { noticeChip, setNotice, SoundNow, WatchPage } from './watch-page.js';
 /** How long a prepared start (startOf) waits for SponsorBlock's segments, and a start once its streams are in (they
  * are asked at once together, so they are usually in by then) */
 var SEGMENTS_WAIT_MS = 1000;
+/** YouTube failing a video this long on a line that answers (ms; its tries anew 3, 5 and 10 s apart): the run's own
+ * state for YouTube is made anew (runAnew), at most once in ANEW_AGAIN_MS */
+var ANEW_MS = 20000;
+var ANEW_AGAIN_MS = 10 * 60 * 1000;
+var anewAt = 0;
 var START_SEGMENTS_MS = 300;
 /** aim's wait for a jump that waits for OK (Jump on OK: okWait) */
 var ON_OK = -2;
@@ -4455,6 +4461,10 @@ export class OwnPlayer {
             problem(tried ? 'info' : 'warn', 'player', (want ? want.id + ': ' : '') + why + ': ' + STEPS[step], 'why ' + why + ' · step ' + step + ' · line ' + lineText(line) + ' · ' + this.standing());
         }
         took(tries, step, due, now);
+        // (YouTube failing the video a while on a line that answers: what only a start of the app made anew is, issue #37)
+        if (tries.youtubeAt && now - tries.youtubeAt >= ANEW_MS) {
+            runAnew(why);
+        }
         // The method that played, asked anew (SABR: with the token of a reload its server asked for)
         var played = want && s ? by(want.id, byAccount(s), s.sabr && s.sabr.reloadToken || '', !!s.ios) : undefined;
         if (step === 'renewInPlace') {
@@ -7977,6 +7987,24 @@ export function formatMore(f: Format): string {
 }
 
 /** YouTube's reason for refusing video id (e), as its player says it in the app's language, else as the request had it */
+/** What a start of the app makes anew, where YouTube keeps failing a video on a line that answers (why): the hidden
+ * youtube.com page and its client details, the player script, and the shell's networks passed over and connections
+ * kept (Net.anew). Issue #37: the picture stood under "YouTube is not answering properly" until the app was restarted */
+function runAnew(why: string): void {
+    var now = Date.now();
+    if (anewAt && now - anewAt < ANEW_AGAIN_MS) {
+        return;
+    }
+    anewAt = now;
+    note('anew', why + ': YouTube keeps failing on a line that answers: its page, script and connections made anew');
+    restartPage();
+    forgetScript();
+    var shell = android();
+    if (shell && shell.netAnew) {
+        shell.netAnew();
+    }
+}
+
 function saidReason(id: string, e: NoStreams): Promise<string> {
     return reasonInLanguage(id, e).then(function (said) {
         return said || e.first || e.reason || '';
