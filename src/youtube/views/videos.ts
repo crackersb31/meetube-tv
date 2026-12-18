@@ -417,6 +417,10 @@ export interface FeedOptions {
     barHides?: boolean;
     /** The search bar took the focus (true) or left it (Auto-hide: the clock shows with it, main.ts) */
     onBar?: (focused: boolean) => void;
+    /** With barHides: the bar down in sight on the first row too, up out of it as the focus goes past it, as Legacy mode
+     * does (Auto-hide's Search bar and clock not chosen); onScrolled told whether it is up (the clock goes with it) */
+    barScrolls?: boolean;
+    onScrolled?: (up: boolean) => void;
     /** One of the buttons of YouTube's message shown instead of rows (Rows.nudge): called on OK */
     onNudge?: (command: any, view: FeedView) => void;
     /** A page over a section (History, a playlist, a channel's sub page), as in YouTube's TV app: no rail, a round back
@@ -619,6 +623,7 @@ export class FeedView implements View {
         setShown(this.el, false);
         // (before the stack, whose reach it sets: rowsTop; only with the bar there is to hide)
         this.barHides = !!opts.barHides && !!opts.onSearch;
+        this.barRides = this.barHides && !!opts.barScrolls;
         this.stack = this.newStack(false);
         this.heading = h('div', 'by-heading');
         this.headingText = h('span', 'by-heading-text');
@@ -676,6 +681,9 @@ export class FeedView implements View {
      * focus as last told (opts.onBar) */
     private barTop: HTMLElement | null = null;
     private barHides = false;
+    /** The bar down on the first row too (opts.barScrolls), and whether onScrolled was last told it is up */
+    private barRides = false;
+    private scrolledUp = false;
     private barDown = false;
     private barFocused = false;
 
@@ -800,6 +808,7 @@ export class FeedView implements View {
         if (this.opts.onBar) {
             this.toldBar(false);
         }
+        this.toldScrolled(false);
         standsBy(this.el, false);
         setShown(this.el, false);
         this.stack.setShown(false);
@@ -984,6 +993,20 @@ export class FeedView implements View {
                 this.toldBar(focused && this.at === 'bar');
             }
         }
+    }
+
+    /** Tells opts.onScrolled whether the riding bar is up out of sight (opts.barScrolls), where that changed */
+    private toldScrolled(up: boolean): void {
+        if (up !== this.scrolledUp && this.opts.onScrolled) {
+            this.scrolledUp = up;
+            this.opts.onScrolled(up);
+        }
+    }
+
+    /** Where the bar stands with the focus where it is: down with the focus on it, and where it rides (opts.barScrolls)
+     * on the first row and off the rows too */
+    private barWanted(): boolean {
+        return this.at === 'bar' || this.barRides && (this.at !== 'rows' || this.stack.index <= 0);
     }
 
     /** Tells opts.onBar whether the search bar has the focus, where that changed (Auto-hide: the clock shows with it) */
@@ -1434,7 +1457,7 @@ export class FeedView implements View {
         this.at = at;
         this.setFocused(this.focused);
         // (the search bar hidden: it comes down with the focus onto it and goes up as the focus leaves, the rows with it)
-        if (this.barHides && (at === 'bar') !== this.barDown) {
+        if (this.barHides && this.barWanted() !== this.barDown) {
             this.place();
         }
     }
@@ -2196,11 +2219,14 @@ export class FeedView implements View {
     /** With the search bar hidden (opts.barHides), it is down in sight with the focus on it, else up out of it: one
      * class on each of its parts where that changed (no style written at a key between rows) */
     private placeBar(): void {
-        var down = this.at === 'bar';
+        var down = this.barWanted();
         if (down !== this.barDown) {
             this.barDown = down;
             (this.bar as SearchBar).setDown(down);
             toggleClass(this.barTop as HTMLElement, 'by-strip--down', down);
+        }
+        if (this.barRides) {
+            this.toldScrolled(this.shown && !down);
         }
     }
 

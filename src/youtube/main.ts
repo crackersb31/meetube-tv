@@ -388,12 +388,24 @@ function feedOptions(id: string, opts?: FeedOptions): FeedOptions {
         o.pad = sidePad();
         o.sideHidden = true;
     }
-    // (Home's and the topic screens' search bar up out of sight but with the focus on it, the clock shown with it)
-    if (topHidden() && o.onSearch) {
+    // (Home's and the topic screens' search bar up out of sight but with the focus on it, the clock shown with it;
+    // Auto-hide's Search bar and clock not chosen: down on the first row too, up with the clock as the rows scroll on)
+    if (o.onSearch) {
         o.barHides = true;
-        o.onBar = clockWith;
+        if (topHidden()) {
+            o.onBar = clockWith;
+        } else {
+            o.barScrolls = true;
+            o.onScrolled = scrolled;
+        }
     }
     return o;
+}
+
+/** The rows of the screen in view scrolled past their first, its search bar up (FeedOptions.onScrolled): the clock goes
+ * up with it (themes/youtube.css by-app--scrolled) */
+function scrolled(up: boolean): void {
+    toggleClass(root, 'by-app--scrolled', up);
 }
 
 /** The search bar has the focus or not (FeedOptions.onBar): the clock shows with it (views/rail.ts clockWith) */
@@ -457,6 +469,10 @@ function showMargins(): void {
 function hideClasses(): void {
     toggleClass(root, 'by-app--hide-side', sideHidden());
     toggleClass(root, 'by-app--hide-top', topHidden());
+    toggleClass(root, 'by-app--scroll-top', !topHidden());
+    if (topHidden()) {
+        toggleClass(root, 'by-app--scrolled', false);
+    }
 }
 
 /** Auto-hide changed (setAutoHide true): the app's classes, and the clock with the menus alone (the bar that had the

@@ -49,12 +49,15 @@ html, body { background: #0f0f0f; }
    sight with the menus: the rail open, the search bar focused (views/rail.ts by-clock--menus); by itself where the
    rail is not (Search, a page over a section), as ever. Only transforms and opacity: drawn by the compositor alone */
 .by-app--hide-top .by-section .by-feed-top, .by-app--hide-top .by-section .by-search-mic, .by-app--hide-top .by-section .by-search-bar,
-.by-app--hide-top .by-section .by-search-pills {
+.by-app--hide-top .by-section .by-search-pills, .by-app--scroll-top .by-section .by-feed-top, .by-app--scroll-top .by-section .by-search-mic,
+.by-app--scroll-top .by-section .by-search-bar, .by-app--scroll-top .by-section .by-search-pills {
     -webkit-transform: translate3d(0, -104px, 0); -webkit-transition: -webkit-transform .25s cubic-bezier(.2, .7, .3, 1); }
-.by-app--hide-top .by-section .by-strip--down { -webkit-transform: translate3d(0, 0, 0); }
-.by-app--hide-top .by-clock { opacity: 0; -webkit-transform: translate3d(0, -48px, 0); -webkit-transition: opacity .2s ease, -webkit-transform .2s ease; }
+.by-app--hide-top .by-section .by-strip--down, .by-app--scroll-top .by-section .by-strip--down { -webkit-transform: translate3d(0, 0, 0); }
+.by-app--hide-top .by-clock, .by-app--scroll-top .by-clock { -webkit-transition: opacity .2s ease, -webkit-transform .2s ease; }
+.by-app--hide-top .by-clock, .by-app--scrolled .by-clock { opacity: 0; -webkit-transform: translate3d(0, -48px, 0); }
 .by-app--hide-top.by-app--rail .by-clock, .by-app--hide-top.by-app--search .by-clock, .by-app--hide-top.by-app--page .by-clock,
-.by-app--hide-top .by-clock--menus { opacity: 1; -webkit-transform: translate3d(0, 0, 0); }
+.by-app--hide-top .by-clock--menus, .by-app--scrolled.by-app--rail .by-clock,
+.by-app--scrolled.by-app--search .by-clock, .by-app--scrolled.by-app--page .by-clock { opacity: 1; -webkit-transform: translate3d(0, 0, 0); }
 .by-rail-logo { left: 16px; top: 30px; width: 72px; height: 60px; border-radius: 10px; }
 .by-rail-logo--focused { box-shadow: 0 0 0 4px #f1f1f1; }
 /* No logo chosen: its place is empty, an empty square while focused (it still opens the menu) */
