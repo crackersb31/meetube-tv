@@ -4252,7 +4252,7 @@ export class OwnPlayer {
         this.watchStart();
         // Drop data preloaded for another video
         dropAhead();
-        this.osd.setQuality(linesOf(video), video.fps, codecName(video.mime), this.way(), !!hdrOf(video.mime), formatMore(video));
+        this.osd.setQuality(linesOf(video), video.fps, codecName(video.mime), this.way(), !!hdrOf(video.mime), formatMore(video), this.soundTag());
         this.taggedHeight = 0;
         this.fit(video.width, video.height);
         // Android: the screen at a rate that shows each frame evenly, where the user lets apps switch it (before the
@@ -5351,7 +5351,7 @@ export class OwnPlayer {
             this.soundAt = Date.now();
         }
         this.holdsScript();
-        this.osd.setQuality(linesOf(video), video.fps, codecName(video.mime), this.way(), !!hdrOf(video.mime), formatMore(video));
+        this.osd.setQuality(linesOf(video), video.fps, codecName(video.mime), this.way(), !!hdrOf(video.mime), formatMore(video), this.soundTag());
         problem('info', 'player', want.id + ': went on by the account\'s streams in place at ' + timeOf(this.video).toFixed(2) + ' (' + why + ')',
             'buffered ' + ranges(bufferedOf(this.video)) + ' · video ' + held[0].itag + ' -> ' + video.itag + ' · audio ' + held[1].itag + ' -> ' +
             (now ? audio.itag + (sameFormat(audio, named) ? '' : ', then ' + soundCopy(named) + ' in place') :
@@ -6356,6 +6356,8 @@ export class OwnPlayer {
     private pickAudio(t: AudioTrack): void {
         var was = this.audioFormat();
         this.audioTrack = t;
+        // (the quality tag names the new sound at the next time update)
+        this.taggedHeight = 0;
         var f = audioOf(t);
         if (was && f.mime === was.mime && this.moving && this.engine && this.engine.switchAudio) {
             this.engine.switchAudio(f, AUDIO_SWITCH_S);
@@ -7105,7 +7107,13 @@ export class OwnPlayer {
         var f = this.format;
         var kind = f ? kindOf(f.mime) : '';
         var of = f && f.height === h ? f : this.streams ? this.streams.videos.filter(function (o) { return o.height === h && kindOf(o.mime) === kind; })[0] : null;
-        this.osd.setQuality(of ? linesOf(of) : h, of ? of.fps : 0, f ? codecName(f.mime) : '', this.way(), !!f && !!hdrOf(f.mime), of ? formatMore(of) : '');
+        this.osd.setQuality(of ? linesOf(of) : h, of ? of.fps : 0, f ? codecName(f.mime) : '', this.way(), !!f && !!hdrOf(f.mime), of ? formatMore(of) : '', this.soundTag());
+    }
+
+    /** The sound playing as the quality tag names it ("AAC", "Dolby Digital Plus 5.1"; '' none yet) */
+    private soundTag(): string {
+        var audio = this.audioFormat();
+        return audio ? soundName(soundOf(audio.mime, audio.channels || 2)) : '';
     }
 
     /** The video plays from the signed-in streams (SABR): said in the quality tag and Stats for nerds (a live
