@@ -4,8 +4,8 @@
 // while a picture runs; paused, or without video, it comes as usual. The TV keeps a
 // registration after its app has gone (a second one under the same name is refused), so each
 // start registers under a unique name and cancels it when the app closes. On Android nobody
-// asks: the app keeps the screen on while it is visible (Google TV's screensaver and sleep wait
-// minutes; hidden, the app's window has no say).
+// asks: the app keeps the screen on while it is visible and a picture runs (checked every few seconds);
+// paused, ended or on a page, the TV's own screensaver and sleep come as for any app.
 
 import { Bridge, lunaCall, LunaReply } from './luna.js';
 import { noteSaver } from './perf.js';
@@ -26,7 +26,7 @@ function call(method: string, params: object, reply: (message: string, data: Lun
 export function initScreenSaver(watching: () => boolean): void {
     var shell = android();
     if (shell) {
-        keepOnWhile(shell);
+        keepOnWhile(shell, watching);
         return;
     }
     subscription = call('registerScreenSaverRequest', { subscribe: true, clientName: CLIENT }, function (message: string, request: LunaReply) {
@@ -53,14 +53,19 @@ export function initScreenSaver(watching: () => boolean): void {
     });
 }
 
-/** The screen stays on all the while the app shows, not only while a picture runs: the TV never goes to sleep on an idle
- * page or a paused video (Settings › Screen off › Dim the screen dims it instead, ui/dim.ts), as the app before it */
-function keepOnWhile(shell: AndroidShell): void {
+/** The screen stays on while the app shows and a picture runs; otherwise Android's screensaver and sleep come as usual
+ * (Settings › Screen off › Dim the screen still dims a paused video or a page before that, ui/dim.ts) */
+function keepOnWhile(shell: AndroidShell, watching: () => boolean): void {
+    var was: boolean | null = null;
     var follow = function () {
-        var on = !document.hidden;
-        shell.keepScreenOn(on);
-        noteSaver('keep screen on: ' + on);
+        var on = !document.hidden && watching();
+        if (on !== was) {
+            was = on;
+            shell.keepScreenOn(on);
+            noteSaver('keep screen on: ' + on);
+        }
     };
     document.addEventListener('visibilitychange', follow);
+    setInterval(follow, 5000);
     follow();
 }
