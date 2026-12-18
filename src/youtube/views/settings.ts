@@ -1693,6 +1693,12 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                     { value: false, name: tr('Always'), note: tr('always there, also when the controls are hidden') },
                     { value: true, name: tr('With the controls'), note: tr('only while the player\'s controls show') }
                 ]),
+            // (a viewer's wish, issue #42: as SmartTube shows it; the player takes it at its next time)
+            pref(tr('End time under the clock'), tr('The time of day the video ends, at the speed it plays at, under the clock over a video'), 'clock.png',
+                'videoClockEnds', [
+                    { value: false, name: tr('Off'), note: '' },
+                    { value: true, name: tr('On'), note: tr('where Clock in videos is on') }
+                ]),
             // (a viewer's wish, 2026-12-09: the time still to play; the bar takes it at its next time)
             pref(tr('Time in the bar'), tr('What the time beside the progress bar in MeeTube\'s player shows, after where the video is'), 'clock.png',
                 'barTime', [

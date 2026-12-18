@@ -49,6 +49,11 @@
 .by-player--clock-left .by-video-clock, .by-player--clock-right .by-video-clock { display: block; }
 /* Shown only with the controls: a layer of its own, put away by by-standby with them as theirs is (nothing drawn anew) */
 .by-player--clock-bar .by-video-clock { will-change: transform; }
+/* The end time under it (own-player.ts showEnds), at its corner's edge: a pill of its own, the clock's styles differ in size */
+.by-video-ends { position: absolute; top: 100%; margin-top: 6px; padding: 3px 8px; border-radius: 8px; background: rgba(0, 0, 0, .6);
+                 color: #fff; font-size: 16px; line-height: 1.3; white-space: nowrap; }
+.by-player--clock-right .by-video-ends { right: 0; }
+.by-player--clock-left .by-video-ends { left: 0; }
 
 /* Toasts (ui/toast.ts), over everything (YouTube's TV app too): they fade in and out */
 .by-toast { position: absolute; z-index: 60; white-space: nowrap; visibility: hidden; opacity: 0;
@@ -593,7 +598,7 @@
 .by-shorts-item-text { -webkit-flex: 1; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .by-shorts-buttons { position: relative; white-space: nowrap; }
 .by-shorts-button { display: inline-block; position: relative; vertical-align: top; }
-.by-shorts-count { position: absolute; left: -24px; right: -24px; text-align: center; white-space: nowrap; visibility: hidden; }
+.by-shorts-count { position: absolute; left: -24px; right: -24px; text-align: center; white-space: nowrap; }
 .by-shorts-item--focused .by-shorts-count { visibility: inherit; }
 .by-shorts-about, .by-shorts-remix { position: absolute; left: 836px; width: 408px; }
 .by-shorts-fact { display: inline-block; width: 33%; vertical-align: top; text-align: center; }

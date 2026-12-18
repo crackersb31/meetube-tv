@@ -19,7 +19,7 @@
 // Shorts screen (shorts.ts, playShorts): upright in their box, the screen
 // taking the keys, each Short a start as any video's.
 
-import { afterFrame, Box, fitImg, h, layoutBox, LAYOUT_HEIGHT, LAYOUT_WIDTH, setPicture, setShown, toggleClass } from '../core/dom.js';
+import { afterFrame, Box, fitImg, h, layoutBox, LAYOUT_HEIGHT, LAYOUT_WIDTH, setPicture, setShown, setText, toggleClass } from '../core/dom.js';
 import { tr } from '../core/i18n.js';
 import { KEY, KEYS_GAP } from '../core/keys.js';
 import { dragsPointer, onPointerMove, takesPointer, Taken as Clicked } from '../core/pointer.js';
@@ -27,7 +27,7 @@ import { noteZap } from '../core/perf.js';
 import { android, oldEngine, preferFrameRate } from '../core/platform.js';
 import { load, save } from '../core/store.js';
 import { Clock } from '../ui/clock.js';
-import { PlayerOsd, timeText } from './osd.js';
+import { lengthText, PlayerOsd, timeText } from './osd.js';
 import { SubtitleView } from './subtitles.js';
 import { cannotPlayText, PROBLEM, skipEdge, toast, toastOff } from '../ui/toast.js';
 import { onScreen, screenIsOff, screenOff } from '../ui/screen-off.js';
@@ -839,6 +839,9 @@ export class OwnPlayer {
     /** The time of day over the video, at the top left or right as Settings › Clock in videos says (main.ts sets it
      * each minute), drawn in the screens' clock's style (ui/clock.ts) */
     private clock: Clock;
+    /** Its element, and under it the time of day the video ends (Settings › End time under the clock, issue #42) */
+    private clockEl: HTMLElement;
+    private ends: HTMLElement;
     /** The clock's last style and time of day (its minute of the day; -1: none told yet), and whether it shows in a
      * corner */
     private clockStyle = '';
@@ -964,7 +967,9 @@ export class OwnPlayer {
         var notices = this.el.appendChild(h('div', 'by-paid-row')) as HTMLElement;
         this.paidChip = notices.appendChild(noticeChip('paid')) as HTMLElement;
         this.aiChip = notices.appendChild(noticeChip('info')) as HTMLElement;
-        this.clock = new Clock(this.el.appendChild(h('div', 'by-video-clock')) as HTMLElement, 'by-video-clock');
+        this.clockEl = this.el.appendChild(h('div', 'by-video-clock')) as HTMLElement;
+        this.clock = new Clock(this.clockEl, 'by-video-clock');
+        this.ends = h('div', 'by-video-ends') as HTMLElement;
         this.stats = new StatsBox(this.el, this.video, function () {
             var audio = self.audioFormat();
             return {
@@ -1278,7 +1283,7 @@ export class OwnPlayer {
         this.clockStyle = style;
         this.clockAt = hours * 60 + minutes;
         if (this.clockOn && !this.clockAway || !android()) {
-            this.clock.draw(style, hours, minutes);
+            this.drawClock(style, hours, minutes);
         }
     }
 
@@ -5732,11 +5737,32 @@ export class OwnPlayer {
         }
     }
 
+    /** The clock drawn, and the end time under it told anew (a style drawn anew empties the clock's element: put back) */
+    private drawClock(style: string, hours: number, minutes: number): void {
+        this.clock.draw(style, hours, minutes);
+        if (this.ends.parentNode !== this.clockEl) {
+            this.clockEl.appendChild(this.ends);
+        }
+        this.showEnds();
+    }
+
+    /** The time of day the open video ends at the speed it plays at, under the clock (Settings › End time under the
+     * clock: off, or live, or no length known: none), as the bar's Ends at has it (osd.ts lengthText) */
+    private showEnds(): void {
+        var whole = this.format ? this.format.duration : 0;
+        var on = prefs().videoClockEnds && whole > 0 && this.ownTime() && !this.liveSpan();
+        if (on) {
+            var text = lengthText(this.position(), whole, 'ends', rateOf(this.video), Date.now());
+            setText(this.ends, text.charAt(0).toUpperCase() + text.slice(1));
+        }
+        setShown(this.ends, on);
+    }
+
     /** Android: the clock written as it comes into sight, at the minute it was last told (setClock writes none while it
      * is hidden or away); webOS has it written already */
     private drawKeptClock(): void {
         if (android() && this.clockAt >= 0) {
-            this.clock.draw(this.clockStyle, Math.floor(this.clockAt / 60), this.clockAt % 60);
+            this.drawClock(this.clockStyle, Math.floor(this.clockAt / 60), this.clockAt % 60);
         }
     }
 
@@ -6310,16 +6336,22 @@ export class OwnPlayer {
         });
     }
 
-    /** One line per height and frame rate (the first format of each) */
+    /** One line per height and frame rate, under it the codec and bitrate of the format pickQuality plays for it
+     * (issue #42: "1080p60 · VP9 · 4.2 Mbps") */
     private qualityLines(): PanelLine[] {
         var self = this;
         var lines: PanelLine[] = [];
         var seen: { [name: string]: boolean } = {};
-        menuFormats(this.streams ? this.streams.videos : [], this.format).forEach(function (f) {
+        var all = menuFormats(this.streams ? this.streams.videos : [], this.format);
+        all.forEach(function (f) {
             var name = qualityName(f);
             if (!seen[name]) {
                 seen[name] = true;
-                lines.push({ label: name, chosen: !!self.format && qualityName(self.format) === name, back: true, action: function () { self.pickQuality(name); } });
+                var picked = self.format && kindOf(f.mime) !== kindOf(self.format.mime) && all.filter(function (o) {
+                    return qualityName(o) === name && kindOf(o.mime) === kindOf(self.format!.mime);
+                })[0] || f;
+                lines.push({ label: name, under: formatLine(picked), chosen: !!self.format && qualityName(self.format) === name, back: true,
+                    action: function () { self.pickQuality(name); } });
             }
         });
         return lines.length ? lines : [{ label: tr('Not known yet'), plain: true }];
@@ -7156,6 +7188,9 @@ export class OwnPlayer {
         // at each time update while the bar shows)
         var time = timeText(at, whole, prefs().barTime, rateOf(this.video), Date.now());
         this.osd.setTime(name ? time + DOT + name : time, whole ? now / whole : 0);
+        if (this.clockOn && !this.clockAway) {
+            this.showEnds();
+        }
     }
 
     /** The bar's time told anew where no time update comes to tell it (a paused video's: its rate changed, its end as a
@@ -7978,6 +8013,14 @@ function effectLines(which: 'equalizer' | 'spatial'): PanelLine[] {
 function qualityName(f: Format): string {
     var more = formatMore(f);
     return linesOf(f) + 'p' + (f.fps > 30 ? f.fps : '') + (hdrOf(f.mime) ? ' HDR' : '') + (more ? ' ' + more : '');
+}
+
+/** A video format's codec and bitrate as the quality list shows them under its name: "VP9 · 4.2 Mbps", "H.264 · 879 kbps"
+ * (either alone where the other is not known) */
+function formatLine(f: Format): string {
+    var kbps = Math.round(f.bitrate / 1000);
+    var rate = !kbps ? '' : kbps >= 1000 ? (kbps / 1000).toFixed(1) + ' Mbps' : kbps + ' kbps';
+    return [codecName(f.mime), rate].filter(function (s) { return !!s; }).join(' · ');
 }
 
 /** What a video format is besides its size and range, as YouTube names it: its higher-bitrate copy for Premium
