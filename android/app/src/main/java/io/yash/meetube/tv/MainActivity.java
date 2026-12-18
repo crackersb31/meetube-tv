@@ -1456,7 +1456,11 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void exit() {
-            runOnUiThread(() -> moveTaskToBack(true));
+            // (the viewer's own leaving, like Home: onStop switches the home screen's logo now, #43)
+            runOnUiThread(() -> {
+                leaving = true;
+                moveTaskToBack(true);
+            });
         }
 
         /** MeeTube's own rows on the home screen made these (JSON, src/youtube/api/home-rows.ts), on the cards' own thread;

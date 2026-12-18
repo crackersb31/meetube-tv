@@ -36,6 +36,7 @@ import { Channel, channelAhead, isChannel, isShortsTab, keptChannel } from './ap
 import { localChannels, localLater, localLibrary } from './api/local-lists.js';
 import { dearrowFetch, dearrowOn, saveDearrow, Wanted } from './api/dearrow.js';
 import { allVideos, first, get, home, keepable, keptPage, listNext, OLD_MS, page, Page, pageAhead as fetchPageAhead, pagePicture, PageButton, PlaylistInfo, Rows, searchAhead as fetchSearchAhead, sized, SubChannel, subscriptions, tabAhead, tapAhead, text, thumbnail, toastOf, Video } from './api/feed.js';
+import { trending } from './api/charts.js';
 import { followPicture } from './ui/tint.js';
 import { freshGuideNames, guideNames } from './api/guide.js';
 import { forgetLooks, visited } from './api/looked.js';
@@ -146,6 +147,7 @@ var RAIL: RailItem[] = [
     { id: 'later', label: YOURS.later.label, icon: 'bookmark' },
     { id: 'playlists', label: YOURS.playlists.label, icon: 'playlist' },
     { id: 'gaming', label: BROWSE.gaming.label, icon: 'gaming', divider: true, later: true },
+    { id: 'trending', label: tr('Trending'), icon: 'trending' },
     { id: 'podcasts', label: BROWSE.podcasts.label, icon: 'podcasts' },
     { id: 'music', label: BROWSE.music.label, icon: 'music', later: true },
     { id: 'movies', label: BROWSE.movies.label, icon: 'movies' },
@@ -720,6 +722,8 @@ function section(id: string): Screen {
                 }) :
             id === 'library' ? new LibraryView(yourFeed(id, function () { return page({ browseId: browse.browseId }); }, false, function () { return Promise.resolve(shelved(localLibrary())); }),
                 feedTexts(tr('your library'), tr('Nothing in your library yet.')), openTile, feedOptions(id, { tiles: 'other' })) :
+            // YouTube's charts, as Trending is no more (api/charts.ts)
+            id === 'trending' ? feedSection(id, trending, tr('Trending'), tr('Nothing in {1} yet.', tr('Trending')), { tiles: 'topics' }) :
             YOURS[id] ? new FeedView(yourFeed(id, function () { return page({ browseId: YOURS[id].browseId }); }, false,
                 id === 'later' ? function () { return Promise.resolve(shelved(localLater())); } :
                     id === 'playlists' ? function () { return Promise.resolve(shelved(localLibrary())); } : undefined),
