@@ -9,6 +9,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**2.0.7**](#207) | 2026-12-18 | Two builds, a top bar that slides away, videos that load again |
 | [**2.0.6**](#206) | 2026-12-17 | Sound right after a seek, the theme kept, new videos on coming back |
 | [**2.0.5**](#205) | 2026-12-17 | Legacy mode: the 1.x app is back inside, one click away |
 | [**2.0.3**](#203) | 2026-12-17 | Playlists without signing in, live streams fixed, casting from the phone back |
@@ -21,6 +22,25 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | [**1.1.0**](#110) | 2026-11-13 | Videos open almost at once, glowing focus, AV1, lighter on memory |
 | [**1.0.0**](#100) | 2026-11-05 | First stable: in-app updates, Shorts player, faster starts |
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
+
+
+## 2.0.7
+
+> **Two builds, a top bar that slides away**<br>
+> 📅 2026-12-18 · closes #37, #38, #40, #41
+
+### New
+
+- Two builds of each version: **Standard**, small, for every TV, and **with_legacy**, with Legacy mode inside. Either one installs over the other and keeps your sign-in and settings.
+- Settings, About, Update asks which build you want, and on Standard the logo menu has Get Legacy mode.
+- The search bar, the categories and the clock slide away as you scroll down the rows, and come back on the first row. Scrolling is smoother with them out of the way.
+- The player's quality tag names the audio too: AAC, Opus, 5.1, Dolby Digital.
+
+### Fixed
+
+- Videos load again by themselves when YouTube keeps failing on a connection that works, no need to restart the app.
+- History and Liked videos show what you just watched or liked.
+- The screen can sleep again when no video is playing.
 
 
 ## 2.0.6

@@ -42,7 +42,7 @@ No Downloader? Open [aftv.news/1355347](http://aftv.news/1355347) in any browser
 
 Either one installs over the other and keeps your sign-in and settings. Settings, About, Update switches between them.
 
-Updates: MeeTube TV finds its new versions and installs them (Settings, About, Update). Already on 1.x? It updates to 2.0.6 by itself, and your account comes over without a new code.
+Updates: MeeTube TV finds its new versions and installs them (Settings, About, Update). Already on 1.x? It updates to 2.0.7 by itself, and your account comes over without a new code.
 
 ## New in 2.0.0
 
