@@ -48,11 +48,11 @@ import { prepareNames } from './api/languages.js';
 import { ownerIs, ownKey, prefs, setPref, Shortcut, ShortcutTarget } from './api/prefs.js';
 import { forgetRecentSearches } from './api/suggest.js';
 import { takeOldPins, takeOldSignIn } from './api/oldapp.js';
-import { appKind, checkAgain, checkVersion, hasVersionCheck, legacyFits, STANDARD, updateNow, WITH_LEGACY } from './api/update.js';
+import { appKind, checkAgain, checkVersion, hasVersionCheck, legacyFits, meetuneHere, meetuneNow, STANDARD, updateNow, WITH_LEGACY } from './api/update.js';
 import { bindable, passShortcutKeys, PLAYER, releaseKeys, runsOver, SCREENS, shortcutAt } from './api/shortcuts.js';
 import { forgetSaves, run, Subscribe, watchInfo } from './api/watch.js';
 import { forgetRows, keepRows, keptFor, keptRows } from './api/kept-rows.js';
-import { account, guestChosen, Identity, isBrand, lastAccount, NO_TOKEN, onAccountChange, useGuest, useIdentity } from './api/youtube.js';
+import { account, guestChosen, identities, Identity, identityKey, isBrand, lastAccount, NO_TOKEN, onAccountChange, useGuest, useIdentity } from './api/youtube.js';
 import { forgetHistorySettings } from './api/account-settings.js';
 import { aiDue, aiWhy, keepCount, setAiChannel, watchList } from './api/aislist.js';
 import { channelOf, FilterScreen, hidesChannels, manyChannels, toggleFilters, toggleShorts } from './api/filters.js';
@@ -67,7 +67,7 @@ import { TvApp } from './player/tv-app.js';
 import { apply, askToClear, flipSubscription } from './ui/account.js';
 import { Question } from './ui/question.js';
 import { PanelLine, SidePanel } from './ui/side-panel.js';
-import { applyTheme, hideKey, homeScreen, isTinting, onTinting, layBehindSoon, marginTried, screenTiles, lookOf, metrics, MINE, onTextSize, onTrying, plainLook, prepareSheets, setAutoHide,
+import { applyTheme, hideKey, homeScreen, isTinting, onTinting, layBehindSoon, marginTried, screenTiles, lookOf, meetuneLook, metrics, MINE, onTextSize, onTrying, plainLook, prepareSheets, setAutoHide,
     setSpaceKey, showHides, sideHidden, sidePad, sizesTrying, spaceKey, tilesTrying, topHidden, TOPICS, tryMargin, useWhoDark } from './ui/theme.js';
 import { TileScreen } from './ui/tile-sizes.js';
 import { shownStyle } from './ui/clock.js';
@@ -1967,12 +1967,50 @@ function logoEntries(): RailEntry[] {
         // (the standard build, issue #38: the build with it, downloaded and installed over this one)
         list.push({ label: tr('Get Legacy mode'), action: function () { leaveMenu(); updateNow(function (text) { toast(text, 'info'); }, WITH_LEGACY); } });
     }
+    // (MeeTune, downloaded only if the viewer asks for it here)
+    var tune = meetuneHere();
+    if (tune && tune.version) {
+        list.push({ label: 'MeeTune', action: openMeetune });
+    }
+    if (tune && (tune.newer || !tune.version)) {
+        list.push({ label: tune.newer ? tr('Update MeeTune') : tr('Get MeeTune'), action: function () {
+            leaveMenu();
+            meetuneNow(function (text) { toast(text, 'info'); }, function () {
+                // (the viewer went elsewhere while it came: not opened over that)
+                if (!document.hidden) {
+                    openMeetune();
+                }
+            });
+        } });
+    }
     // (Settings hidden from the sidebar: here, so it is always at hand)
     if (!menu.shows('settings')) {
         list.push({ label: tr('Settings'), action: function () { switchSection('settings'); leaveMenu(); } });
     }
     list.push({ label: tr('Restart app'), action: restartApp });
     return list;
+}
+
+/** MeeTune opened with the account in use (a guest: none): its Google account's refresh token, from the same TV client
+ * MeeTune's engine signs in with, and the channel if it is a brand account's */
+function openMeetune(): void {
+    saveKept();
+    identities().then(function (kept) {
+        var key = kept.current && identityKey(kept.current);
+        // (the list's one has the Google account's newest credentials; a guest is not in it)
+        var one = key ? kept.list.filter(function (i) { return identityKey(i) === key; })[0] : null;
+        var credentials = one && one.identityCredentials as { refreshToken?: string } | undefined;
+        android()!.openMeetune!(JSON.stringify({
+            token: credentials && credentials.refreshToken || '',
+            page: one && isBrand(one) ? one.effectiveObfuscatedGaiaId : '',
+            name: one && me ? me.name : '',
+            picture: one && me ? me.picture : '',
+            language: language(),
+            theme: meetuneLook(),
+            clock: prefs().clock12 ? '12' : '24',
+            dim: prefs().dimAfter + ',' + prefs().dimLevel
+        }));
+    });
 }
 
 /** The sidebar in edit mode (Settings › Screens › Edit sidebar, or the logo's menu: fromSettings false), the keys in

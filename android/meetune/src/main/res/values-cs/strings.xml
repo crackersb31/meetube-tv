@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_cancel">Zrušit</string>
+    <string name="action_close">Zavřít</string>
+    <string name="auth_email_signing_in">Přihlašování\u2026</string>
+    <string name="nav_search">Hledat</string>
+    <string name="plugin_test_btn">Test</string>
+    <string name="sentry_turn_off">Vypnout</string>
+    <string name="sentry_turn_on">Zapnout</string>
+    <string name="web_btn_remove">Odebrat</string>
+</resources>

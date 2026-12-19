@@ -1,7 +1,8 @@
-// Installs a newer MeeTube TV over the one running: the APK goes from the web straight into an install session of
+// Installs a newer MeeTube TV over the one running, or MeeTune (MeeTune.java) beside it: the APK goes from the web straight into an install session of
 // Android's package installer, which asks the viewer to confirm (and, the first time, to allow this app to install apps).
 // The page asks for it (Shell.update) and hears how it goes in window.meetubeUpdate(state, text): "progress" with the
-// percent ("-1": not known), "installing" once the confirmation is open, "failed" with the reason.
+// percent ("-1": not known), "installing" once the confirmation is open, "done" once it is installed (never heard of the
+// app itself, which Android ends for it), "failed" with the reason.
 package io.yash.meetube.tv;
 
 import android.app.PendingIntent;
@@ -48,7 +49,9 @@ final class Updater {
                     context.startActivity(confirm);
                     say.say("installing", "");
                 }
-            } else if (status != PackageInstaller.STATUS_SUCCESS) {
+            } else if (status == PackageInstaller.STATUS_SUCCESS) {
+                say.say("done", "");
+            } else {
                 String why = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
                 say.say("failed", why == null ? "" : why);
             }
@@ -72,15 +75,15 @@ final class Updater {
         }
     }
 
-    /** Downloads the APK at url into a new install session and commits it; one at a time */
-    void start(String url) {
+    /** Downloads the APK at url, of the app with this id, into a new install session and commits it; one at a time */
+    void start(String url, String id) {
         if (busy || !url.startsWith(FROM)) {
             return;
         }
         busy = true;
         new Thread(() -> {
             try {
-                download(url);
+                download(url, id);
             } catch (Exception e) {
                 say.say("failed", e.getMessage() == null ? e.toString() : e.getMessage());
             } finally {
@@ -89,10 +92,10 @@ final class Updater {
         }, "update").start();
     }
 
-    private void download(String url) throws Exception {
+    private void download(String url, String app) throws Exception {
         PackageInstaller installer = context.getPackageManager().getPackageInstaller();
         PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-        params.setAppPackageName(context.getPackageName());
+        params.setAppPackageName(app);
         int id = installer.createSession(params);
         PackageInstaller.Session session = installer.openSession(id);
         try {

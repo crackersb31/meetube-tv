@@ -8,7 +8,8 @@
 // Each version comes in two builds that install over each other (issue #38): standard, and with_legacy with Legacy mode
 // inside. An update keeps the build that runs unless the viewer picks the other (updateNow's kind). The list names
 // each build's APK (downloadUrl_standard, downloadUrl_with_legacy); its older keys, which the versions before 2.0.7 read
-// and which all had Legacy mode, name with_legacy's.
+// and which all had Legacy mode, name with_legacy's. It also names the newest MeeTune (meetuneVersion,
+// downloadUrl_meetune), which is installed beside the app if the viewer asks for it (meetuneNow).
 
 import { tr } from '../core/i18n.js';
 import { getJson } from '../core/http.js';
@@ -35,6 +36,8 @@ export interface Newest {
     changelog: string[];
     /** Each build's APK, by its kind (KINDS) */
     kinds: { [kind: string]: string };
+    /** The newest MeeTune and its APK ('' none) */
+    meetune: { version: string; url: string };
 }
 
 /** The builds: without Legacy mode, and with it */
@@ -55,17 +58,18 @@ export function legacyFits(): boolean {
 }
 
 /** What is kept: the date of the last answered check (UTC's), the newest version it named ('' none), the newer version
- * the viewer was last told of and the date of that notice */
+ * the viewer was last told of and the date of that notice; and the newest MeeTune it named */
 interface Kept {
     day: string;
     latest: string;
     told: string;
     toldDay: string;
+    meetune: string;
 }
 
 function kept(): Kept {
     var k = load<Kept>(KEY);
-    return { day: String(k && k.day || ''), latest: String(k && k.latest || ''), told: String(k && k.told || ''), toldDay: String(k && k.toldDay || '') };
+    return { day: String(k && k.day || ''), latest: String(k && k.latest || ''), told: String(k && k.told || ''), toldDay: String(k && k.toldDay || ''), meetune: String(k && k.meetune || '') };
 }
 
 /** The running app's version, as main.ts wrote it on the page */
@@ -119,7 +123,10 @@ export function newestIn(list: { [key: string]: unknown } | null, abi: string): 
     });
     // (a list from before the two builds: its APK has Legacy mode)
     kinds[WITH_LEGACY] = kinds[WITH_LEGACY] || url;
-    return { version: best, url: url, changelog: notes && notes.changelog instanceof Array ? notes.changelog.map(String) : [], kinds: kinds };
+    var tune = files && files['downloadUrl_meetune'];
+    var tuneVersion = String(files && files['meetuneVersion'] || '');
+    return { version: best, url: url, changelog: notes && notes.changelog instanceof Array ? notes.changelog.map(String) : [], kinds: kinds,
+        meetune: typeof tune === 'string' && VERSION.test(tuneVersion) ? { version: tuneVersion, url: tune } : { version: '', url: '' } };
 }
 
 /** The version that is out and newer than the running one ('' none known, or checking is off) */
@@ -141,6 +148,7 @@ function ask(): Promise<Newest | null> {
             var was = kept();
             was.day = utcDate(Date.now());
             was.latest = newest.version;
+            was.meetune = newest.meetune.version;
             save(KEY, was);
         }
         return newest;
@@ -149,13 +157,16 @@ function ask(): Promise<Newest | null> {
     });
 }
 
-/** Downloads the APK of newest and hands it to Android's installer; on tells how it goes: 'progress' (the percent as
- * text, "-1" unknown), 'installing' (the installer's confirmation is open), 'failed' (and why) */
-function install(url: string, on: (state: string, text: string) => void): void {
+/** Downloads the APK at url (MeeTune's with meetune, else the app's) and hands it to Android's installer; on tells how it
+ * goes: 'progress' (the percent as text, "-1" unknown), 'installing' (the installer's confirmation is open), 'done'
+ * (MeeTune alone: the app itself is ended for its update), 'failed' (and why) */
+function install(url: string, meetune: boolean, on: (state: string, text: string) => void): void {
     var shell = android();
     var w = window as unknown as { meetubeUpdate?: (state: string, text: string) => void };
     w.meetubeUpdate = on;
-    if (shell && shell.update) {
+    if (meetune && shell && shell.getMeetune) {
+        shell.getMeetune(url);
+    } else if (!meetune && shell && shell.update) {
         shell.update(url);
     } else {
         on('failed', '');
@@ -191,23 +202,55 @@ export function updateNow(said: (text: string) => void, kind?: string): void {
             said(tr('Version {1} has no download of that kind yet', newest.version));
             return;
         }
-        said(tr('Downloading version {1}', newest.version));
-        var told = 0;
-        install(url, function (state, text) {
-            if (state === 'progress') {
-                // (every fifth of it)
-                var step = Math.floor(+text / 20);
-                if (+text >= 0 && step > told) {
-                    told = step;
-                    said(tr('Downloading version {1}: {2}%', newest.version, step * 20));
-                }
-                return;
+        bring(newest.version, url, said);
+    });
+}
+
+/** The APK at url downloaded and installed, said: how it goes; installed: MeeTune's, and what follows it */
+function bring(version: string, url: string, said: (text: string) => void, installed?: () => void): void {
+    said(tr('Downloading version {1}', version));
+    var told = 0;
+    install(url, !!installed, function (state, text) {
+        if (state === 'progress') {
+            // (every fifth of it)
+            var step = Math.floor(+text / 20);
+            if (+text >= 0 && step > told) {
+                told = step;
+                said(tr('Downloading version {1}: {2}%', version, step * 20));
             }
-            working = false;
-            if (state === 'failed') {
-                said(tr('The update did not come: {1}', text || tr('the installer refused it')));
-            }
-        });
+            return;
+        }
+        working = false;
+        if (state === 'failed') {
+            said(tr('The update did not come: {1}', text || tr('the installer refused it')));
+        } else if (state === 'done' && installed) {
+            installed();
+        }
+    });
+}
+
+/** MeeTune on this TV: the version installed ('' none), and whether the list names a newer one; null: not for this
+ * device */
+export function meetuneHere(): { version: string; newer: boolean } | null {
+    var shell = android();
+    var version = shell && shell.meetune ? shell.meetune() : 'no';
+    return version === 'no' ? null : { version: version, newer: !!version && isNewer(kept().meetune, version) };
+}
+
+/** The newest MeeTune downloaded and installed, beside the app or over the one installed; installed: what follows */
+export function meetuneNow(said: (text: string) => void, installed: () => void): void {
+    if (working) {
+        return;
+    }
+    working = true;
+    said(tr('Looking for a new version'));
+    ask().then(function (newest) {
+        if (newest && newest.meetune.url) {
+            bring(newest.meetune.version, newest.meetune.url, said, installed);
+            return;
+        }
+        working = false;
+        said(newest ? tr('Version {1} has no download of that kind yet', newest.version) : tr('Could not reach the list of versions'));
     });
 }
 

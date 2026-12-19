@@ -1028,39 +1028,50 @@ function tileFillRules(color: string, follows: boolean): string {
  * topic of the screen shown a pale pill with dark words, the focused one white with a ring. The capsule, the clock
  * (themes/youtube.css) and the sidebar's logo share one middle line (y 60). The capsule starts at the screen's margin, --cap (104: the rail's
  * pad; bareRules sets the margin Settings › Screens › Auto-hide gives). It is the bar's, the microphone's and the pills'
- * parent that is marked (views/videos.ts SearchBar: by-search--capsule, by-search--voice) */
-function capsuleRules(): string {
+ * parent that is marked (views/videos.ts SearchBar: by-search--capsule, by-search--voice). In every look: on a light
+ * page its glass is a dark one's mirror, its words the page's text. The clock's pill is of the same glass */
+function capsuleRules(light: boolean, text: string): string {
+    var fill = light ? LIGHT_GLASS_FILL : GLASS_FILL;
+    var edge = light ? LIGHT_GLASS_EDGE : GLASS_EDGE;
+    var bare = 'background-color: rgba(0, 0, 0, 0); background-image: none; box-shadow: none; color: ' + text + '; }\n';
+    var lit = 'box-shadow: 0 0 0 3px ' + (light ? 'rgba(0, 0, 0, .25)' : 'rgba(255, 255, 255, .5)') + ', 0 6px 18px rgba(0, 0, 0, ' + (light ? '.2' : '.4') + '); -webkit-transform: scale(1.06); }\n';
     var cap = '.by-section.by-search--capsule ';
     var voice = '.by-section.by-search--capsule.by-search--voice ';
     var off = ':not([class*="--focused"])';
     var left = function (n: number): string {
         return 'left: calc(var(--cap, 104px) + ' + n + 'px); ';
     };
-    return cap + '.by-search-pills { left: var(--cap, 104px); top: 32px; height: 56px; padding: 6px 6px 6px 58px; -webkit-box-sizing: border-box; box-sizing: border-box; ' +
-            'border-radius: 28px; ' + GLASS_FILL + 'box-shadow: ' + GLASS_EDGE + '; }\n' +
+    return '.by-clock--date { ' + fill + 'box-shadow: ' + edge + '; }\n' +
+        cap + '.by-search-pills { left: var(--cap, 104px); top: 32px; height: 56px; padding: 6px 6px 6px 58px; -webkit-box-sizing: border-box; box-sizing: border-box; ' +
+            'border-radius: 28px; ' + fill + 'box-shadow: ' + edge + '; }\n' +
         voice + '.by-search-pills { padding-left: 102px; }\n' +
         cap + '.by-search-pill { height: 44px; line-height: 44px; margin-right: 4px; padding: 0 22px; vertical-align: top; font-size: 20px; ' +
             '-webkit-transition: -webkit-transform .12s ease-out; }\n' +
         cap + '.by-search-pill:last-child { margin-right: 0; }\n' +
-        cap + '.by-search-pill' + off + ' { background-color: rgba(0, 0, 0, 0); background-image: none; box-shadow: none; color: rgba(255, 255, 255, .92); }\n' +
-        cap + '.by-search-pill--on' + off + ' { background-color: #e3e8f1; color: #14171c; box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgba(0, 0, 0, .3); }\n' +
-        cap + '.by-search-pill--focused { box-shadow: 0 0 0 3px rgba(255, 255, 255, .5), 0 6px 18px rgba(0, 0, 0, .4); -webkit-transform: scale(1.06); }\n' +
+        cap + '.by-search-pill' + off + ' { ' + bare +
+        cap + '.by-search-pill--on' + off + ' { ' + (light ? 'background-color: #23272e; color: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, .2)' :
+            'background-color: #e3e8f1; color: #14171c; box-shadow: inset 0 1px 0 #fff, 0 2px 8px rgba(0, 0, 0, .3)') + '; }\n' +
+        cap + '.by-search-pill--focused { ' + lit +
         cap + '.by-search-bar { ' + left(6) + 'top: 38px; width: 44px; height: 44px; padding: 0; border-radius: 22px; z-index: 1; ' +
             '-webkit-transition: -webkit-transform .12s ease-out; }\n' +
         voice + '.by-search-bar { ' + left(50) + '}\n' +
         cap + '.by-search-bar span { display: none; }\n' +
         cap + '.by-search-glyph { display: block; }\n' +
-        cap + '.by-search-bar' + off + ' { background-color: rgba(0, 0, 0, 0); background-image: none; box-shadow: none; color: rgba(255, 255, 255, .92); }\n' +
-        cap + '.by-search-bar--focused { box-shadow: 0 0 0 3px rgba(255, 255, 255, .5), 0 6px 18px rgba(0, 0, 0, .4); -webkit-transform: scale(1.06); }\n' +
+        cap + '.by-search-bar' + off + ' { ' + bare +
+        cap + '.by-search-bar--focused { ' + lit +
         cap + '.by-search-mic { display: none; ' + left(6) + 'top: 38px; padding: 10px; z-index: 1; -webkit-transition: -webkit-transform .12s ease-out; }\n' +
         voice + '.by-search-mic { display: block; }\n' +
-        cap + '.by-search-mic' + off + ' { background-color: rgba(0, 0, 0, 0); background-image: none; box-shadow: none; color: rgba(255, 255, 255, .92); }\n' +
-        cap + '.by-search-mic--focused { box-shadow: 0 0 0 3px rgba(255, 255, 255, .5), 0 6px 18px rgba(0, 0, 0, .4); -webkit-transform: scale(1.06); }\n';
+        cap + '.by-search-mic' + off + ' { ' + bare +
+        cap + '.by-search-mic--focused { ' + lit;
 }
 
 /** The glass of the MeeTube look's pills, as the fill and the edge of one (glassRules, capsuleRules) */
 var GLASS_FILL = 'background-color: rgba(255, 255, 255, .06); background-image: -webkit-linear-gradient(top, rgba(255, 255, 255, .26) 0, rgba(255, 255, 255, .06) 50%, rgba(255, 255, 255, .14) 100%); ';
 var GLASS_EDGE = 'inset 0 0 0 1px rgba(255, 255, 255, .28), inset 0 1px 0 rgba(255, 255, 255, .5), 0 6px 18px rgba(0, 0, 0, .28)';
+
+/** The same glass on a light page (capsuleRules) */
+var LIGHT_GLASS_FILL = 'background-color: rgba(0, 0, 0, .05); background-image: -webkit-linear-gradient(top, rgba(255, 255, 255, .7) 0, rgba(255, 255, 255, .2) 50%, rgba(255, 255, 255, .45) 100%); ';
+var LIGHT_GLASS_EDGE = 'inset 0 0 0 1px rgba(0, 0, 0, .12), inset 0 1px 0 rgba(255, 255, 255, .8), 0 4px 14px rgba(0, 0, 0, .1)';
 
 /** The MeeTube look's pills (the topic pills, the search bar and its microphone, the tabs) as glass: a see-through white
  * fill lit from above, a fine light line round the edge, a bright line along the top and a soft shadow under. No blur
@@ -1074,9 +1085,20 @@ function glassRules(): string {
         return n + on;
     }).join(',\n') + ' { ' + fill + 'box-shadow: ' + edge + '; }\n' +
         '.by-search-pill--on' + on + ' { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .85), ' + edge.slice(edge.indexOf('inset 0 1px')) + '; }\n' +
-        '.by-tab--chosen' + on + ' { background-color: rgba(255, 255, 255, .2); }\n' +
-        '.by-clock--date { ' + fill + 'box-shadow: ' + edge + '; }\n' + capsuleRules();
+        '.by-tab--chosen' + on + ' { background-color: rgba(255, 255, 255, .2); }\n';
 }
+
+/** The ring in Google's colours round the sidebar's logo (its :after), but its corners */
+var LOGO_RING = "content: ''; position: absolute; left: -4px; top: -4px; right: -4px; bottom: -4px; padding: 4px; " +
+    'background: conic-gradient(#4285f4, #ea4335, #fbbc05, #34a853, #4285f4); ' +
+    '-webkit-mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000); -webkit-mask-composite: xor; ' +
+    'mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000); pointer-events: none; ';
+
+/** The ring turning for 2 seconds at OK on the logo, in every look, also with its menu open (views/rail.ts spin). A
+ * square logo's would stick out, so it stays */
+var SPIN_RULES = '.by-rail-logo--round[data-spin] { box-shadow: none; }\n' +
+    '.by-rail-logo--round[data-spin]:after { border-radius: 34px; ' + LOGO_RING +
+    '-webkit-animation: by-glow-turn 1s linear 2; animation: by-glow-turn 1s linear 2; }\n';
 
 /** The sidebar (the rail) in a colour of its own: its strip, open and closed, and its divider and focus dark or light
  * for that colour, whatever the page's (the highlight, if set, then draws its focus); its names and icons: sidebarText.
@@ -1121,10 +1143,7 @@ function sidebarRules(color: string, style: string, floats?: boolean, seeThrough
         // (the logo's ring in Google's colours instead of the focus colour, where the white one was: a 4 px band masked out
         // of a conic gradient, rounded as the logo)
         '.by-rail-logo--focused { box-shadow: none; }\n' +
-        ".by-rail-logo--focused:after { content: ''; position: absolute; left: -4px; top: -4px; right: -4px; bottom: -4px; padding: 4px; " +
-        'border-radius: 14px; background: conic-gradient(#4285f4, #ea4335, #fbbc05, #34a853, #4285f4); ' +
-        '-webkit-mask: linear-gradient(#000, #000) content-box, linear-gradient(#000, #000); -webkit-mask-composite: xor; ' +
-        'mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000); pointer-events: none; }\n' +
+        '.by-rail-logo--focused:after { border-radius: 14px; ' + LOGO_RING + '}\n' +
         '.by-rail-logo--round.by-rail-logo--focused:after { border-radius: 34px; }\n';
 }
 
@@ -1484,7 +1503,9 @@ export function applyLook(): void {
     setRules(2, (sideOwn ? sideColor + ' ' + sideStyle + (floats ? ' float' : '') + (floats && glassy ? ' glass' : '') : '') + (sideText ? ' text ' + sideText + ' ' + sideBack : ''), function () {
         return (sideOwn ? sidebarRules(sideColor, sideStyle, floats, floats && glassy) : '') + (sideText ? sidebarText(sideText, sideBack) : '');
     });
-    setRules(14, glassy ? 'glass' : '', glassRules);
+    setRules(14, (glassy ? 'glass ' : '') + (light ? 'light ' : '') + text, function () {
+        return (glassy ? glassRules() : '') + capsuleRules(light, text) + SPIN_RULES;
+    });
     setRules(3, focus ? focus + ' ' + color : '', function () { return highlightRules(focus, color); });
     // (the inputs, and the buttons: their own colour, else the inputs'; each its own style, on the sheet's grey where
     // only a style is chosen)
@@ -1859,6 +1880,14 @@ export function lookParts(own?: boolean): { [part: string]: string } {
         }
     });
     return parts;
+}
+
+/** The look MeeTune opens in, the nearest of its three to the one Home shows: 'light', 'meetube' (the page follows the
+ * picture focused) or 'dark' */
+export function meetuneLook(): string {
+    var home = prefs().homeLook;
+    var parts: { [part: string]: string | undefined } = home ? lookOf(home).parts : lookParts();
+    return isLight(parts.background || YOUTUBE_DARK) ? 'light' : parts.backgroundStyle === 'tint' ? 'meetube' : 'dark';
 }
 
 /** Sets every part of the look to parts' (Settings › Theme › Theme: a look chosen, Custom, a theme saved): those not

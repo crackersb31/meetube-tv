@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_back">Vissza</string>
+    <string name="action_cancel">Mégse</string>
+    <string name="action_close">Bezárás</string>
+    <string name="auth_email_signing_in">Bejelentkezés\u2026</string>
+    <string name="nav_search">Keresés</string>
+    <string name="plugin_test_btn">Tesztelés</string>
+    <string name="sentry_turn_off">Kikapcsolás</string>
+    <string name="sentry_turn_on">Bekapcsolás</string>
+    <string name="tracking_status_connected">Csatlakoztatva</string>
+    <string name="web_btn_remove">Eltávolítás</string>
+</resources>

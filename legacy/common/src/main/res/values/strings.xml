@@ -50,6 +50,8 @@
     <string name="title_video_presets">Video presets</string>
     <string name="settings_accounts">Accounts</string>
     <string name="normal_mode">Normal mode</string>
+    <string name="get_meetune">Get MeeTune</string>
+    <string name="update_meetune">Update MeeTune</string>
     <string name="settings_left_panel">Edit categories</string>
     <string name="settings_themes">Themes</string>
     <string name="settings_other">Other</string>

@@ -91,6 +91,7 @@ export class Rail implements KeyHandler {
     private logo: HTMLElement;
     /** The logo is the account's picture, drawn round */
     private logoRound = false;
+    private spinning = 0;
     /** No logo is drawn (Settings › Theme › Logo): its place is empty, an empty square while focused */
     private noLogo = false;
     private drop: HTMLElement;
@@ -463,6 +464,7 @@ export class Rail implements KeyHandler {
                 return true;
             case KEY.OK:
                 if (this.at < 0) {
+                    this.spin();
                     this.openDrop();
                 } else {
                     var again = this.stayed && this.at === this.selected && !this.editing ? this.items[this.at].id : '';
@@ -603,6 +605,7 @@ export class Rail implements KeyHandler {
                 } else {
                     this.dropIndex = -1;
                     if (entry.action) {
+                        this.spin();
                         entry.action();
                     }
                 }
@@ -618,6 +621,18 @@ export class Rail implements KeyHandler {
         }
         this.mark();
         return true;
+    }
+
+    /** The account picture's ring turning for 2 seconds (ui/theme.ts), for OK on it and for what its menu then does. An
+     * attribute: mark writes the classes anew */
+    private spin(): void {
+        var logo = this.logo;
+        logo.removeAttribute('data-spin');
+        // (read, so that a ring still turning starts over)
+        void logo.offsetWidth;
+        logo.setAttribute('data-spin', '');
+        clearTimeout(this.spinning);
+        this.spinning = window.setTimeout(function () { logo.removeAttribute('data-spin'); }, 2000);
     }
 
     private openDrop(): void {

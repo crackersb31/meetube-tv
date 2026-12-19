@@ -99,6 +99,9 @@ Type or say what you want, and the results line up in rows: the best matches fir
 <td><img src=".github/assets/meetube/tv_search.jpg" alt="Legacy mode: the 1.x app's search"></td>
 <td>
 
+### MeeTune
+Music with an app of its own: YouTube Music's home, your library and playlists, search, a full screen player with lyrics and a queue. It is optional and not part of the download: press the logo or your profile picture and pick Get MeeTune, right below Legacy mode. It uses the account you are signed in with in MeeTube TV, no second sign-in. For ARM TVs with Android 7 or newer. Only want music? MeeTuneTV_x.y.z.apk on the releases page is MeeTune as an app of its own, no MeeTube TV needed; you sign in there with a TV code.
+
 ### Legacy mode
 Miss the 1.x app? It is inside the With Legacy mode build, kept up to date (on Standard, the logo's menu has Get Legacy mode). Press the logo or your profile picture and pick Legacy mode, right below Edit sidebar. In Legacy mode, Normal mode in the account list brings you back. Each mode keeps its own settings and accounts.
 
@@ -185,6 +188,8 @@ A star on GitHub or sharing MeeTube TV with a friend helps just as much. Thank y
 ## Credits
 
 MeeTube TV uses [SponsorBlock](https://github.com/ajayyy/SponsorBlock), [DeArrow](https://github.com/ajayyy/DeArrow), [Return YouTube Dislike](https://returnyoutubedislike.com), [AiSList](https://github.com/Override92/AiSList)'s lists (CC BY-NC 4.0), AndroidX Media3 and OkHttp (Apache License 2.0), Thanks to [bolli-youtube](https://github.com/aktiwers/bolli-youtube), and the Roboto font (Apache License 2.0) with fonts under the SIL Open Font License 1.1.
+
+MeeTune is made from the music section of [Nuvio One](https://github.com/zoga2o3-ops/Nuvio-One), which builds on [BitChord](https://github.com/kushagrasinghx/BitChord) by Kushagra Singh (both GPL-3.0). Its font is Schibsted Grotesk (SIL Open Font License 1.1).
 
 
 

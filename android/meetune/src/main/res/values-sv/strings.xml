@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_cancel">Avbryt</string>
+    <string name="action_close">Stäng</string>
+    <string name="nav_search">Sök</string>
+    <string name="plugin_test_btn">Testa</string>
+    <string name="web_btn_remove">Ta bort</string>
+</resources>

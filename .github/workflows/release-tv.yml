@@ -12,6 +12,9 @@
 #   had Legacy mode, name the with_legacy APK. Until this run publishes the APK a TV that checks gets a failed
 #   download and simply tries again later. TVs on 1.1.0 or older read meetube_tv.json from branch tv of
 #   yashoncode/meetube: bump that copy too.
+# - MeeTune (android/meetune, an app of its own with its own version) is built and published with every release.
+#   meetube_tv.json's meetuneVersion and downloadUrl_meetune are what the logo's menu offers: bump them when MeeTune's
+#   version changes (they may stay on an older release's APK).
 # - Run it by hand (Actions > Release TV > Run workflow, on main): builds and keeps the APK as an artifact only.
 # Secrets: the phone's release key (SIGNING_KEY, the .jks in base64, KEY_STORE_PASSWORD, ALIAS, KEY_PASSWORD).
 # Every TV release must use the same key or installed TVs refuse the update.
@@ -77,7 +80,7 @@ jobs:
           npm run build
           cd android
           chmod +x gradlew
-          ./gradlew assembleStandardRelease assembleWithLegacyRelease
+          ./gradlew :app:assembleStandardRelease :app:assembleWithLegacyRelease :meetune:assembleAddonRelease :meetune:assembleStandaloneRelease
 
       - name: Collect APK
         id: meta
@@ -89,6 +92,13 @@ jobs:
           cp android/app/build/outputs/apk/withLegacy/release/app-withLegacy-release.apk "dist/MeeTubeTV_${version}_with_legacy.apk"
           # (standard under a name that never changes: releases/latest/download/MeeTubeTV.apk, the Downloader code's link)
           cp android/app/build/outputs/apk/standard/release/app-standard-release.apk dist/MeeTubeTV.apk
+          tune=$(sed -n 's/^val meetune = "\(.*\)"$/\1/p' android/meetune/build.gradle.kts)
+          cp android/meetune/build/outputs/apk/addon/release/meetune-addon-release.apk "dist/MeeTune_${tune}.apk"
+          # (MeeTune alone: its own app, io.yash.meetune.tv, signing in itself)
+          cp android/meetune/build/outputs/apk/standalone/release/meetune-standalone-release.apk "dist/MeeTuneTV_${tune}.apk"
+          # (and under a name that never changes: releases/latest/download/MeeTuneTV.apk, its own Downloader code's link)
+          cp android/meetune/build/outputs/apk/standalone/release/meetune-standalone-release.apk dist/MeeTuneTV.apk
+          echo "tune=$tune" >> "$GITHUB_OUTPUT"
           ls -l dist
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "code=$((major * 10000 + minor * 100 + patch))" >> "$GITHUB_OUTPUT"
@@ -108,6 +118,7 @@ jobs:
           TAG: ${{ github.ref_name }}
           VERSION: ${{ steps.meta.outputs.version }}
           CODE: ${{ steps.meta.outputs.code }}
+          TUNE: ${{ steps.meta.outputs.tune }}
         run: |
           tagged="${TAG#tv-v}"
           number="${tagged%%-*}"
@@ -134,8 +145,9 @@ jobs:
             echo "| :-- | :-- |"
             echo "| **Standard**: every Android TV and Google TV | [MeeTubeTV_${number}_standard.apk](${base}/MeeTubeTV_${number}_standard.apk) |"
             echo "| **With Legacy mode**: the 1.x app inside too (ARM TVs) | [MeeTubeTV_${number}_with_legacy.apk](${base}/MeeTubeTV_${number}_with_legacy.apk) |"
+            echo "| **MeeTune TV**: music only, its own app, no MeeTube needed | [MeeTuneTV_${TUNE}.apk](${base}/MeeTuneTV_${TUNE}.apk) |"
             echo
-            echo "Either installs over the other, your sign-in and settings kept. Settings › About › Update switches between them."
+            echo "Either MeeTube build installs over the other, your sign-in and settings kept. Settings › About › Update switches between them."
             echo
             cat changes.md
           } > notes.md

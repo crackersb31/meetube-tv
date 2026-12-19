@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_back">חזרה</string>
+    <string name="action_cancel">ביטול</string>
+    <string name="action_close">סגירה</string>
+    <string name="auth_email_signing_in">מתחבר…</string>
+    <string name="nav_search">חיפוש</string>
+    <string name="plugin_test_btn">בדיקה</string>
+    <string name="sentry_turn_off">כיבוי</string>
+    <string name="sentry_turn_on">הפעלה</string>
+    <string name="tracking_status_connected">מחובר</string>
+    <string name="web_btn_remove">הסרה</string>
+</resources>

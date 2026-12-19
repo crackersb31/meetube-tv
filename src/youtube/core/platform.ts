@@ -23,6 +23,12 @@ export interface AndroidShell {
      * (api/update.ts) */
     abi?(): string;
     update?(url: string): void;
+    /** MeeTune, YouTube Music as an app of its own (android/meetune): the version installed ('' none, 'no': this device
+     * cannot run it), its APK downloaded and installed as update does, and the way to it with the account in use (JSON:
+     * token, page, name, picture, language, theme, clock). Missing in shells built before it */
+    meetune?(): string;
+    getMeetune?(url: string): void;
+    openMeetune?(account: string): void;
     /** Which build this is: "standard", or "with_legacy" (Legacy mode inside: every shell before it). Missing in
      * shells built before it */
     kind?(): string;

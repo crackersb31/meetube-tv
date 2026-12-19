@@ -7,6 +7,9 @@ pluginManagement {
     }
     plugins {
         id("com.android.application") version "9.4.1"
+        // MeeTune's (../meetune); :app has no Kotlin
+        id("org.jetbrains.kotlin.plugin.compose") version "2.3.0"
+        id("org.jetbrains.kotlin.plugin.serialization") version "2.3.0"
     }
 }
 
@@ -21,4 +24,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "meetube"
-include(":app")
+include(":app", ":meetune")

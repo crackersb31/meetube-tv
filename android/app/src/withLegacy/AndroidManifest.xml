@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- MeeTune opened from Legacy mode (NormalMode.java there), in that mode's own process -->
+        <activity
+            android:name=".MeeTuneScreen"
+            android:process=":legacy"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape"
+            android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|smallestScreenSize|screenLayout|uiMode" />
+    </application>
+</manifest>

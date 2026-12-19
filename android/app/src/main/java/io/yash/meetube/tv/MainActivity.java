@@ -75,6 +75,8 @@ public class MainActivity extends Activity {
     private static final int MIC = 2;
     /** Both codes for Android's question on files (the settings' backup: files) */
     private static final int FILES = 3;
+    /** MeeTune opened (MeeTune.java); nothing comes back from it */
+    static final int MEETUNE = 4;
     /** Google TV's own voice input (else Android asks which app listens) */
     private static final String TV_VOICE = "com.google.android.katniss";
     /** The app's entries on the home screen, one for each logo, are named this and the logo's id (activity aliases
@@ -1376,7 +1378,24 @@ public class MainActivity extends Activity {
         /** Downloads the APK at url (one of the app's own releases) and hands it to Android's installer */
         @JavascriptInterface
         public void update(String url) {
-            updater.start(url);
+            updater.start(url, getPackageName());
+        }
+
+        /** MeeTune (MeeTune.java): the version installed ("" none, "no": this device cannot run it), its APK
+         * downloaded and installed as update does, and the way to it */
+        @JavascriptInterface
+        public String meetune() {
+            return MeeTune.fits() ? MeeTune.version(MainActivity.this) : "no";
+        }
+
+        @JavascriptInterface
+        public void getMeetune(String url) {
+            updater.start(url, MeeTune.ID);
+        }
+
+        @JavascriptInterface
+        public void openMeetune(String account) {
+            runOnUiThread(() -> MeeTune.open(MainActivity.this, account));
         }
 
         /** The settings in a file (src/core/platform.ts), for the page that has the copy's key alone */

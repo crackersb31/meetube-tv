@@ -180,7 +180,7 @@ export class SearchBar {
             return {};
         });
         if (pills) {
-            // (the MeeTube look draws the bar, as a magnifier, and the pills as one capsule: ui/theme.ts capsuleRules)
+            // (the bar, as a magnifier, and the pills are drawn as one capsule: ui/theme.ts capsuleRules)
             toggleClass(parent, 'by-search--capsule', true);
             toggleClass(parent, 'by-search--voice', listens());
             this.pillBox = parent.appendChild(h('div', 'by-search-pills')) as HTMLElement;

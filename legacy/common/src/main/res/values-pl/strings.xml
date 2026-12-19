@@ -769,6 +769,8 @@
     </plurals>
     <!-- MEETUBE -->
     <string name="normal_mode">Tryb normalny</string>
+    <string name="get_meetune">Pobierz MeeTune</string>
+    <string name="update_meetune">Zaktualizuj MeeTune</string>
     <string name="app_font">Czcionka</string>
     <string name="app_background">Tło</string>
     <string name="msg_restarting_to_apply">Ponowne uruchamianie, aby zastosować</string>

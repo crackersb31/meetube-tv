@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_cancel">Prekliči</string>
+    <string name="action_close">Zapri</string>
+    <string name="nav_search">Iskanje</string>
+    <string name="plugin_test_btn">Preizkusi</string>
+    <string name="web_btn_remove">Odstrani</string>
+</resources>

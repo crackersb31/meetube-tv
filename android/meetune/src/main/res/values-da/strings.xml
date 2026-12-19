@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_cancel">Annuller</string>
+    <string name="action_close">Luk</string>
+    <string name="nav_search">Søg</string>
+    <string name="plugin_test_btn">Test</string>
+    <string name="web_btn_remove">Fjern</string>
+</resources>

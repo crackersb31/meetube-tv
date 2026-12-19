@@ -52,6 +52,8 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.HOME" />
         </intent>
+        <!-- MeeTune (MeeTune.java): whether it is installed -->
+        <package android:name="io.yash.meetube.tv.meetune" />
     </queries>
 
     <!-- The app's own banner is the logo on its cards in Play Next (HomeCards; seen on Android 11's home screen, whose

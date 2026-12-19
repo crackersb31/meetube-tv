@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_cancel">Anulează</string>
+    <string name="nav_search">Căutare</string>
+    <string name="plugin_test_btn">Testează</string>
+</resources>
