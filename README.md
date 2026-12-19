@@ -42,6 +42,8 @@ No Downloader? Open [aftv.news/1355347](http://aftv.news/1355347) in any browser
 
 Either one installs over the other and keeps your sign-in and settings. Settings, About, Update switches between them.
 
+Only want music? Enter the code **2411970** in Downloader (or open [aftv.news/2411970](http://aftv.news/2411970)) for MeeTune TV, the music app on its own, no MeeTube TV needed (`MeeTuneTV_<version>.apk` on the releases page).
+
 Updates: MeeTube TV finds its new versions and installs them (Settings, About, Update). Already on 1.x? It updates to 2.0.7 by itself, and your account comes over without a new code.
 
 ## New in 2.0.0
@@ -100,7 +102,7 @@ Type or say what you want, and the results line up in rows: the best matches fir
 <td>
 
 ### MeeTune
-Music with an app of its own: YouTube Music's home, your library and playlists, search, a full screen player with lyrics and a queue. It is optional and not part of the download: press the logo or your profile picture and pick Get MeeTune, right below Legacy mode. It uses the account you are signed in with in MeeTube TV, no second sign-in. For ARM TVs with Android 7 or newer. Only want music? MeeTuneTV_x.y.z.apk on the releases page is MeeTune as an app of its own, no MeeTube TV needed; you sign in there with a TV code.
+Music with an app of its own: YouTube Music's home, your library and playlists, search, a full screen player with lyrics and a queue. It is optional and not part of the download: press the logo or your profile picture and pick Get MeeTune, right below Legacy mode. It uses the account you are signed in with in MeeTube TV, no second sign-in. For ARM TVs with Android 7 or newer. Only want music? MeeTune TV, Downloader code **2411970**, is MeeTune as an app of its own, no MeeTube TV needed; you sign in there with a TV code.
 
 ### Legacy mode
 Miss the 1.x app? It is inside the With Legacy mode build, kept up to date (on Standard, the logo's menu has Get Legacy mode). Press the logo or your profile picture and pick Legacy mode, right below Edit sidebar. In Legacy mode, Normal mode in the account list brings you back. Each mode keeps its own settings and accounts.

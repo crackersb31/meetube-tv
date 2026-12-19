@@ -145,7 +145,7 @@ jobs:
             echo "| :-- | :-- |"
             echo "| **Standard**: every Android TV and Google TV | [MeeTubeTV_${number}_standard.apk](${base}/MeeTubeTV_${number}_standard.apk) |"
             echo "| **With Legacy mode**: the 1.x app inside too (ARM TVs) | [MeeTubeTV_${number}_with_legacy.apk](${base}/MeeTubeTV_${number}_with_legacy.apk) |"
-            echo "| **MeeTune TV**: music only, its own app, no MeeTube needed | [MeeTuneTV_${TUNE}.apk](${base}/MeeTuneTV_${TUNE}.apk) |"
+            echo "| **MeeTune TV**: music only, its own app, no MeeTube needed | [MeeTuneTV_${TUNE}.apk](${base}/MeeTuneTV_${TUNE}.apk) (Downloader code 2411970) |"
             echo
             echo "Either MeeTube build installs over the other, your sign-in and settings kept. Settings › About › Update switches between them."
             echo
