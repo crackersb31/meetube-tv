@@ -138,6 +138,14 @@ var RETRY_MS = 20000;
 export var ROOM_ABOVE = 12;
 /** How far the focus ring reaches beyond the picture's box on each side (the theme's bd-ring-edge border) */
 var RING = 6;
+
+/** The ring pops onto the tile the focus comes to (themes/youtube.css by-pop), but not on YouTube's own page colours,
+ * where it stands still as on YouTube (theme.ts applyLook; #48) */
+var ringPops = true;
+
+export function setRingPops(on: boolean): void {
+    ringPops = on;
+}
 /** The focused tile's usual place in a row that slides: this many tiles from the margin */
 var USUAL = 1;
 
@@ -653,10 +661,11 @@ export class TileRow {
         this.placeRing();
         // (the ring pops onto the tile it came to: themes/youtube.css by-pop. The one ring moves from tile to tile, so its
         // animation starts again by its other name)
+        // (neither name where it does not pop: a ring shown again plays the animation its name holds)
         if (moved && this.ring) {
             this.popped = !this.popped;
-            toggleClass(this.ring, 'bd-ring--pop', this.popped);
-            toggleClass(this.ring, 'bd-ring--pop2', !this.popped);
+            toggleClass(this.ring, 'bd-ring--pop', ringPops && this.popped);
+            toggleClass(this.ring, 'bd-ring--pop2', ringPops && !this.popped);
         }
     }
 

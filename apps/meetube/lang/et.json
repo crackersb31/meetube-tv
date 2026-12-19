@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "minimängija nupp video juhtnuppudes",
   "Button and Back": "Nupp ja Tagasi",
   "Back in a playing video opens it too": "ka Tagasi mängivas videos avab selle",
-  "News": "Uudised"
+  "News": "Uudised",
+  "Info bar text": "Teaberiba tekst",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Kui läbipaistmatult on MeeTube pleieris video kohal näha kanal, vaatamised ja vanus ning aeg riba kõrval"
 }

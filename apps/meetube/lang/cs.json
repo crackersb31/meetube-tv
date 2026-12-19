@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "tlačítko mini přehrávače v ovládání videa",
   "Button and Back": "Tlačítko a Zpět",
   "Back in a playing video opens it too": "Zpět v přehrávaném videu ho otevře také",
-  "News": "Zprávy"
+  "News": "Zprávy",
+  "Info bar text": "Text informačního panelu",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Jak neprůhledně se v přehrávači MeeTube nad videem zobrazuje kanál, zhlédnutí a stáří videa a čas u ukazatele"
 }

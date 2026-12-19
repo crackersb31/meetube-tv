@@ -7,6 +7,7 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.MotionEvent
 import androidx.compose.foundation.layout.Box
 import com.nuvio.tv.music.MusicDim
 import androidx.activity.ComponentActivity
@@ -61,6 +62,17 @@ class MainActivity : ComponentActivity() {
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         MusicDim.press()
         return super.dispatchKeyEvent(event)
+    }
+
+    /** (a touch or a pointer counts as a press: on a phone or with a TV's air mouse no key is pressed; #50) */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        MusicDim.press()
+        return super.dispatchTouchEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(event: MotionEvent): Boolean {
+        MusicDim.press()
+        return super.dispatchGenericMotionEvent(event)
     }
 
     /** Takes what MeeTube TV says; false if it is not MeeTube TV */

@@ -231,6 +231,7 @@ html, body { background: #0f0f0f; }
 .bd-ring-edge { width: 100%; height: 100%; box-sizing: border-box; border: 6px solid #f1f1f1; border-radius: 18px; }
 .bd-ring--round .bd-ring-edge { border-radius: 999px; }
 /* The ring pops onto the tile the focus comes to: up to its own size, never past it (a row cuts what stands out of it).
+   Not on YouTube's own page colours, where it stands still as on YouTube (ui/tile-row.ts ringPops, #48).
    The ring alone, and it, the rows and the page each a layer kept for good: a tile scaled with it took the row's layer
    apart and together again at every press, all its tiles painted anew (the TV, 2026-12-16: a third more drawing, 35
    frames lost in a walk of 16 presses against 29) */
@@ -1194,6 +1195,11 @@ html, body { background: #0f0f0f; }
 /* The time, with the segment's or chapter's name, on a line above the bar; the bar the full width */
 .by-player .osd-time-line { height: auto; margin-top: 12px; }
 .by-player .osd-time { display: block; width: auto; margin-bottom: 12px; white-space: nowrap; font-size: 19px; color: rgba(255, 255, 255, .85); }
+/* The small lines (the channel, views and age, the time, what comes next) as solid as Settings › Screens ›
+   Info bar text says (player/osd.ts --osd-text), with a shadow under them: YouTube's 60% white was lost over a bright
+   picture (a viewer's photo, 2026-12-19) */
+.by-player .osd-channel, .by-player .osd-meta, .by-player .osd-time, .by-player .osd-next { color: #fff; color: rgba(255, 255, 255, var(--osd-text, 1));
+    text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
 /* A light picture behind the bar (player/own-player.ts lightOsd): its fade darker from the title down; a picture not
    known (a live stream: no storyboard to read): a soft shadow under the text instead */
 .by-player .osd--light { background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, .6) 110px, rgba(0, 0, 0, .9)); }
@@ -1277,6 +1283,8 @@ html, body { background: #0f0f0f; }
 .by-watch-sound-line--focused .by-watch-sound-fill, .by-watch-sound-line--focused .by-watch-sound-knob { background: #0f0f0f; }
 .by-watch-button--on:after { content: ''; position: absolute; left: 13px; right: 13px; bottom: 8px; height: 3px; border-radius: 2px; background: #f00; }
 .by-watch-status { left: 64px; font-size: 18px; line-height: 26px; color: #aaa; }
+/* Info, Search and Home under the last related row, as on YouTube's TV app (watch-page.ts end; #47) */
+.by-watch-end { left: 64px; }
 
 /* The panel on the right (ui/side-panel.ts): grey, its lines in a column; a focused choice white, focused text lighter */
 .by-panel { width: 520px; background: #212121; box-shadow: -24px 0 48px rgba(0, 0, 0, .5); }

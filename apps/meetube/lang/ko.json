@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "동영상 컨트롤의 미니 플레이어 버튼",
   "Button and Back": "버튼과 뒤로",
   "Back in a playing video opens it too": "재생 중인 동영상에서 뒤로를 눌러도 열립니다",
-  "News": "뉴스"
+  "News": "뉴스",
+  "Info bar text": "정보 표시줄 텍스트",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube 플레이어에서 동영상 위의 채널, 조회수, 게시 시기와 표시줄 옆 시간의 불투명도"
 }

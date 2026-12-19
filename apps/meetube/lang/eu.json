@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "erreproduzigailu txikiaren botoia bideoaren kontroletan",
   "Button and Back": "Botoia eta Atzera",
   "Back in a playing video opens it too": "bideo bat erreproduzitzen ari denean Atzera-k ere irekitzen du",
-  "News": "Albisteak"
+  "News": "Albisteak",
+  "Info bar text": "Informazio-barraren testua",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Zenbaterainoko opakuak diren MeeTube-ren erreproduzigailuan bideoaren gaineko kanala, ikustaldiak eta adina, eta barraren ondoko denbora"
 }

@@ -1451,5 +1451,7 @@
   "Button": "按钮",
   "the Mini player button in the video's controls": "视频控件中的迷你播放器按钮",
   "Button and Back": "按钮和返回",
-  "Back in a playing video opens it too": "播放视频时按返回键也会打开"
+  "Back in a playing video opens it too": "播放视频时按返回键也会打开",
+  "Info bar text": "信息栏文字",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube 播放器中视频上方的频道、观看次数和发布时间，以及进度条旁时间的不透明度"
 }

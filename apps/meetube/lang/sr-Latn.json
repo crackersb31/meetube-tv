@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "dugme Mini plejer u kontrolama videa",
   "Button and Back": "Dugme i Nazad",
   "Back in a playing video opens it too": "Nazad u videu koji se reprodukuje ga takođe otvara",
-  "News": "Vesti"
+  "News": "Vesti",
+  "Info bar text": "Tekst informativne trake",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Koliko su neprozirni kanal, pregledi i starost iznad videa u MeeTube plejeru, kao i vreme pored trake"
 }

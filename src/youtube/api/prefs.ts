@@ -70,6 +70,8 @@
 // barTime: the time beside the player's bar for a video (Settings › Screens › Time in the bar, player/osd.ts timeText):
 // 'length' (where it is and its length), 'remaining' (and its time still to play, with a minus), 'left' (and how long
 // it plays on at its speed) or 'ends' (and the time of day it ends at that speed).
+// osdText: how solid the player's info bar's small lines are, in % white (Settings › Screens › Info bar text, player/osd.ts):
+// one of OSD_TEXTS.
 // homeContinue, homeNext, homeLater, homeNew: MeeTube's cards on the TV's home screen on Android (Settings › Screens ›
 // The TV's home screen, api/home-cards.ts), each kind on or off: videos left partway, the next video after one that
 // ended, Watch later's, new videos of the channels followed. homeRowSubs, homeRowHome, homeRowLater: MeeTube's own rows
@@ -222,6 +224,8 @@ export interface Prefs {
     dislikes: boolean;
     /** The time beside the player's bar for a video: one of BAR_TIMES (player/osd.ts timeText) */
     barTime: string;
+    /** How solid the player's info bar's small lines are, % white: one of OSD_TEXTS (player/osd.ts) */
+    osdText: number;
     /** Android: MeeTube's cards on the TV's home screen, each kind (api/home-cards.ts) */
     homeContinue: boolean;
     homeNext: boolean;
@@ -618,10 +622,12 @@ export var MARGINS = [8, 16, 24, 32, 40, 48];
 var BANNERS = ['video', 'cover', 'black'];
 /** barTime's choices, the first the default */
 var BAR_TIMES = ['length', 'remaining', 'left', 'ends'];
+/** osdText's choices */
+var OSD_TEXTS = [100, 85, 60];
 
 var DEFAULTS: Prefs = { skip: ['sponsor', 'selfpromo', 'interaction', 'intro', 'outro', 'music_offtopic'], skipAsk: true, theme: 'youtube', startPage: 'home', quality: 0, codec: 'auto', hdr: true, upscaled: true, protectedBest: false, sound: 'auto', preload: true, history: true, autoplay: true, autoplayWait: 10, stableVolume: false, voiceBoost: false, equalizer: -1, spatial: 0, pip: true, miniPlayer: 'button', backgroundAudio: false, homeLook: 'meetube', volume: 100, previews: 'sound', channelBanner: 'video', railOrder: [], railHidden: [], railPins: [], pillOrder: [], pillHidden: [], shortsAuto: '', autoHide: [], autoHideLeft: 16, autoHideTop: 16, captions: '', captionsPerChannel: false, speed: 1, speedPerChannel: false, speedPerVideo: false, audioLanguage: '', captionStyle: 'words', captionSize: 100, captionColour: '', captionBack: '', captionLanguages: [], startSign: 'channel', startPicture: 'tile', sabr: false, nativePlayer: true, pictures: 'sharpest', replays: true, relatedHidden: false, dislikes: true, liveChat: true, chatMode: 'over', chatPosition: 'right', chatHeight: 'tall', chatBottom: 'ticker', chatSide: 'right', chatPicture: 'fit', chatBox: null, chatSize: 'normal', chatBackground: 'bubbles', chatOpacity: 75, chatTimes: false, chatAvatars: false, chatFade: 0, danmakuSpeed: 'normal', danmakuArea: '50', danmakuAuthor: true, danmakuColor: 'white', danmakuShade: true,
     listLayout: 'stage', listPreview: 'sound', listAutoplay: true, listNumbers: 'charts', listDetails: true, listButtons: ['play', 'shuffle', 'repeat', 'save', 'shortcut'],
-    listCarryOn: true, listKeep: true, listNext: 0, listDown: 'row', listSide: 'over', clock: 'date', clock12: false, videoClock: 'off', videoClockBar: false, videoClockEnds: false, barTime: 'length', homeContinue: true, homeNext: true, homeLater: true, homeNew: true,
+    listCarryOn: true, listKeep: true, listNext: 0, listDown: 'row', listSide: 'over', clock: 'date', clock12: false, videoClock: 'off', videoClockBar: false, videoClockEnds: false, barTime: 'length', osdText: 100, homeContinue: true, homeNext: true, homeLater: true, homeNew: true,
     homeRowSubs: true, homeRowHome: false, homeRowLater: false, tvRows: [], chaptersPause: false, keyboard: 'app', searchGlow: true, songScreen: 'drift', songBackground: 'blur', songStill: true, shortsRing: 'fades', shortsGlow: true, jumpOn: 'press', jumpSeconds: 10, quickJumps: true, background: '#000000', sidebar: '#000000', highlight: '', text: '', sidebarText: '', sidebarFloat: 'on', tileFill: 'on', cardsFilled: false, inputs: '#1a1a1a', buttons: '#262626', icons: '', railIcons: '', customLook: null, savedLooks: [], font: '', textSizes: {}, backgroundStyle: 'tint', sidebarStyle: '', inputsStyle: '', buttonsStyle: '',
     progressBar: '', progressLoaded: '', signColour: '', signColour2: '', signColour3: '', playerPanels: '', whoLook: 'dark', subsLayout: '', tileSizes: '', subsRelevant: true, videoFit: '', logo: 'default', lookLogo: '', lookSign: '', homeIcon: 'default', homeName: '', homeColor: '', dearrow: '', aiList: '', aiMaybe: '', aiLabel: '', aiInSubs: false, aiChannels: [], aiNever: [],
     dearrowOptions: ['thumbnails', 'frames', 'tidy'], keyboardRecent: [], colourRecent: [], shortcuts: SHORTCUTS,
@@ -735,6 +741,9 @@ export function prefs(): Prefs {
     });
     if (BAR_TIMES.indexOf(stored.barTime as string) < 0) {
         delete stored.barTime;
+    }
+    if (OSD_TEXTS.indexOf(stored.osdText as number) < 0) {
+        delete stored.osdText;
     }
     // (a subtitle size not offered: the stylesheet's own; a volume not offered: the video's own; a speed: normal)
     if (CAPTION_SIZES.indexOf(stored.captionSize as number) < 0) {

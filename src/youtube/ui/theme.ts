@@ -21,7 +21,7 @@ import { RAIL_SETS } from './rail-icons.js';
 import { LOADING_SIGNS } from './signs.js';
 import { besideText, CHIPS_SMALLEST, DETAILS_SMALLEST, keptSizes, kindRules, LABELS_SMALLEST, largestOf, posterRules, sameSizes, sizeIn, SMALLEST, TEXT_KINDS,
     TextSizes, tileLines, tileSpace } from './text-sizes.js';
-import { TileLayout, TileShape } from './tile-row.js';
+import { setRingPops, TileLayout, TileShape } from './tile-row.js';
 import { growFactor, keptTiles, NORMAL_TILE, readTiles, sizeOf, textFactor, tileGap, TILE_SCREENS, TileScreen, tileShape, TileSizes, TileText } from './tile-sizes.js';
 
 export interface Metrics {
@@ -1045,7 +1045,9 @@ function capsuleRules(light: boolean, text: string): string {
         cap + '.by-search-pills { left: var(--cap, 104px); top: 32px; height: 56px; padding: 6px 6px 6px 58px; -webkit-box-sizing: border-box; box-sizing: border-box; ' +
             'border-radius: 28px; ' + fill + 'box-shadow: ' + edge + '; }\n' +
         voice + '.by-search-pills { padding-left: 102px; }\n' +
-        cap + '.by-search-pill { height: 44px; line-height: 44px; margin-right: 4px; padding: 0 22px; vertical-align: top; font-size: 20px; ' +
+        // (12 px apart: the focused one grows 6% and draws a 3 px ring, 6 to 9 px past its sides, so 4 px let it touch its
+        // neighbour; a viewer's photo, 2026-12-19)
+        cap + '.by-search-pill { height: 44px; line-height: 44px; margin-right: 12px; padding: 0 22px; vertical-align: top; font-size: 20px; ' +
             '-webkit-transition: -webkit-transform .12s ease-out; }\n' +
         cap + '.by-search-pill:last-child { margin-right: 0; }\n' +
         cap + '.by-search-pill' + off + ' { ' + bare +
@@ -1488,6 +1490,7 @@ export function applyLook(): void {
         sideText = '';
     }
     showLight(light);
+    setRingPops(!own);
     showTextSize();
     useFaces(font);
     keepStartFonts();

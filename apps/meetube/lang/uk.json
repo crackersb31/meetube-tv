@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "кнопка міні-плеєра в керуванні відео",
   "Button and Back": "Кнопка і «Назад»",
   "Back in a playing video opens it too": "«Назад» під час перегляду відео теж відкриває його",
-  "News": "Новини"
+  "News": "Новини",
+  "Info bar text": "Текст інформаційної панелі",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Наскільки непрозорі канал, перегляди й давність над відео в плеєрі MeeTube, а також час поруч зі шкалою"
 }

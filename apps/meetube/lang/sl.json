@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "gumb mini predvajalnika v kontrolnikih videa",
   "Button and Back": "Gumb in Nazaj",
   "Back in a playing video opens it too": "tudi Nazaj v predvajanem videu ga odpre",
-  "News": "Novice"
+  "News": "Novice",
+  "Info bar text": "Besedilo informacijske vrstice",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Kako prekrivni so kanal, ogledi in starost nad videoposnetkom v MeeTubejevem predvajalniku ter čas ob vrstici"
 }

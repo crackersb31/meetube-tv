@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "minidzinēja poga video vadīklās",
   "Button and Back": "Poga un Atpakaļ",
   "Back in a playing video opens it too": "arī Atpakaļ atskaņotā video to atver",
-  "News": "Ziņas"
+  "News": "Ziņas",
+  "Info bar text": "Informācijas joslas teksts",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Cik necaurspīdīgi MeeTube atskaņotājā virs videoklipa ir kanāls, skatījumi un vecums, kā arī laiks blakus joslai"
 }

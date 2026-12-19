@@ -884,6 +884,8 @@ export function menuParts(press: any): any {
 
 /** The window's width (px): the page's, or in the parse worker (which has none) the one its messages say */
 var windowWidth = 1920;
+/** The page's own, once read (screenWidth) */
+var pageWidth = 0;
 
 /** The parse worker is told the page's window width (api/off-thread.ts sends it with each reply) */
 export function setWindowWidth(width: number): void {
@@ -896,8 +898,17 @@ function tilePx(px?: number): number {
     return Math.round((px || 352) * Math.max(1, screenWidth() / 1280));
 }
 
+/** The window's width, read once and again after a resize: reading innerWidth lays the page out there and then, and this is
+ * asked for each tile as a row's pictures are set (a third of a press down Home on a slow box: #49) */
 function screenWidth(): number {
-    return typeof window !== 'undefined' ? window.innerWidth : windowWidth;
+    if (typeof window === 'undefined') {
+        return windowWidth;
+    }
+    if (!pageWidth) {
+        pageWidth = window.innerWidth;
+        window.addEventListener('resize', function () { pageWidth = window.innerWidth; });
+    }
+    return pageWidth;
 }
 
 /** A picture URL from YouTube's list of sizes: the smallest at least a tile (or fill px) wide, else the largest; '//'

@@ -1368,5 +1368,7 @@
   "How far one press of Left or Right jumps in a video": "Jusqu'où saute un appui sur Gauche ou Droite dans une vidéo",
   "as in YouTube's TV app": "comme dans l'app YouTube pour TV",
   "New playlist": "Nouvelle playlist",
-  "Saved to {1}": "Enregistré dans {1}"
+  "Saved to {1}": "Enregistré dans {1}",
+  "Info bar text": "Texte de la barre d'infos",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "L'opacité de la chaîne, des vues et de l'ancienneté sur une vidéo dans le lecteur de MeeTube, et du temps à côté de la barre"
 }

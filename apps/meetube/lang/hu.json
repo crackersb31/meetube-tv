@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "a minilejátszó gombja a videó vezérlőin",
   "Button and Back": "Gomb és Vissza",
   "Back in a playing video opens it too": "a Vissza egy lejátszott videóban is megnyitja",
-  "News": "Hírek"
+  "News": "Hírek",
+  "Info bar text": "Az információs sáv szövege",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Mennyire legyen átlátszatlan a csatorna, a megtekintések és a videó kora a videó fölött a MeeTube-lejátszóban, valamint az idő a sáv mellett"
 }

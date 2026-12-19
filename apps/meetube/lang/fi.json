@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "minisoittimen painike videon säätimissä",
   "Button and Back": "Painike ja Takaisin",
   "Back in a playing video opens it too": "myös Takaisin toistuvassa videossa avaa sen",
-  "News": "Uutiset"
+  "News": "Uutiset",
+  "Info bar text": "Tietopalkin teksti",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Kuinka peittävinä kanava, katselukerrat ja ikä näkyvät videon päällä MeeTuben soittimessa, sekä aika palkin vieressä"
 }

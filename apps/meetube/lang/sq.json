@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "butoni i luajtësit të vogël te kontrollet e videos",
   "Button and Back": "Butoni dhe Prapa",
   "Back in a playing video opens it too": "edhe Prapa në një video që luhet e hap",
-  "News": "Lajme"
+  "News": "Lajme",
+  "Info bar text": "Teksti i shiritit të informacionit",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Sa të patejdukshëm janë kanali, shikimet dhe mosha mbi një video në luajtësin e MeeTube, si dhe koha pranë shiritit"
 }

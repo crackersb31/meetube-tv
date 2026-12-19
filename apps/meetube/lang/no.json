@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "minispillerknappen i videoens kontroller",
   "Button and Back": "Knapp og Tilbake",
   "Back in a playing video opens it too": "Tilbake i en video som spilles, åpner den også",
-  "News": "Nyheter"
+  "News": "Nyheter",
+  "Info bar text": "Tekst i infolinjen",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Hvor ugjennomsiktige kanalen, visningene og alderen over en video i MeeTubes avspiller er, og tiden ved linjen"
 }

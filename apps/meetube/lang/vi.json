@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "nút Trình phát mini trong phần điều khiển video",
   "Button and Back": "Nút và Quay lại",
   "Back in a playing video opens it too": "Quay lại khi video đang phát cũng mở nó",
-  "News": "Tin tức"
+  "News": "Tin tức",
+  "Info bar text": "Chữ trên thanh thông tin",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Độ đậm của tên kênh, lượt xem và thời gian đăng trên video trong trình phát của MeeTube, cùng thời gian cạnh thanh"
 }

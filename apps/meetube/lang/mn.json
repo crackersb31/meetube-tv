@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "видеоны удирдлага дахь жижиг тоглуулагчийн товч",
   "Button and Back": "Товч ба Буцах",
   "Back in a playing video opens it too": "тоглож буй видеонд Буцах ч мөн нээнэ",
-  "News": "Мэдээ"
+  "News": "Мэдээ",
+  "Info bar text": "Мэдээллийн зурвасын бичвэр",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube-ийн тоглуулагчид видео дээрх суваг, үзэлт, хугацаа болон зурвасын хажуудах цаг хэр тод харагдах"
 }

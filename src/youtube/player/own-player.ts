@@ -496,6 +496,8 @@ export class OwnPlayer {
     onOfferYouTube: (id: string, t: number, reason: string) => void = function () { return undefined; };
     /** Open a page over the app (the channel's) after closing the player */
     onPage: (page: Page) => void = function () { return undefined; };
+    /** Open a section (the watch page's Search and Home) after closing the player */
+    onSection: (id: string) => void = function () { return undefined; };
     /** The comments of video id opened (null: closed), to offer them to a phone (cast.ts) */
     onComments: (id: string | null) => void = function () { return undefined; };
     /** The video that may play next, to preload: NEXT_AHEAD_S before the end (kept: not cancelled by keys), or when
@@ -1188,6 +1190,7 @@ export class OwnPlayer {
                 // (main.ts closes the video first: Back from the page resumes it)
                 self.onPage(page);
             },
+            section: function (id: string) { self.onSection(id); },
             subtitles: function () { self.watch.panel.open(tr('Subtitles'), function () { return self.subtitleLines(); }); },
             settings: function () { self.settingsPanel(); },
             mini: function () { self.onMini(); },

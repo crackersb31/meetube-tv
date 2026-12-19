@@ -1336,5 +1336,7 @@
   "Later": "אחר כך",
   "Update": "עדכון",
   "Downloading version {1}: {2}%": "גרסה {1} בהורדה: {2}%",
-  "News": "חדשות"
+  "News": "חדשות",
+  "Info bar text": "טקסט סרגל המידע",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "עד כמה אטומים הערוץ, הצפיות והגיל מעל הסרטון בנגן של MeeTube, וגם הזמן שליד הסרגל"
 }

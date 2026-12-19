@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "video boshqaruvidagi Mini pleyer tugmasi",
   "Button and Back": "Tugma va Orqaga",
   "Back in a playing video opens it too": "ijro etilayotgan videoda Orqaga ham uni ochadi",
-  "News": "Yangiliklar"
+  "News": "Yangiliklar",
+  "Info bar text": "Axborot chizig‘i matni",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube pleyerida video ustidagi kanal, ko‘rishlar va yosh hamda chiziq yonidagi vaqt qanchalik shaffofmas bo‘lishi"
 }

@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "бейне басқару элементтеріндегі шағын ойнатқыш түймесі",
   "Button and Back": "Түйме және Артқа",
   "Back in a playing video opens it too": "ойнатылып жатқан бейнеде Артқа да оны ашады",
-  "News": "Жаңалықтар"
+  "News": "Жаңалықтар",
+  "Info bar text": "Ақпарат жолағының мәтіні",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube ойнатқышында бейне үстіндегі арна, қаралымдар мен жасы және жолақ жанындағы уақыт қаншалықты мөлдір емес болатыны"
 }

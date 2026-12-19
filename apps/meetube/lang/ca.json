@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "el botó del minireproductor als controls del vídeo",
   "Button and Back": "Botó i Enrere",
   "Back in a playing video opens it too": "Enrere en un vídeo en reproducció també l'obre",
-  "News": "Notícies"
+  "News": "Notícies",
+  "Info bar text": "Text de la barra d'informació",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Com d'opacs són el canal, les visualitzacions i l'antiguitat sobre un vídeo al reproductor de MeeTube, i el temps al costat de la barra"
 }

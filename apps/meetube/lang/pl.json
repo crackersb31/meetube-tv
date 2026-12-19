@@ -1475,5 +1475,7 @@
   "only a faint glow is left, kind to an OLED": "zostaje tylko słaba poświata, dobre dla OLED",
   "Version {1} is out, take it with Update below": "Wyszła wersja {1}, pobierz ją przyciskiem Aktualizuj poniżej",
   "Voice search": "Wyszukiwanie głosowe",
-  "Search listens at once, for a remote whose microphone button does nothing here. From a video, the video closes first.": "Wyszukiwanie od razu słucha, dla pilota, którego przycisk mikrofonu tu nie działa. Z filmu najpierw zamyka film."
+  "Search listens at once, for a remote whose microphone button does nothing here. From a video, the video closes first.": "Wyszukiwanie od razu słucha, dla pilota, którego przycisk mikrofonu tu nie działa. Z filmu najpierw zamyka film.",
+  "Info bar text": "Tekst paska informacji",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Krycie nazwy kanału, wyświetleń i daty nad filmem w odtwarzaczu MeeTube oraz czasu przy pasku"
 }

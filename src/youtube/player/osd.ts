@@ -16,6 +16,7 @@
 import { h, layoutBox, setSrc, setText, standsBy, toggleClass } from '../core/dom.js';
 import { DOT } from '../api/feed.js';
 import { tr } from '../core/i18n.js';
+import { prefs } from '../api/prefs.js';
 import { clock, localClock } from '../core/time.js';
 
 var SHOW_MS = 5000;
@@ -88,6 +89,8 @@ export class PlayerOsd {
 
     /** The bar's time up: a look again (stay) or hidden */
     private later: () => void;
+    /** How solid its small lines are drawn (--osd-text: Settings › Screens › Info bar text) */
+    private solid = '';
 
     /** stay: asked when the time is up (true keeps the bar); onHide: called when it hides; onShow: as it shows (not
      * again while it stays) */
@@ -151,6 +154,12 @@ export class PlayerOsd {
         this.showText();
         if (!this.on) {
             this.on = true;
+            // (Settings › Screens › Info bar text, as it shows: a change draws its layer anew once)
+            var solid = String(prefs().osdText / 100);
+            if (solid !== this.solid) {
+                this.solid = solid;
+                this.el.style.setProperty('--osd-text', solid);
+            }
             // (put away: back in its place, nothing drawn anew; else laid out by its class, no inline display, which
             // would win over the preview's rule)
             if (this.kept) {

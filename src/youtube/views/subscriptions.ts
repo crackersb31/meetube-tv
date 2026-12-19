@@ -232,7 +232,14 @@ export class SubscriptionsView extends FeedHost implements View {
         this.listLines = { pitch: m.subs.pitch, head: m.subs.head, top: m.subs.channelTop, rowTop: m.subs.channelTop };
         opts.lines = this.lines;
         opts.onRow = function () { self.rowMoved(); };
-        opts.onDrawn = function () { self.drawnRows(); };
+        // (and the app's own: main.ts feedOptions, the page's colour)
+        var drawn = opts.onDrawn;
+        opts.onDrawn = function () {
+            self.drawnRows();
+            if (drawn) {
+                drawn();
+            }
+        };
         this.feed = new FeedView(function () {
             var gen = self.gen;
             var asked = Date.now();

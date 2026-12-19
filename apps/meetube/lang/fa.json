@@ -1336,5 +1336,7 @@
   "Later": "بعداً",
   "Update": "به‌روزرسانی",
   "Downloading version {1}: {2}%": "در حال بارگیری نسخه {1}: {2}%",
-  "News": "اخبار"
+  "News": "اخبار",
+  "Info bar text": "متن نوار اطلاعات",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "میزان کدر بودن نام کانال، بازدیدها و قدمت روی ویدیو در پخش‌کننده MeeTube، و زمان کنار نوار"
 }

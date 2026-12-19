@@ -1368,5 +1368,7 @@
   "How far one press of Left or Right jumps in a video": "Bir videoda Sol veya Sağ tuşuna bir basışın ne kadar atladığı",
   "as in YouTube's TV app": "YouTube'un TV uygulamasındaki gibi",
   "New playlist": "Yeni oynatma listesi",
-  "Saved to {1}": "{1} listesine kaydedildi"
+  "Saved to {1}": "{1} listesine kaydedildi",
+  "Info bar text": "Bilgi çubuğu yazısı",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube oynatıcısında videonun üzerindeki kanal, görüntülenme ve yaş ile çubuğun yanındaki zamanın ne kadar opak görüneceği"
 }

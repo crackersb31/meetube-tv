@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "mini grotuvo mygtukas vaizdo įrašo valdikliuose",
   "Button and Back": "Mygtukas ir Atgal",
   "Back in a playing video opens it too": "Atgal leidžiamame vaizdo įraše jį taip pat atidaro",
-  "News": "Naujienos"
+  "News": "Naujienos",
+  "Info bar text": "Informacijos juostos tekstas",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Kiek nepermatomi MeeTube grotuve virš vaizdo įrašo rodomi kanalas, peržiūros ir amžius bei laikas šalia juostos"
 }

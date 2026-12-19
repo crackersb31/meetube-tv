@@ -47,6 +47,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -737,8 +739,15 @@ private fun MusicOverlayDialog(
         )
     ) {
         MusicTextTheme {
-            // (a panel is a window of its own: its presses and its veil are its own too)
-            Box(Modifier.fillMaxSize().onPreviewKeyEvent { MusicDim.press(); false }) {
+            // (a panel is a window of its own: its presses, touches and veil are its own too)
+            Box(Modifier.fillMaxSize().onPreviewKeyEvent { MusicDim.press(); false }.pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        awaitPointerEvent(PointerEventPass.Initial)
+                        MusicDim.press()
+                    }
+                }
+            }) {
                 content()
                 if (dim) MusicDim.Veil()
             }

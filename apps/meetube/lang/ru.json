@@ -1368,5 +1368,7 @@
   "How far one press of Left or Right jumps in a video": "Насколько перематывает одно нажатие влево или вправо в видео",
   "as in YouTube's TV app": "как в приложении YouTube для телевизоров",
   "New playlist": "Новый плейлист",
-  "Saved to {1}": "Сохранено в «{1}»"
+  "Saved to {1}": "Сохранено в «{1}»",
+  "Info bar text": "Текст информационной панели",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "Насколько непрозрачны канал, просмотры и давность над видео в плеере MeeTube, а также время рядом со шкалой"
 }

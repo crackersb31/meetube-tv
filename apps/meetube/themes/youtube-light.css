@@ -498,7 +498,7 @@ html, body { background: #fff }
 .by-nudge-or { color: #606060 }
 .by-player .osd-fill, .by-player .osd-marker { background: #f00 }
 .by-player .osd-marker { box-shadow: 0 0 10px 3px rgba(255, 0, 0, .7) }
-.by-player .osd-time { color: rgba(255, 255, 255, .85) }
+.by-player .osd-time { color: #fff; color: rgba(255, 255, 255, var(--osd-text, 1)) }
 .by-player .osd--light { background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, .6) 110px, rgba(0, 0, 0, .9)) }
 .by-player .osd--unknown .osd-channel, .by-player .osd--unknown .osd-now, .by-player .osd--unknown .osd-time { text-shadow: 0 1px 4px rgba(0, 0, 0, .8) }
 .by-replays path { fill: rgba(241, 241, 241, .38) }

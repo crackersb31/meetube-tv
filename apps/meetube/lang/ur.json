@@ -1336,5 +1336,7 @@
   "Later": "بعد میں",
   "Update": "اپ ڈیٹ",
   "Downloading version {1}: {2}%": "ورژن {1} ڈاؤن لوڈ ہو رہا ہے: {2}%",
-  "News": "خبریں"
+  "News": "خبریں",
+  "Info bar text": "معلوماتی بار کا متن",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube کے پلیئر میں ویڈیو کے اوپر چینل، ویوز اور عمر، اور بار کے ساتھ والا وقت کتنا گہرا دکھائی دے"
 }

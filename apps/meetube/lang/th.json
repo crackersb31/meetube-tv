@@ -1336,5 +1336,7 @@
   "Later": "ภายหลัง",
   "Update": "อัปเดต",
   "Downloading version {1}: {2}%": "กำลังดาวน์โหลดเวอร์ชัน {1}: {2}%",
-  "News": "ข่าว"
+  "News": "ข่าว",
+  "Info bar text": "ข้อความในแถบข้อมูล",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "ความทึบของชื่อช่อง ยอดดู และระยะเวลาที่โพสต์บนวิดีโอในเพลเยอร์ของ MeeTube รวมถึงเวลาข้างแถบ"
 }

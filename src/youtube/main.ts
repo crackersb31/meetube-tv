@@ -369,7 +369,7 @@ function feedTexts(name: string, empty: string): FeedTexts {
  * swapped in once out of view (as a channel's list in Subscriptions) */
 function pageOptions(filter?: FilterScreen): FeedOptions {
     return { page: metrics().ways.pagesOverAll ? { back: closePage } : undefined, onButton: pressPageButton, fade: true, onList: preloadFocused,
-        refreshMs: OLD_MS, filter: filter };
+        onDrawn: followSoon, refreshMs: OLD_MS, filter: filter };
 }
 
 /** The screen the app starts on (Settings › Screens › Start page, read at each use: it may change meanwhile; one
@@ -384,6 +384,8 @@ function startPage(): string {
 function feedOptions(id: string, opts?: FeedOptions): FeedOptions {
     var o: FeedOptions = opts || {};
     o.kept = keptFeed(id);
+    // (the rows came: the page takes the focused tile's colour, also with no key pressed yet: followSoon)
+    o.onDrawn = followSoon;
     o.logo = id === startPage();
     // (the rows from the screen's edge with the sidebar hidden: as ever, the rail's width, where it is not)
     if (sideHidden()) {
@@ -2447,17 +2449,20 @@ function followLater(tries: number): void {
         }
     }, tries === TINT_TRIES ? TINT_REST_MS : 500) as unknown as number;
 }
-onTinting(function () {
+/** The page takes the focused tile's colour soon: as the look begins to follow the video, as a key moves the focus
+ * (preloadFocused) and as a screen's rows are drawn (feedOptions, pageOptions: onDrawn). On a cold start no key comes, and
+ * rows that came after the tries had run out left Home black until a key (a viewer's TV, 2026-12-19; 20 s on the emulator) */
+function followSoon(): void {
     clearTimeout(tintTimer);
     followLater(TINT_TRIES);
-});
+}
+onTinting(followSoon);
 
 /** Preloads the focused tile's video for a faster start, and shows its preview */
 function preloadFocused(): void {
     // (a look that follows the video: the page takes the focused tile's colour once focus rests a moment)
     // (asked when the timer fires, not now: on a cold start the look is switched on after the list is drawn)
-    clearTimeout(tintTimer);
-    followLater(TINT_TRIES);
+    followSoon();
     clearTimeout(preloadTimer);
     clearTimeout(headerTimer);
     clearTimeout(readyTimer);
@@ -3865,6 +3870,9 @@ own.onOfferYouTube = function (id, t, reason) {
 var fromPlayer: { view: View; id: string } | null = null;
 own.onPage = function (page) {
     leaveFor(function () { openPage(page); }, page.browseId + (page.params || ''));
+};
+own.onSection = function (id) {
+    leaveFor(function () { switchSection(id); }, '');
 };
 function shownOver(shown: boolean): void {
     clearTimeout(releaseTimer);

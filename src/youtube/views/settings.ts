@@ -1710,6 +1710,14 @@ function meetube(pages: StartPage[], more: (pref: LanguagePref) => void, chat: (
                     { value: 'left', name: tr('Time left'), note: tr('how long it still plays, at the speed it plays at') },
                     { value: 'ends', name: tr('Ends at'), note: tr('the time of day it ends, at the speed it plays at') }
                 ]),
+            // (a viewer's photo, 2026-12-19: the channel's line, at YouTube's 60% white, was lost over a bright picture; the
+            // bar takes it as it shows next)
+            pref(tr('Info bar text'), tr('How solid the channel, views and age over a video in MeeTube\'s player are, and the time beside the bar'),
+                'theme.png', 'osdText', [
+                    { value: 100, name: '100 %', note: '' },
+                    { value: 85, name: '85 %', note: '' },
+                    { value: 60, name: '60 %', note: tr('as YouTube\'s TV app') }
+                ]),
             // Its picture drawn for the app in the style of YouTube's
             pref(tr('Most replayed'), tr('A graph over the progress bar in MeeTube\'s player of the parts people watch again the most, from YouTube'),
                 'replays.png', 'replays', onOff(tr('shown on videos YouTube has one for (popular ones)'), tr('no graph'))),

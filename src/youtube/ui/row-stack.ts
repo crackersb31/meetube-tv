@@ -127,6 +127,11 @@ export class RowStack {
         return this.topOf(this.index);
     }
 
+    /** Where a row after the last would stand: the rows' foot (the watch page's buttons under them) */
+    get end(): number {
+        return this.topOf(this.rows.length) + this.extra();
+    }
+
     /** Inserts row at index at (default: last) */
     add(row: TileRow, at?: number): void {
         var i = at === undefined ? this.rows.length : at;

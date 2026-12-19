@@ -20,7 +20,8 @@ import kotlinx.coroutines.delay
 /**
  * MeeTube's screen dimming (Settings › Screen off › Dim the screen there, handed over as "minutes,percent"): a black veil
  * fades in after those minutes without a press, music playing or not, and any press lifts it at once (and goes on to do
- * what it does). Drawn over the screen and over each panel, which are windows of their own.
+ * what it does); a touch or a pointer's move counts as a press, as in MeeTube. Drawn over the screen and over each panel,
+ * which are windows of their own.
  */
 internal object MusicDim {
     private val on = mutableStateOf(false)

@@ -1363,5 +1363,7 @@
   "the Mini player button in the video's controls": "動画のコントロールにあるミニプレーヤーボタン",
   "Button and Back": "ボタンと戻る",
   "Back in a playing video opens it too": "再生中の動画で戻るを押しても開きます",
-  "News": "ニュース"
+  "News": "ニュース",
+  "Info bar text": "情報バーの文字",
+  "How solid the channel, views and age over a video in MeeTube's player are, and the time beside the bar": "MeeTube のプレーヤーで動画の上に表示するチャンネル名・視聴回数・投稿時期と、バーの横の時間の不透明度"
 }
