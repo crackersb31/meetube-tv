@@ -209,20 +209,20 @@ public class ChannelUploadsPresenter extends BasePresenter<ChannelUploadsView> i
 
         Log.d(TAG, "continueGroup: start continue group: " + group.getTitle());
 
-        getView().showProgressBar(true);
-
         MediaGroup mediaGroup = group.getMediaGroup();
+        if (mediaGroup == null || mediaGroup.getNextPageKey() == null) {
+            return;
+        }
 
-        Observable<MediaGroup> continuation;
-
-        continuation = PersonalShortsService.instance().continueGroupObserve(mediaGroup); // MEETUBE: feed paging.
-
-        mScrollAction = continuation
+        getView().showProgressBar(true);
+        mScrollAction = PersonalShortsService.instance().continueGroupObserve(mediaGroup) // MEETUBE: feed paging.
                 .subscribe(
                         continueMediaGroup -> {
                             VideoGroup newGroup = VideoGroup.from(group, continueMediaGroup);
-                            getView().update(newGroup);
-                            mBrowseProcessor.process(newGroup);
+                            if (!continueMediaGroup.isEmpty()) {
+                                getView().update(newGroup);
+                                mBrowseProcessor.process(newGroup);
+                            }
                         },
                         error -> {
                             Log.e(TAG, "continueGroup error: %s", error.getMessage());

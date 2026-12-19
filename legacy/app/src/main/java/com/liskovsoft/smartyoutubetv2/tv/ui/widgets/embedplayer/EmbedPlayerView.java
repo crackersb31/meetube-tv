@@ -2,8 +2,11 @@ package com.liskovsoft.smartyoutubetv2.tv.ui.widgets.embedplayer;
 
 import android.content.Context;
 import android.util.AttributeSet;
+import android.view.View;
+import android.view.ViewParent;
 
 import androidx.annotation.Nullable;
+import androidx.leanback.widget.HorizontalGridView;
 
 import com.google.android.exoplayer2.DefaultRenderersFactory;
 import com.google.android.exoplayer2.SimpleExoPlayer;
@@ -47,6 +50,7 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
     private final Runnable mStopPlayback = this::finish;
     private int mQuality;
     private float mPercentWatched;
+    private View mRow; // MEETUBE: the row this shows in, while it is kept from being a layer
 
     public EmbedPlayerView(Context context) {
         super(context);
@@ -65,10 +69,23 @@ public class EmbedPlayerView extends PlayerView implements PlaybackView {
 
     private void hideView() {
         setAlpha(0);
+        if (mRow != null) {
+            mRow.setLayerType(LAYER_TYPE_HARDWARE, null);
+            mRow = null;
+        }
     }
 
     private void showView() {
         setAlpha(1);
+        // MEETUBE: a row that fades at its ends is a hardware layer, and on older Android (seen on 9) the video cuts its
+        // hole into that layer and not into the window: the card showed the page behind it instead of the video
+        for (ViewParent parent = getParent(); parent != null; parent = parent.getParent()) {
+            if (parent instanceof HorizontalGridView && ((View) parent).getLayerType() == LAYER_TYPE_HARDWARE) {
+                mRow = (View) parent;
+                mRow.setLayerType(LAYER_TYPE_NONE, null);
+                break;
+            }
+        }
     }
 
     @Override

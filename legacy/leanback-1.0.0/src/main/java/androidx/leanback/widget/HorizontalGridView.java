@@ -331,22 +331,36 @@ public class HorizontalGridView extends BaseGridView {
         // MEETUBE: the fade on the GPU. Stock leanback drew each fading strip's cards again in software into a
         // bitmap and uploaded it as a new texture on every frame the row changed (focus zoom, marquee, scroll):
         // most of a frame on a low end TV (Mali-G31, 37 ms frames). The row is a hardware layer while it fades
-        // (updateLayerType), so a DST_IN gradient over the edge fades its own pixels, not what is behind it.
+        // (updateLayerType), so a DST_IN gradient over the edge fades its own pixels, not what is behind it. While a
+        // video preview shows in it the row is no layer (EmbedPlayerView), and each strip is drawn in one of its own.
+        boolean layered = getLayerType() == View.LAYER_TYPE_HARDWARE;
+        int lowLength = needsFadingLow ? mLowFadeShaderLength : 0;
+        int highLength = needsFadingHigh ? mHighFadeShaderLength : 0;
         int save = canvas.save();
-        canvas.clipRect(lowEdge, 0, highEdge, getHeight());
+        canvas.clipRect(layered ? lowEdge : lowEdge + lowLength, 0, layered ? highEdge : highEdge - highLength,
+                getHeight());
         super.draw(canvas);
-        if (needsFadingLow && mLowFadeShaderLength > 0) {
-            mTempPaint.setShader(mLowFadeShader);
-            canvas.translate(lowEdge, 0);
-            canvas.drawRect(0, 0, mLowFadeShaderLength, getHeight(), mTempPaint);
-            canvas.translate(-lowEdge, 0);
+        canvas.restoreToCount(save);
+        if (lowLength > 0) {
+            drawFade(canvas, lowEdge, lowLength, mLowFadeShader, layered);
         }
-        if (needsFadingHigh && mHighFadeShaderLength > 0) {
-            mTempPaint.setShader(mHighFadeShader);
-            canvas.translate(highEdge - mHighFadeShaderLength, 0);
-            canvas.drawRect(0, 0, mHighFadeShaderLength, getHeight(), mTempPaint);
-            canvas.translate(-(highEdge - mHighFadeShaderLength), 0);
+        if (highLength > 0) {
+            drawFade(canvas, highEdge - highLength, highLength, mHighFadeShader, layered);
         }
+    }
+
+    /** MEETUBE: fades the row's strip from left on; drawn is whether it is in the row's layer already */
+    private void drawFade(Canvas canvas, int left, int length, LinearGradient shader, boolean drawn) {
+        // The layer starts where the row does: older Android (seen on 9) places the video by the layer it is drawn in,
+        // and one that started at the strip put the video off the screen
+        int save = drawn ? canvas.save() : canvas.saveLayer(0, 0, getWidth(), getHeight(), null);
+        canvas.clipRect(left, 0, left + length, getHeight());
+        if (!drawn) {
+            super.draw(canvas);
+        }
+        mTempPaint.setShader(shader);
+        canvas.translate(left, 0);
+        canvas.drawRect(0, 0, length, getHeight(), mTempPaint);
         canvas.restoreToCount(save);
     }
 
