@@ -757,16 +757,16 @@
     <string name="player_quick_skip_chapters">الفصل التالي بزر الأعلى</string>
     <plurals name="hours">
         <item quantity="zero">%s ساعة</item>
-        <item quantity="one">ساعة واحدة</item>
-        <item quantity="two">ساعتان</item>
+        <item quantity="one">%s ساعة</item>
+        <item quantity="two">%s ساعة</item>
         <item quantity="few">%s ساعات</item>
         <item quantity="many">%s ساعة</item>
         <item quantity="other">%s ساعة</item>
     </plurals>
     <plurals name="seconds">
         <item quantity="zero">%s ثانية</item>
-        <item quantity="one">ثانية واحدة</item>
-        <item quantity="two">ثانيتان</item>
+        <item quantity="one">%s ثانية</item>
+        <item quantity="two">%s ثانية</item>
         <item quantity="few">%s ثوانٍ</item>
         <item quantity="many">%s ثانية</item>
         <item quantity="other">%s ثانية</item>
