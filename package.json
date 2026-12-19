@@ -1,6 +1,6 @@
 {
   "name": "meetube",
-  "version": "2.0.7",
+  "version": "2.1.0",
   "private": true,
   "description": "A YouTube app for LG webOS TVs, Android TV and Google TV",
   "license": "GPL-3.0-only",

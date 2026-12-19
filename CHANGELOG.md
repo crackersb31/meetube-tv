@@ -9,6 +9,7 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**2.1.0**](#210) | 2026-12-19 | MeeTune, music in its own player, and MeeTune TV on its own |
 | [**2.0.7**](#207) | 2026-12-18 | Two builds, a top bar that slides away, videos that load again |
 | [**2.0.6**](#206) | 2026-12-17 | Sound right after a seek, the theme kept, new videos on coming back |
 | [**2.0.5**](#205) | 2026-12-17 | Legacy mode: the 1.x app is back inside, one click away |
@@ -23,6 +24,29 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 | [**1.0.0**](#100) | 2026-11-05 | First stable: in-app updates, Shorts player, faster starts |
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
 
+
+## 2.1.0
+
+> **MeeTune, music on the big screen**<br>
+> 📅 2026-12-19 · closes #42, #43, #45
+
+<img src="https://raw.githubusercontent.com/yashoncode/meetube-tv/main/.github/assets/meetube/tune_showcase.webp" width="100%" alt="MeeTune, music in five cards: Now playing, Search, Discover, Party, Lyrics">
+
+### New
+
+- **MeeTune**, music in a player of its own: synced lyrics, Discover with a weekly mix and new releases from your artists, song radios, your playlists and liked songs, and a Party where friends scan a code and add songs from their phones. It is an optional download from the logo menu, right under Legacy mode, and from Legacy's account menu. It uses your MeeTube account and MeeTube's three themes, and the screen dims the same way.
+- **MeeTune TV**, the same music app on its own, for TVs that only want music: Downloader code **2411970**. It signs in with a TV code.
+- Legacy has Update MeeTune in the account menu.
+- Trending is in the sidebar, with YouTube's charts for your country (#45).
+- The quality list shows each quality's codec and bitrate, and a new setting puts the time the video ends under the player's clock (#42).
+- Legacy: subscribe next to the channel in the player, the channel on its own line under thumbnails (the old look is in Settings), Settings in Polish, and SmartTube 32.99 underneath.
+- The search glow can be turned off.
+
+### Fixed
+
+- The home screen logo changes when you leave the app with Back, not only with Home (#43).
+- Only one keyboard shows when the TV's own keyboard is on.
+- Glass icons fill the whole button.
 
 ## 2.0.7
 
