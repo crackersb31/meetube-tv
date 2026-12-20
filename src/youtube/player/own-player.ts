@@ -6368,6 +6368,7 @@ export class OwnPlayer {
         var same = playing ? list.filter(function (f) { return kindOf(f.mime) === kindOf(playing!.mime); })[0] : null;
         var f = same || list[0];
         if (f && this.want) {
+            this.pqSample = null;
             this.want.picked = f.itag;
             // (the account's fuller list waiting for a busy engine, fullerLater: not over a quality picked by hand)
             if (this.prepared && this.prepared.then) {
@@ -6774,11 +6775,9 @@ export class OwnPlayer {
         };
     }
 
-    /** Quality on Auto follows the connection (AutoQuality): one step down or up in the playing codec, in place; a step
-     * down with little buffered takes the lower quality from the end of what is loaded. Not in a video whose quality
-     * the viewer chose in the player's settings (pickQuality): that one stays */
     // Shield EGL only. Keep the saved quality and the normal SDR rate history intact.
     private pqLimitGen = -1;
+    private pqLimitLines = 0;
     private pqSample: { gen: number; tag: number; at: number; total: number; lost: number; bad: number } | null = null;
 
     private protectPq(unsteady: boolean): boolean {
@@ -6788,7 +6787,8 @@ export class OwnPlayer {
         var video = this.video;
         if (!f || !streams || !engine || !engine.switchVideo || !engine.decoder ||
                 engine.decoder.indexOf('OMX.google.vp9.decoder') < 0 || engine.decoder.indexOf('Y410') < 0 ||
-                !hdrOf(f.mime) || f.height <= 1080 || unsteady || video.paused || video.playbackRate !== 1 ||
+                hdrOf(f.mime) !== 'smpte2084' || (linesOf(f) <= 1080 && f.fps <= 30) ||
+                unsteady || video.paused || video.playbackRate !== 1 ||
                 video.videoHeight !== f.height || video.readyState < 3) {
             this.pqSample = null;
             return false;
@@ -6808,20 +6808,30 @@ export class OwnPlayer {
         prev.total = counts[1];
         prev.bad = lost * 20 > total ? prev.bad + 1 : 0;
         if (prev.bad < 2) return false;
+        // Skip over 1440p after a 4K overload. At high frame rates the next
+        // window can then drop from 1080p to 720p. Never switch HDR to SDR here.
         var kind = kindOf(f.mime);
-        var lower = streams.videos.filter(function (o) {
-            return o.height === 1080 && o.fps === f!.fps && kindOf(o.mime) === kind &&
-                (!engine!.switches || engine!.switches(o));
-        })[0];
+        var ceiling = linesOf(f) > 1080 ? 1080 : linesOf(f) > 720 ? 720 : linesOf(f) - 1;
+        var lower: Format | null = null;
+        for (var i = 0; i < streams.videos.length; i++) {
+            var o = streams.videos[i];
+            if (linesOf(o) > ceiling || Math.abs(o.fps - f.fps) > 0.1 || kindOf(o.mime) !== kind ||
+                    (engine.switches && !engine.switches(o))) continue;
+            if (!lower || linesOf(o) > linesOf(lower)) lower = o;
+        }
         if (!lower) return false;
-        note('Shield HDR', f.height + 'p -> 1080p HDR, drops ' + lost + '/' + total);
+        note('Shield HDR', linesOf(f) + 'p -> ' + linesOf(lower) + 'p HDR, drops ' + lost + '/' + total);
         engine.switchVideo(lower);
         this.format = lower;
         this.pqLimitGen = this.gen;
+        this.pqLimitLines = reachOf(lower);
         this.pqSample = null;
         return true;
     }
 
+    /** Quality on Auto follows the connection (AutoQuality): one step down or up in the playing codec, in place; a step
+     * down with little buffered takes the lower quality from the end of what is loaded. Not in a video whose quality
+     * the viewer chose in the player's settings (pickQuality): that one stays */
     private autoStep(): void {
         var f = this.format;
         var s = this.streams;
@@ -6832,7 +6842,7 @@ export class OwnPlayer {
         }
         var kind = kindOf(f.mime);
         var lines = linesFor(s);
-        if (this.pqLimitGen === this.gen && hdrOf(f.mime)) lines = Math.min(lines, 1080);
+        if (this.pqLimitGen === this.gen && hdrOf(f.mime)) lines = Math.min(lines, this.pqLimitLines);
         var list = s.videos.filter(function (v) { return kindOf(v.mime) === kind && reachOf(v) <= lines && (!engine!.switches || engine!.switches(v)) && paceFits(v); });
         var at = list.indexOf(f);
         if (at < 0) {

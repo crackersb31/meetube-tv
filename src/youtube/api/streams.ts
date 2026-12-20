@@ -2580,6 +2580,8 @@ function supported(f: any): boolean {
         ranged = tells(RANGE_PAIR);
     }
     var key = f.mimeType + ' ' + eotf + ' ' + (f.width || 0) + 'x' + (f.height || 0) + ' ' + (f.fps || 0);
+    // The first settings probe can run before the startup dialog is answered.
+    if (eotf && shell && shell.shieldPqTrial) key += ' pq' + shell.shieldPqTrial();
     if (SUPPORTED[key] === undefined) {
         // (AV1 that showed no picture on this TV, av1Told: nothing is asked about it)
         if (av1Out() && /av01/.test(f.mimeType)) {
@@ -2752,6 +2754,11 @@ var HDR_AV1 = { mimeType: 'video/mp4; codecs="av01.0.08M.10.0.110.09.16.09.0"', 
 /** Whether the device plays YouTube's HDR10 in VP9 or AV1 at 1080p (and on Android, hlg: its HLG in VP9), asked as
  * its formats are (supported) */
 function hdrSamples(hlg: boolean): boolean {
+    // A 720p session deliberately excludes the usual 1080p capability sample.
+    var shell = typeof window === 'undefined' ? null : android();
+    if (shell && shell.shieldPqTrial && shell.shieldPqTrial() === 720) {
+        return supported({ mimeType: HDR_VP9.mimeType, width: 1280, height: 720, fps: 60 });
+    }
     return supported(HDR_VP9) || supported(HDR_AV1) ||
         hlg && supported({ mimeType: 'video/webm; codecs="vp09.02.40.10.01.09.18.09.00"', width: 1920, height: 1080, fps: 30 });
 }
@@ -2858,7 +2865,19 @@ export function preferred(videos: Format[]): Format[] {
     var kind = CODECS[codec] ? CODECS[codec].kind : '';
     var mine = kind ? videos.filter(function (f) { return codecKind(f.mime) === kind; }) : [];
     // (played faster than normal, none the decoder would fall behind on: player/pace.ts)
-    return pacedVideos(mine.length ? mine : videos);
+    var ordered = pacedVideos(mine.length ? mine : videos);
+    var shell = typeof window === 'undefined' ? null : android();
+    var cap = shell && shell.shieldPqTrial ? shell.shieldPqTrial() : 0;
+    if (cap && prefs().hdr && (prefs().codec === 'auto' || prefs().codec === 'vp9')) {
+        // Select an eligible PQ track before higher-resolution SDR. pickFormat still
+        // applies the saved quality ceiling. Keep the SDR tracks for error recovery.
+        var candidates = prefs().codec === 'auto' && codec === 'h264' ? pacedVideos(videos) : ordered;
+        var pq = candidates.filter(function (v) {
+            return kindOf(v.mime) === 'video/webm vp9 smpte2084' && reachOf(v) <= cap;
+        });
+        if (pq.length) return pq.concat(ordered.filter(function (v) { return pq.indexOf(v) < 0; }));
+    }
+    return ordered;
 }
 
 /** The most lines the player plays: 8K, where the device plays it (supported, shown) */

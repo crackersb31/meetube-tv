@@ -373,8 +373,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     }
 
     private String trialStatus() {
-        if (!pqNote.isEmpty()) return "V10 " + pqNote;
-        return "V10 " + (renderTrial == 2 ? "D" : "C")
+        if (!pqNote.isEmpty()) return "V12 " + pqNote;
+        return "V12 " + (renderTrial == 2 ? "D" : "C")
                 + " • SurfaceView " + holderFormat + " • fenêtre HDR demandée " + (renderTrial == 2 ? "oui" : "non");
     }
 

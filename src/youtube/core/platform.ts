@@ -64,7 +64,9 @@ export interface AndroidShell {
     /** The screen's lines: the largest of its display modes' short sides (the UI often runs at 1080p on a 4K TV).
      * Missing in shells built before it */
     screenHeight?(): number;
-    /** Whether a hardware decoder here plays this video codec (vp9, av01) in HDR, in range eotf (smpte2084: HDR10,
+    /** Shield HDR test APK only. Zero outside the optional 60 fps trials. */
+    shieldPqTrial?(): number;
+    /** Whether this device accepts the video codec (vp9, av01) in HDR, in range eotf (smpte2084: HDR10,
      * arib-std-b67: HLG; its 10-bit profile for that range), at this size and frame rate (0: any). Missing in shells
      * built before it */
     decodesHdr?(codec: string, eotf: string, width: number, height: number, fps: number): boolean;
