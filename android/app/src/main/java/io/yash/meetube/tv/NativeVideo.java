@@ -136,6 +136,38 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     // Updated on the main thread before prepare, read by Media3's playback thread.
     private volatile boolean shieldHdrTrack;
     // Decoder output reported by Media3, not the input Format or an HDMI measurement.
+    private int renderTrial;
+    private int originalWindowMode;
+    private String holderFormat = "?";
+
+    // A holder callback describes the requested surface, never the HDMI signal.
+    private void selectTrial(boolean hdr) {
+        if (!SHIELD_HDR || android.os.Build.VERSION.SDK_INT < 26 || surface == null
+                || !(web.getContext() instanceof MainActivity)) return;
+        MainActivity host = (MainActivity) web.getContext();
+        int next = hdr ? host.shieldRenderMode : 0;
+        if (next == renderTrial) return;
+        android.view.Window window = host.getWindow();
+        try {
+            if (renderTrial == 0) originalWindowMode = window.getColorMode();
+            if (renderTrial == 2 && next != 2) window.setColorMode(originalWindowMode);
+            surface.getHolder().setFormat(next == 0 ? android.graphics.PixelFormat.OPAQUE
+                    : android.graphics.PixelFormat.RGBA_1010102);
+            if (next == 2) window.setColorMode(android.content.pm.ActivityInfo.COLOR_MODE_HDR);
+            renderTrial = next;
+        } catch (RuntimeException rejected) {
+            host.shieldRenderMode = renderTrial = 0;
+            android.util.Log.w("ShieldHDR", "Display trial rejected", rejected);
+            try { window.setColorMode(originalWindowMode); } catch (RuntimeException ignored) {}
+            try { surface.getHolder().setFormat(android.graphics.PixelFormat.OPAQUE); } catch (RuntimeException ignored) {}
+        }
+    }
+
+    private String trialStatus() {
+        return "V4 " + (renderTrial == 2 ? "B" : renderTrial == 1 ? "A" : "C")
+                + " • SurfaceView " + holderFormat + " • fenêtre HDR demandée " + (renderTrial == 2 ? "oui" : "non");
+    }
+
     private String shieldOutput = "";
     private static String outputField(android.media.MediaFormat out, String key) {
         try {
@@ -145,7 +177,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     }
 
     private static String describeOutput(android.media.MediaFormat out) {
-        if (out == null) return "V3 sortie codec inconnue";
+        if (out == null) return "V4 sortie codec inconnue";
         String space = outputField(out, "color-standard");
         if ("6".equals(space)) space = "BT.2020";
         else if ("1".equals(space)) space = "BT.709";
@@ -159,6 +191,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         else if ("2".equals(range)) range = "limité";
         String pixel = outputField(out, "color-format");
         String depth = outputField(out, "bit-depth");
+        if ("2135032171".equals(pixel)) pixel = "YUV420Planar16";
         if ("54".equals(pixel)) {
             pixel = "P010";
             if ("?".equals(depth)) depth = "10";
@@ -166,7 +199,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         else if ("2135033992".equals(pixel)) pixel = "YUV420Flexible";
         else if ("19".equals(pixel)) pixel = "I420";
         else if ("21".equals(pixel)) pixel = "YUV420SP";
-        return "V3 codec: espace=" + space + " transfert=" + transfer + " " + range
+        return "Codec: espace=" + space + " transfert=" + transfer + " " + range
                 + " " + depth + "b " + pixel + " HDR-static " + (out.containsKey("hdr-static-info") ? "clé présente" : "?");
     }
 
@@ -330,6 +363,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         close();
         videos = audios = Collections.emptyList();
         back.setVisibility(View.GONE);
+        selectTrial(false);
         MainActivity.opaque(web);
     }
 
@@ -446,6 +480,15 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         back = new FrameLayout(activity);
         back.setBackgroundColor(Color.BLACK);
         surface = new SurfaceView(activity);
+        if (SHIELD_HDR) surface.getHolder().addCallback(new android.view.SurfaceHolder.Callback() {
+            @Override public void surfaceCreated(android.view.SurfaceHolder h) {}
+            @Override public void surfaceDestroyed(android.view.SurfaceHolder h) { holderFormat = "?"; }
+            @Override public void surfaceChanged(android.view.SurfaceHolder h, int format, int w, int height) {
+                holderFormat = format == android.graphics.PixelFormat.RGBA_1010102 ? "RGBA1010102" : String.valueOf(format);
+                decoderTold = false;
+                if (!gone && load != 0) tell();
+            }
+        });
         curtain = new View(activity);
         curtain.setBackgroundColor(Color.BLACK);
         ViewGroup.LayoutParams whole = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
@@ -514,6 +557,10 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             @Override
             public void onPlayerError(PlaybackException error) {
                 loading.held = false;
+                if (renderTrial != 0) {
+                    ((MainActivity) web.getContext()).shieldRenderMode = 0;
+                    selectTrial(false);
+                }
                 failure = why(error);
                 Throwable cause = error.getCause();
                 failureText = error.getErrorCodeName() + (cause != null && cause.getMessage() != null ? ": " + cause.getMessage() : "");
@@ -770,7 +817,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         // (the video decoder's name from this load's picture on: until then it may still be the last video's, which a
         // new codec replaces)
         if (decoder != null && !decoderTold && (steps == null || steps.indexOf("picture") >= 0)) {
-            s.append(",dec:").append(JSONObject.quote(SHIELD_HDR ? decoder + "\n" + shieldOutput : decoder));
+            s.append(",dec:").append(JSONObject.quote(SHIELD_HDR ? decoder + "\n" + trialStatus() + "\n" + shieldOutput : decoder));
             decoderTold = true;
         }
         if (live != null) {
@@ -839,7 +886,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             player.stop();
             decoder = null;
             shieldHdrTrack = false;
-            shieldOutput = "V3 sortie codec ?";
+            shieldOutput = "V4 sortie codec ?";
             watchOutput(load);
         }
         if (!SHIELD_HDR && !keeping) {
@@ -866,6 +913,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         try {
             String manifest = o.optString("hls");
             if (!manifest.isEmpty()) {
+                selectTrial(false);
                 // A live stream YouTube gives as HLS alone (made for kids, to the iOS client): played from its
                 // manifest, as Android's player picks the quality, from where it puts a live start
                 hls = true;
@@ -885,6 +933,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             if (SHIELD_HDR) {
                 Sent selected = v.get(o.getInt("v"));
                 shieldHdrTrack = !selected.eotf.isEmpty() && o.optJSONObject("drm") == null;
+                selectTrial(shieldHdrTrack && selected.codecs.startsWith("vp"));
                 if (shieldHdrTrack) step("Shield HDR " + selected.eotf + " VP9 software requested");
             }
             videos = v;
