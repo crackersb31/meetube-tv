@@ -132,6 +132,9 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     /** The player keeps its decoders while it rests (not once the app is off the screen, nor while the web view's own
      * player or YouTube's own app has the videos) */
     private boolean keeping;
+    private static final boolean SHIELD_HDR = BuildConfig.APPLICATION_ID.endsWith(".shieldhdr");
+    // Updated on the main thread before prepare, read by Media3's playback thread.
+    private volatile boolean shieldHdrTrack;
 
     /** The video loaded: the page's number for the load (0: none), its formats */
     private volatile int load;
@@ -351,6 +354,21 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                                 .setMinPcmBufferDurationUs(PCM_BUFFER_US).setMaxPcmBufferDurationUs(PCM_BUFFER_US).build()).build();
             }
         };
+        if (SHIELD_HDR) {
+            renderers.setMediaCodecSelector((mime, secure, tunnel) -> {
+                List<androidx.media3.exoplayer.mediacodec.MediaCodecInfo> available =
+                        androidx.media3.exoplayer.mediacodec.MediaCodecSelector.DEFAULT
+                                .getDecoderInfos(mime, secure, tunnel);
+                if (shieldHdrTrack && !secure && !tunnel && "video/x-vnd.on2.vp9".equals(mime)) {
+                    for (androidx.media3.exoplayer.mediacodec.MediaCodecInfo candidate : available) {
+                        if ("OMX.google.vp9.decoder".equalsIgnoreCase(candidate.name)) {
+                            return Collections.singletonList(candidate);
+                        }
+                    }
+                }
+                return available;
+            });
+        }
         ExoPlayer made = new ExoPlayer.Builder(activity, renderers.setEnableDecoderFallback(true))
                 .setTrackSelector(picker).setLoadControl(loading).setLooper(Looper.getMainLooper()).setUsePlatformDiagnostics(false).build();
         for (String kind : new String[] { "video/x-vnd.on2.vp9", "video/avc", "video/av01", "audio/mp4a-latm", "audio/opus" }) {
@@ -758,7 +776,13 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         main.removeCallbacks(report);
         make();
         step("player");
-        if (!keeping) {
+        // Never keep a previous SDR hardware codec across Shield test loads.
+        if (SHIELD_HDR) {
+            player.stop();
+            decoder = null;
+            shieldHdrTrack = false;
+        }
+        if (!SHIELD_HDR && !keeping) {
             keeping = true;
             player.setForegroundMode(true);
         }
@@ -798,6 +822,11 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             }
             List<Sent> v = Sent.list(o.getJSONArray("video"), true);
             List<Sent> a = Sent.list(o.getJSONArray("audio"), false);
+            if (SHIELD_HDR) {
+                Sent selected = v.get(o.getInt("v"));
+                shieldHdrTrack = !selected.eotf.isEmpty() && o.optJSONObject("drm") == null;
+                if (shieldHdrTrack) step("Shield HDR " + selected.eotf + " VP9 software requested");
+            }
             videos = v;
             audios = a;
             want(picker.video, v.get(o.getInt("v")), -1);
