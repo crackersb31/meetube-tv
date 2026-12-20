@@ -28,6 +28,7 @@ val keys = Properties().apply {
     if (file.exists()) file.inputStream().use { load(it) }
 }
 // -PsideBySide: a test build that installs beside the released app instead of over it
+val shieldHdr = project.hasProperty("shieldHdr")
 val sideBySide = project.hasProperty("sideBySide")
 
 android {
@@ -35,7 +36,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = info["id"] as String + if (sideBySide) ".v2" else ""
+        applicationId = info["id"] as String + if (shieldHdr) ".shieldhdr" else if (sideBySide) ".v2" else ""
         // Android TV 5.1 and newer
         minSdk = 22
         targetSdk = 36
@@ -43,7 +44,7 @@ android {
         versionCode = versionCodeOf(appVersion)
         // What other apps can start of legacy mode is off until it is on (Mode)
         manifestPlaceholders["legacyEnabled"] = "false"
-        manifestPlaceholders["label"] = info["title"] as String + if (sideBySide) " 2" else ""
+        manifestPlaceholders["label"] = info["title"] as String + if (shieldHdr) " Shield HDR" else if (sideBySide) " 2" else ""
         // A part only one app's build has (MainActivity.Extra: its class's name; null: none)
         buildConfigField("String", "EXTRA", quoted("io.yash.meetube.tv.NativeVideo"))
         // As the LG TV's browser names itself (the web app there: its
