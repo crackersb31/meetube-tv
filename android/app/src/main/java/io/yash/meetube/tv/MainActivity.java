@@ -9,6 +9,9 @@
 
 package io.yash.meetube.tv;
 
+import android.opengl.EGL14;
+import android.opengl.GLES20;
+
 import android.Manifest;
 import android.annotation.TargetApi;
 import android.app.Activity;
@@ -171,6 +174,111 @@ public class MainActivity extends Activity {
     }
 
     // Never persist experimental display settings. Back keeps the original renderer.
+    // Independent display test. No web stream, MediaCodec or player surface is involved.
+    private void pqProbe() {
+        android.app.Dialog test = new android.app.Dialog(this, android.R.style.Theme_Material_NoActionBar_Fullscreen);
+        android.view.SurfaceView view = new android.view.SurfaceView(this);
+        view.getHolder().setFormat(android.graphics.PixelFormat.RGBA_1010102);
+        test.setContentView(view);
+        java.util.concurrent.CountDownLatch end = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicBoolean started = new java.util.concurrent.atomic.AtomicBoolean();
+        test.setOnDismissListener(d -> end.countDown());
+        view.getHolder().addCallback(new android.view.SurfaceHolder.Callback() {
+            @Override public void surfaceCreated(android.view.SurfaceHolder h) {}
+            @Override public void surfaceDestroyed(android.view.SurfaceHolder h) { end.countDown(); }
+            @Override public void surfaceChanged(android.view.SurfaceHolder h, int f, int w, int height) {
+                if (!started.compareAndSet(false, true)) return;
+                android.view.Surface target = h.getSurface();
+                new Thread(() -> {
+                    String result;
+                    try {
+                        result = drawPq(target, end);
+                    } catch (RuntimeException error) {
+                        result = "Échec EGL : " + error.getClass().getSimpleName();
+                    }
+                    final String report = result;
+                    runOnUiThread(() -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        test.dismiss();
+                        new android.app.AlertDialog.Builder(MainActivity.this)
+                                .setTitle("V6 • Test HDMI indirect")
+                                .setMessage(report + "\n\nSeule la TV peut confirmer ici le passage en HDR. Après OK, lecture en mode C.")
+                                .setPositiveButton("OK", null).show();
+                    });
+                }, "Shield-PQ").start();
+            }
+        });
+        test.show();
+        view.postDelayed(() -> { if (test.isShowing()) test.dismiss(); }, 18000);
+    }
+
+    private static String eglFailure(String stage) {
+        return stage + " • EGL 0x" + Integer.toHexString(EGL14.eglGetError());
+    }
+
+    private static String drawPq(android.view.Surface target, java.util.concurrent.CountDownLatch end) {
+        android.opengl.EGLDisplay display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY);
+        int[] pair = new int[2];
+        if (!EGL14.eglInitialize(display, pair, 0, pair, 1)) return eglFailure("Initialisation");
+        android.opengl.EGLContext ctx = EGL14.EGL_NO_CONTEXT;
+        android.opengl.EGLSurface out = EGL14.EGL_NO_SURFACE;
+        try {
+            String extensions = " " + EGL14.eglQueryString(display, EGL14.EGL_EXTENSIONS) + " ";
+            if (!extensions.contains(" EGL_EXT_gl_colorspace_bt2020_pq "))
+                return "Le pilote EGL ne déclare pas EGL_EXT_gl_colorspace_bt2020_pq. Mire non lancée.";
+            int n = EGL14.EGL_NONE;
+            int[] attrs = {EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT,
+                    EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
+                    EGL14.EGL_RED_SIZE,10,EGL14.EGL_GREEN_SIZE,10,EGL14.EGL_BLUE_SIZE,10,EGL14.EGL_ALPHA_SIZE,2,n};
+            android.opengl.EGLConfig[] list = new android.opengl.EGLConfig[64];
+            if (!EGL14.eglChooseConfig(display, attrs, 0, list, 0, list.length, pair, 0))
+                return eglFailure("Recherche du format");
+            android.opengl.EGLConfig cfg = null;
+            int count = pair[0];
+            for (int i=0; i<count; i++) {
+                if (EGL14.eglGetConfigAttrib(display,list[i],EGL14.EGL_NATIVE_VISUAL_ID,pair,0)
+                        && pair[0] == android.graphics.PixelFormat.RGBA_1010102) {
+                    cfg = list[i];
+                    break;
+                }
+            }
+            if (cfg == null) return "Extension PQ présente, aucune configuration de fenêtre RGBA1010102 compatible trouvée.";
+            ctx = EGL14.eglCreateContext(display,cfg,EGL14.EGL_NO_CONTEXT,
+                    new int[]{EGL14.EGL_CONTEXT_CLIENT_VERSION,2,n},0);
+            if (ctx == EGL14.EGL_NO_CONTEXT) return eglFailure("Contexte ES2");
+            if (end.getCount() == 0 || !target.isValid()) return "Test interrompu.";
+            // EGL_GL_COLORSPACE_KHR, EGL_GL_COLORSPACE_BT2020_PQ_EXT
+            out = EGL14.eglCreateWindowSurface(display,cfg,target,new int[]{0x309D,0x3340,n},0);
+            if (out == EGL14.EGL_NO_SURFACE) return eglFailure("Surface PQ");
+            if (!EGL14.eglMakeCurrent(display,out,out,ctx)) return eglFailure("Activation PQ");
+            if (!EGL14.eglQuerySurface(display,out,EGL14.EGL_WIDTH,pair,0)
+                    || !EGL14.eglQuerySurface(display,out,EGL14.EGL_HEIGHT,pair,1)) return eglFailure("Dimensions");
+            int width = pair[0], height = pair[1];
+            if (width <= 0 || height <= 0) return "Surface vide.";
+            GLES20.glEnable(GLES20.GL_SCISSOR_TEST);
+            float[] levels = {0f,0.15f,0.30f,0.42f,0.508f,0.58f};
+            for (int i=0; i<levels.length; i++) {
+                float v = levels[i];
+                int x = i*width/levels.length;
+                GLES20.glScissor(x,0,(i+1)*width/levels.length-x,height);
+                GLES20.glClearColor(v,v,v,1f);
+                GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
+            }
+            if (GLES20.glGetError() != GLES20.GL_NO_ERROR) return "Erreur de dessin GLES.";
+            if (!EGL14.eglSwapBuffers(display,out)) return eglFailure("Présentation PQ");
+            boolean verified = EGL14.eglQuerySurface(display,out,0x309D,pair,0) && pair[0] == 0x3340;
+            try { end.await(12,java.util.concurrent.TimeUnit.SECONDS); }
+            catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
+            return "Mire envoyée à EGL • RGBA1010102 • " + (verified ? "BT.2020 PQ confirmé par EGL" : "PQ demandé, relecture non confirmée");
+        } finally {
+            EGL14.eglMakeCurrent(display,EGL14.EGL_NO_SURFACE,EGL14.EGL_NO_SURFACE,EGL14.EGL_NO_CONTEXT);
+            if (out != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display,out);
+            if (ctx != EGL14.EGL_NO_CONTEXT) EGL14.eglDestroyContext(display,ctx);
+            EGL14.eglReleaseThread();
+            EGL14.eglTerminate(display);
+        }
+    }
+
     int shieldRenderMode;
 
     @Override
@@ -180,11 +288,15 @@ public class MainActivity extends Activity {
             getWindow().getDecorView().post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 new android.app.AlertDialog.Builder(this)
-                        .setTitle("Shield HDR V5 • Rendu pour cette session")
+                        .setTitle("Shield HDR V6 • Rendu pour cette session")
                         .setItems(new String[] {
+                            "Test HDR • Mire EGL 12 secondes",
                             "D • Fenêtre HDR seule (essai)",
                             "C • Rendu d’origine"
-                        }, (dialog, index) -> shieldRenderMode = index == 0 ? 2 : 0)
+                        }, (dialog, index) -> {
+                            shieldRenderMode = index == 1 ? 2 : 0;
+                            if (index == 0) pqProbe();
+                        })
                         .show();
             });
         }
