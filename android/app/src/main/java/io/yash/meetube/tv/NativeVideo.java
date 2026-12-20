@@ -145,26 +145,24 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         if (!SHIELD_HDR || android.os.Build.VERSION.SDK_INT < 26 || surface == null
                 || !(web.getContext() instanceof MainActivity)) return;
         MainActivity host = (MainActivity) web.getContext();
-        int next = hdr ? host.shieldRenderMode : 0;
+        int next = hdr && host.shieldRenderMode == 2 ? 2 : 0;
         if (next == renderTrial) return;
         android.view.Window window = host.getWindow();
         try {
             if (renderTrial == 0) originalWindowMode = window.getColorMode();
-            if (renderTrial == 2 && next != 2) window.setColorMode(originalWindowMode);
-            surface.getHolder().setFormat(next == 0 ? android.graphics.PixelFormat.OPAQUE
-                    : android.graphics.PixelFormat.RGBA_1010102);
-            if (next == 2) window.setColorMode(android.content.pm.ActivityInfo.COLOR_MODE_HDR);
+            // Keep the original SurfaceView throughout. The Shield showed black video
+            // when the holder was forced to RGBA1010102, with or without window HDR.
+            window.setColorMode(next == 2 ? android.content.pm.ActivityInfo.COLOR_MODE_HDR : originalWindowMode);
             renderTrial = next;
         } catch (RuntimeException rejected) {
             host.shieldRenderMode = renderTrial = 0;
             android.util.Log.w("ShieldHDR", "Display trial rejected", rejected);
             try { window.setColorMode(originalWindowMode); } catch (RuntimeException ignored) {}
-            try { surface.getHolder().setFormat(android.graphics.PixelFormat.OPAQUE); } catch (RuntimeException ignored) {}
         }
     }
 
     private String trialStatus() {
-        return "V4 " + (renderTrial == 2 ? "B" : renderTrial == 1 ? "A" : "C")
+        return "V5 " + (renderTrial == 2 ? "D" : "C")
                 + " • SurfaceView " + holderFormat + " • fenêtre HDR demandée " + (renderTrial == 2 ? "oui" : "non");
     }
 
@@ -177,7 +175,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     }
 
     private static String describeOutput(android.media.MediaFormat out) {
-        if (out == null) return "V4 sortie codec inconnue";
+        if (out == null) return "V5 sortie codec inconnue";
         String space = outputField(out, "color-standard");
         if ("6".equals(space)) space = "BT.2020";
         else if ("1".equals(space)) space = "BT.709";
