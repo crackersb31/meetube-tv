@@ -180,12 +180,11 @@ public class MainActivity extends Activity {
             getWindow().getDecorView().post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 new android.app.AlertDialog.Builder(this)
-                        .setTitle("Shield HDR V4 • Rendu pour cette session")
+                        .setTitle("Shield HDR V5 • Rendu pour cette session")
                         .setItems(new String[] {
-                            "A • Surface 10 bits (essai)",
-                            "B • Surface 10 bits + fenêtre HDR (essai)",
-                            "C • Rendu V3 (origine)"
-                        }, (dialog, index) -> shieldRenderMode = index == 0 ? 1 : index == 1 ? 2 : 0)
+                            "D • Fenêtre HDR seule (essai)",
+                            "C • Rendu d’origine"
+                        }, (dialog, index) -> shieldRenderMode = index == 0 ? 2 : 0)
                         .show();
             });
         }
