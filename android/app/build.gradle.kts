@@ -41,8 +41,8 @@ android {
 
     defaultConfig {
         applicationId = info["id"] as String + if (shieldHdr) ".shieldhdr" else if (sideBySide) ".v2" else ""
-        // Android TV 5.1 and newer
-        minSdk = 22
+        // Android TV 5.1 and newer (Shield HDR native ffvp9 targets Android 8.0 / API 26+)
+        minSdk = if (shieldHdr) 26 else 22
         targetSdk = 36
         versionName = appVersion
         versionCode = versionCodeOf(appVersion)
