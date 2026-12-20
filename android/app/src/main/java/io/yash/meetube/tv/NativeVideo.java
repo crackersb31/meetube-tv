@@ -156,7 +156,18 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         volatile boolean closed;
         volatile boolean sent;
         int program, transform, sampler, position;
-        PqVideo() {
+        volatile int targetWidth, targetHeight;
+        int lastWidth, lastHeight;
+        final float fps;
+        void hint() {
+            if (android.os.Build.VERSION.SDK_INT >= 30 && fps > 0 && !closed) {
+                try {
+                    view.getHolder().getSurface().setFrameRate(fps, android.view.Surface.FRAME_RATE_COMPATIBILITY_FIXED_SOURCE);
+                } catch (RuntimeException ignored) { /* Optional display hint. */ }
+            }
+        }
+        PqVideo(float fps) {
+            this.fps = fps;
             thread.start();
             gl = new Handler(thread.getLooper());
             quad.put(new float[]{-1,-1,1,-1,-1,1,1,1}).position(0);
@@ -181,7 +192,11 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                 try { init(target); } catch (RuntimeException ex) { fail(ex.getMessage()); }
             });
         }
-        @Override public void surfaceChanged(android.view.SurfaceHolder h,int f,int w,int height) {}
+        @Override public void surfaceChanged(android.view.SurfaceHolder h,int f,int w,int height) {
+            targetWidth=w;
+            targetHeight=height;
+            hint();
+        }
         @Override public void surfaceDestroyed(android.view.SurfaceHolder h) { fail("surface fermée"); }
         void init(android.view.Surface target) {
             display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY);
@@ -248,9 +263,13 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                     t.updateTexImage();
                     t.getTransformMatrix(matrix);
                     GLES20.glUniformMatrix4fv(transform,1,false,matrix,0);
-                    check(EGL14.eglQuerySurface(display,window,EGL14.EGL_WIDTH,n,0)
-                            && EGL14.eglQuerySurface(display,window,EGL14.EGL_HEIGHT,n,1),"taille");
-                    GLES20.glViewport(0,0,n[0],n[1]);
+                    int w=targetWidth, h=targetHeight;
+                    if (w<=0 || h<=0) return;
+                    if (w!=lastWidth || h!=lastHeight) {
+                        GLES20.glViewport(0,0,w,h);
+                        lastWidth=w;
+                        lastHeight=h;
+                    }
                     GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP,0,4);
                     check(GLES20.glGetError()==0,"dessin");
                     check(EGL14.eglSwapBuffers(display,window),"swap");
@@ -316,8 +335,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         back.removeView(old.view);
     }
 
-    private void startPq() {
-        PqVideo next=new PqVideo();
+    private void startPq(float fps) {
+        PqVideo next=new PqVideo(fps);
         pq=next;
         pqNote="E • initialisation";
         main.postDelayed(() -> {
@@ -354,8 +373,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     }
 
     private String trialStatus() {
-        if (!pqNote.isEmpty()) return "V9 " + pqNote;
-        return "V9 " + (renderTrial == 2 ? "D" : "C")
+        if (!pqNote.isEmpty()) return "V10 " + pqNote;
+        return "V10 " + (renderTrial == 2 ? "D" : "C")
                 + " • SurfaceView " + holderFormat + " • fenêtre HDR demandée " + (renderTrial == 2 ? "oui" : "non");
     }
 
@@ -1131,7 +1150,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                 shieldHdrTrack = !selected.eotf.isEmpty() && o.optJSONObject("drm") == null;
                 selectTrial(shieldHdrTrack && selected.codecs.startsWith("vp"));
                 if (shieldHdrTrack && (selected.codecs.startsWith("vp9") || selected.codecs.startsWith("vp09")) && "smpte2084".equals(selected.eotf)
-                        && web.getContext() instanceof MainActivity && ((MainActivity)web.getContext()).shieldRenderMode == 3) startPq();
+                        && web.getContext() instanceof MainActivity && ((MainActivity)web.getContext()).shieldRenderMode == 3) startPq(selected.fps);
                 if (shieldHdrTrack) step("Shield HDR " + selected.eotf + " VP9 software requested");
             }
             videos = v;
