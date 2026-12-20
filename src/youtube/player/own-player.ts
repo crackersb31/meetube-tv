@@ -6785,8 +6785,10 @@ export class OwnPlayer {
         var engine = this.engine;
         var streams = this.streams;
         var video = this.video;
-        if (!f || !streams || !engine || !engine.switchVideo || !engine.decoder ||
-                engine.decoder.indexOf('OMX.google.vp9.decoder') < 0 || engine.decoder.indexOf('Y410') < 0 ||
+        var isShieldPq = !!engine && !!engine.decoder && (
+                engine.decoder.indexOf('OMX.google.vp9.decoder') >= 0 && engine.decoder.indexOf('Y410') >= 0 ||
+                engine.decoder.indexOf('ffvp9') >= 0 && engine.decoder.indexOf('YUV10') >= 0);
+        if (!f || !streams || !engine || !engine.switchVideo || !isShieldPq ||
                 hdrOf(f.mime) !== 'smpte2084' || (linesOf(f) <= 1080 && f.fps <= 30) ||
                 unsteady || video.paused || video.playbackRate !== 1 ||
                 video.videoHeight !== f.height || video.readyState < 3) {

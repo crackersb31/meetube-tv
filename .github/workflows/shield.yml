@@ -21,6 +21,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - uses: actions/cache@v4
+        with:
+          path: android/app/src/main/cpp/prebuilt
+          key: ffvp9-n7.1.1-api26-${{ hashFiles('android/scripts/build_ffvp9.sh') }}
+      - name: Build static ffvp9 (arm64-v8a + armeabi-v7a)
+        run: bash android/scripts/build_ffvp9.sh
       - run: npm ci && npm run build
       - working-directory: android
         run: bash gradlew :app:assembleStandardDebug -PshieldHdr

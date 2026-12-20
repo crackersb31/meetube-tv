@@ -4,5 +4,8 @@
 -keep class io.yash.meetube.tv.NativeVideo {
     public <init>();
 }
+-keep class io.yash.meetube.tv.ShieldVp9Decoder {
+    native <methods>;
+}
 # (a failure on a TV traced back by R8's name map: mapping.txt, in the build's outputs)
 -keepattributes SourceFile,LineNumberTable

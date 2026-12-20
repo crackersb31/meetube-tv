@@ -80,6 +80,7 @@ node_modules/
 android/app/src/main/assets/
 android/.gradle/
 android/app/build/
+android/app/src/main/cpp/prebuilt/
 apps/meetube/app.js
 apps/meetube/parse.js
 apps/meetube/app-start.js

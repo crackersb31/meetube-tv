@@ -30,6 +30,10 @@ val keys = Properties().apply {
 // -PsideBySide: a test build that installs beside the released app instead of over it
 val shieldHdr = project.hasProperty("shieldHdr")
 val sideBySide = project.hasProperty("sideBySide")
+val ffvp9Abis = listOf("arm64-v8a", "armeabi-v7a").filter {
+    file("src/main/cpp/prebuilt/$it/lib/libavcodec.a").exists()
+}
+val ffvp9Ready = shieldHdr && ffvp9Abis.isNotEmpty()
 
 android {
     namespace = "io.yash.meetube.tv"
@@ -55,6 +59,19 @@ android {
         // Search's microphone: the device's language
         buildConfigField("String", "SPEECH_LANGUAGE", quoted(""))
         buildConfigField("String", "SPEECH_PROMPT", quoted("Say what you are looking for"))
+        if (ffvp9Ready) {
+            ndk {
+                abiFilters += ffvp9Abis
+            }
+        }
+    }
+
+    if (ffvp9Ready) {
+        externalNativeBuild {
+            cmake {
+                path = file("src/main/cpp/CMakeLists.txt")
+            }
+        }
     }
 
     buildFeatures {

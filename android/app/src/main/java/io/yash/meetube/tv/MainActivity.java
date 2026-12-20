@@ -310,11 +310,14 @@ public class MainActivity extends Activity {
     volatile int shieldRenderMode;
     // Zero retains the proven 1080p30 path. Other values opt in for this Activity only.
     private volatile int shieldTrialLines;
+    // Max fps allowed above 1080p (30 = 1080p60 + 1440p30; 60 = 1440p60 / 4K60 trials).
+    private volatile int shieldTrialHighFps = 30;
 
-    private static boolean fitsPqTrial(int lines, int width, int height, double fps) {
+    private static boolean fitsPqTrial(int lines, int highFps, int width, int height, double fps) {
         if (width <= 0 || height <= 0 || !(fps > 0 && fps <= 60)) return false;
         int longSide = Math.max(width, height);
         int shortSide = Math.min(width, height);
+        if (shortSide > 1080 && fps > highFps + 0.5) return false;
         switch (lines) {
             case 720:  return shortSide <= 720 && longSide <= 1280;
             case 1080: return shortSide <= 1080 && longSide <= 1920;
@@ -330,21 +333,32 @@ public class MainActivity extends Activity {
         if (BuildConfig.APPLICATION_ID.endsWith(".shieldhdr") && android.os.Build.VERSION.SDK_INT >= 26) {
             getWindow().getDecorView().post(() -> {
                 if (isFinishing() || isDestroyed()) return;
+                boolean ffReady = ShieldVp9Decoder.isAvailable();
+                String ffTag = ffReady ? "F • ffvp9" : "E • OMX (ffvp9 absent)";
                 new android.app.AlertDialog.Builder(this)
-                        .setTitle("Shield HDR V12 • Plafond pour cette session")
+                        .setTitle("Shield HDR V13 • Mode pour cette session")
                         .setItems(new String[] {
-                            "E • 1080p HDR • 30 i/s (recommandé)",
-                            "E • 720p HDR • jusqu’à 60 i/s",
-                            "E • 1080p HDR • jusqu’à 60 i/s",
-                            "E • 1440p HDR • jusqu’à 60 i/s (essai)",
-                            "E • 4K HDR • jusqu’à 60 i/s (essai)",
+                            ffTag + " • 1080p60 / 1440p30 HDR (recommandé)",
+                            ffTag + " • 1440p HDR jusqu’à 60 i/s (essai)",
+                            ffTag + " • 4K HDR jusqu’à 60 i/s (essai)",
+                            "E • OMX Y410 • 1080p HDR • 30 i/s (repli sûr)",
+                            "E • OMX Y410 • 1080p HDR • jusqu’à 60 i/s (comparatif)",
                             "Test HDR • Mire EGL 12 secondes",
                             "C • Rendu d’origine"
                         }, (dialog, index) -> {
-                            int[] limits = {0, 720, 1080, 1440, 2160};
-                            shieldTrialLines = index < limits.length ? limits[index] : 0;
-                            shieldRenderMode = index < limits.length ? 3 : 0;
-                            if (index == limits.length) pqProbe();
+                            int[] modes = { ffReady ? 4 : 3, ffReady ? 4 : 3, ffReady ? 4 : 3, 3, 3 };
+                            int[] limits = { 1440, 1440, 2160, 0, 1080 };
+                            int[] highFps = { 30, 60, 60, 30, 60 };
+                            if (index < limits.length) {
+                                shieldRenderMode = modes[index];
+                                shieldTrialLines = limits[index];
+                                shieldTrialHighFps = highFps[index];
+                            } else {
+                                shieldRenderMode = 0;
+                                shieldTrialLines = 0;
+                                shieldTrialHighFps = 30;
+                                if (index == limits.length) pqProbe();
+                            }
                         })
                         .show();
             });
@@ -1805,7 +1819,8 @@ public class MainActivity extends Activity {
         /** Nonzero only when the viewer chose one of the Shield PQ trials. */
         @JavascriptInterface
         public int shieldPqTrial() {
-            return BuildConfig.APPLICATION_ID.endsWith(".shieldhdr") && shieldRenderMode == 3
+            return BuildConfig.APPLICATION_ID.endsWith(".shieldhdr")
+                    && (shieldRenderMode == 3 || shieldRenderMode == 4)
                     ? shieldTrialLines : 0;
         }
 
@@ -1818,13 +1833,14 @@ public class MainActivity extends Activity {
                     && "video/x-vnd.on2.vp9".equals(type);
             int limit = shieldPqTrial();
             if (shieldVp9 && limit != 0 && "smpte2084".equals(eotf)) {
-                // A user-selected stress test may exceed the codec's advertised throughput.
-                // Keep the 10-bit HDR profile check and require a known usable baseline.
-                return fitsPqTrial(limit, width, height, fps)
-                        && decoder(type, false, profiles, 1280, 720, 24, false);
+                // A user-selected session cap may exceed OMX's advertised throughput.
+                // Allow in-process ffvp9 when loaded, or keep the software profile baseline.
+                return fitsPqTrial(limit, shieldTrialHighFps, width, height, fps)
+                        && (shieldRenderMode == 4 && ShieldVp9Decoder.isAvailable()
+                            || decoder(type, false, profiles, 1280, 720, 24, false));
             }
             if (decoder(type, true, profiles, width, height, fps, true)) return true;
-            return shieldVp9 && fps <= 30 && fitsPqTrial(1080, width, height, fps)
+            return shieldVp9 && fps <= 30 && fitsPqTrial(1080, 30, width, height, fps)
                     && decoder(type, false, profiles, width, height, fps, false);
         }
 

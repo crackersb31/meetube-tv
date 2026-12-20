@@ -137,10 +137,35 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     private static final boolean SHIELD_HDR = BuildConfig.APPLICATION_ID.endsWith(".shieldhdr");
     // Updated on the main thread before prepare, read by Media3's playback thread.
     private volatile boolean shieldHdrTrack;
+    private volatile boolean shieldFfvp9Track;
+    private ShieldVp9Renderer shieldVp9Renderer;
+    private ShieldPqGl directPq;
     // Decoder output reported by Media3, not the input Format or an HDMI measurement.
     // Independent producer/consumer pair: Media3 -> external texture -> PQ window.
     private PqVideo pq;
     private String pqNote = "";
+
+    private int[] displayBounds() {
+        int maxW = 3840;
+        int maxH = 2160;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && web != null) {
+            android.view.Display display = web.getDisplay();
+            if (display == null && web.getContext() instanceof Activity) {
+                @SuppressWarnings("deprecation")
+                android.view.Display fallback = ((Activity) web.getContext()).getWindowManager().getDefaultDisplay();
+                display = fallback;
+            }
+            if (display != null) {
+                android.view.Display.Mode mode = display.getMode();
+                if (mode != null && mode.getPhysicalWidth() > 0 && mode.getPhysicalHeight() > 0) {
+                    maxW = mode.getPhysicalWidth();
+                    maxH = mode.getPhysicalHeight();
+                }
+            }
+        }
+        return new int[] { maxW, maxH };
+    }
+
     private final class PqVideo implements android.view.SurfaceHolder.Callback {
         final SurfaceView view = new SurfaceView(web.getContext());
         final android.os.HandlerThread thread = new android.os.HandlerThread("Shield-PQ-video");
@@ -157,8 +182,10 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         volatile boolean sent;
         int program, transform, sampler, position;
         volatile int targetWidth, targetHeight;
+        volatile int fixedWidth, fixedHeight;
         int lastWidth, lastHeight;
         final float fps;
+        final int maxWidth, maxHeight;
         void hint() {
             if (android.os.Build.VERSION.SDK_INT >= 30 && fps > 0 && !closed) {
                 try {
@@ -166,8 +193,29 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                 } catch (RuntimeException ignored) { /* Optional display hint. */ }
             }
         }
-        PqVideo(float fps) {
+        void updateFixedSize(int videoW, int videoH) {
+            if (closed || videoW <= 0 || videoH <= 0) return;
+            int sw = videoW, sh = videoH;
+            if (maxWidth > 0 && maxHeight > 0 && (sw > maxWidth || sh > maxHeight)) {
+                float scale = Math.min((float) maxWidth / sw, (float) maxHeight / sh);
+                sw = Math.max(2, Math.round(sw * scale) & ~1);
+                sh = Math.max(2, Math.round(sh * scale) & ~1);
+            }
+            if (sw == fixedWidth && sh == fixedHeight) return;
+            fixedWidth = sw;
+            fixedHeight = sh;
+            int fw = sw, fh = sh;
+            main.post(() -> {
+                if (!closed) {
+                    try { view.getHolder().setFixedSize(fw, fh); }
+                    catch (RuntimeException ignored) {}
+                }
+            });
+        }
+        PqVideo(float fps, int maxWidth, int maxHeight) {
             this.fps = fps;
+            this.maxWidth = maxWidth;
+            this.maxHeight = maxHeight;
             thread.start();
             gl = new Handler(thread.getLooper());
             quad.put(new float[]{-1,-1,1,-1,-1,1,1,1}).position(0);
@@ -271,7 +319,9 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                         lastHeight=h;
                     }
                     GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP,0,4);
-                    check(GLES20.glGetError()==0,"dessin");
+                    if (!sent) check(GLES20.glGetError()==0,"dessin");
+                    long ts = t.getTimestamp();
+                    if (ts > 0) android.opengl.EGLExt.eglPresentationTimeANDROID(display, window, ts);
                     check(EGL14.eglSwapBuffers(display,window),"swap");
                     if (!sent) {
                         sent=true;
@@ -322,7 +372,79 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         }
     }
 
+    private void stopDirectPq() {
+        ShieldPqGl old = directPq;
+        directPq = null;
+        if (old == null) return;
+        if (player != null && shieldVp9Renderer != null) {
+            player.createMessage(shieldVp9Renderer)
+                    .setType(ShieldVp9Renderer.MSG_SET_DIRECT_PQ)
+                    .setPayload(null)
+                    .send();
+        }
+        if (!gone && player != null) {
+            surface.setVisibility(View.VISIBLE);
+            player.setVideoSurfaceView(surface);
+        }
+        old.release();
+        if (back != null) back.removeView(old.view);
+    }
+
+    private void startDirectPq(float fps, int videoW, int videoH) {
+        int[] bounds = displayBounds();
+        ShieldPqGl[] box = new ShieldPqGl[1];
+        ShieldPqGl next = new ShieldPqGl(web.getContext(), fps, bounds[0], bounds[1], new ShieldPqGl.Listener() {
+            @Override
+            public void onFirstFrame(String note) {
+                if (directPq != box[0] || gone) return;
+                pqNote = note;
+                decoderTold = false;
+                tell();
+            }
+
+            @Override
+            public void onFailure(String reason) {
+                if (directPq != box[0] || gone) return;
+                stopPq();
+                pqNote = "E • échec F : " + reason;
+                decoderTold = false;
+                tell();
+            }
+        });
+        box[0] = next;
+        directPq = next;
+        pqNote = "F • ffvp9 initialisation";
+        main.postDelayed(() -> {
+            if (directPq == next && !next.sent && !gone) {
+                stopPq();
+                pqNote = "E • échec F : aucune image en 12 s";
+                decoderTold = false;
+                tell();
+            }
+        }, 12000);
+        if (videoW > 0 && videoH > 0) {
+            next.updateFixedSize(videoW, videoH);
+        }
+        player.clearVideoSurfaceView(surface);
+        surface.setVisibility(View.INVISIBLE);
+        back.addView(next.view, 1, new FrameLayout.LayoutParams((FrameLayout.LayoutParams) surface.getLayoutParams()));
+        if (shieldVp9Renderer != null) {
+            androidx.media3.exoplayer.video.VideoDecoderOutputBufferRenderer sink = outputBuffer -> {
+                if (outputBuffer instanceof ShieldVp9Decoder.OutputBuffer) {
+                    next.submitFrame((ShieldVp9Decoder.OutputBuffer) outputBuffer, System.nanoTime());
+                } else {
+                    outputBuffer.release();
+                }
+            };
+            player.createMessage(shieldVp9Renderer)
+                    .setType(ShieldVp9Renderer.MSG_SET_DIRECT_PQ)
+                    .setPayload(sink)
+                    .send();
+        }
+    }
+
     private void stopPq() {
+        stopDirectPq();
         PqVideo old=pq;
         pq=null;
         pqNote="";
@@ -335,13 +457,15 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         back.removeView(old.view);
     }
 
-    private void startPq(float fps) {
-        PqVideo next=new PqVideo(fps);
+    private void startPq(float fps, int videoW, int videoH) {
+        int[] bounds = displayBounds();
+        PqVideo next=new PqVideo(fps, bounds[0], bounds[1]);
         pq=next;
         pqNote="E • initialisation";
         main.postDelayed(() -> {
             if (pq == next && !next.sent && !gone) next.fail("aucune image en 12 s");
         }, 12000);
+        if (videoW > 0 && videoH > 0) next.updateFixedSize(videoW, videoH);
         player.clearVideoSurfaceView(surface);
         surface.setVisibility(View.INVISIBLE);
         back.addView(next.view,1,new FrameLayout.LayoutParams((FrameLayout.LayoutParams)surface.getLayoutParams()));
@@ -373,8 +497,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     }
 
     private String trialStatus() {
-        if (!pqNote.isEmpty()) return "V12 " + pqNote;
-        return "V12 " + (renderTrial == 2 ? "D" : "C")
+        if (!pqNote.isEmpty()) return "V13 " + pqNote;
+        return "V13 " + (renderTrial == 2 ? "D" : "C")
                 + " • SurfaceView " + holderFormat + " • fenêtre HDR demandée " + (renderTrial == 2 ? "oui" : "non");
     }
 
@@ -423,7 +547,9 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                 if (load != generation || (seen && output == previous)) return;
                 previous = output;
                 seen = true;
-                String description = describeOutput(output);
+                String description = (output == null && directPq != null)
+                        ? "Codec: ffvp9 BT.2020 PQ 10b YUV420P10LE (GLES3 direct)"
+                        : describeOutput(output);
                 main.post(() -> {
                     if (generation == load && load != 0 && !gone && !description.equals(shieldOutput)) {
                         shieldOutput = description;
@@ -650,6 +776,30 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         // (the audio chain with spatial sound at its start: the player's own speed and silence skipping come after it)
         DefaultRenderersFactory renderers = new DefaultRenderersFactory(activity) {
             @Override
+            protected void buildVideoRenderers(
+                    Context context,
+                    int extensionRendererMode,
+                    androidx.media3.exoplayer.mediacodec.MediaCodecSelector mediaCodecSelector,
+                    boolean enableDecoderFallback,
+                    Handler eventHandler,
+                    androidx.media3.exoplayer.video.VideoRendererEventListener eventListener,
+                    long allowedVideoJoiningTimeMs,
+                    ArrayList<androidx.media3.exoplayer.Renderer> out) {
+                if (SHIELD_HDR && ShieldVp9Decoder.isAvailable()) {
+                    shieldVp9Renderer = new ShieldVp9Renderer(
+                            allowedVideoJoiningTimeMs,
+                            eventHandler,
+                            eventListener,
+                            DefaultRenderersFactory.MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY,
+                            () -> shieldFfvp9Track,
+                            4);
+                    out.add(shieldVp9Renderer);
+                }
+                super.buildVideoRenderers(context, extensionRendererMode, mediaCodecSelector,
+                        enableDecoderFallback, eventHandler, eventListener, allowedVideoJoiningTimeMs, out);
+            }
+
+            @Override
             protected AudioSink buildAudioSink(Context context, boolean floatOutput, boolean paramsPlayback) {
                 return new DefaultAudioSink.Builder(context).setEnableFloatOutput(floatOutput)
                         .setEnableAudioTrackPlaybackParams(paramsPlayback)
@@ -761,6 +911,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                 if (size.width > 0 && size.height > 0) {
                     width = Math.round(size.width * size.pixelWidthHeightRatio);
                     height = size.height;
+                    if (pq != null) pq.updateFixedSize(width, height);
+                    if (directPq != null) directPq.updateFixedSize(width, height);
                     place();
                     tell();
                 }
@@ -769,7 +921,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             @Override
             public void onPlayerError(PlaybackException error) {
                 loading.held = false;
-                if (pq != null) stopPq();
+                if (pq != null || directPq != null) stopPq();
                 if (renderTrial != 0) {
                     ((MainActivity) web.getContext()).shieldRenderMode = 0;
                     selectTrial(false);
@@ -944,6 +1096,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             at.topMargin = top;
             surface.setLayoutParams(at);
             if (pq != null) pq.view.setLayoutParams(new FrameLayout.LayoutParams(at));
+            if (directPq != null) directPq.view.setLayoutParams(new FrameLayout.LayoutParams(at));
         }
         int dark = shown || pipped ? View.GONE : View.VISIBLE;
         if (curtain.getVisibility() != dark) {
@@ -1101,6 +1254,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             decoder = null;
             stopPq();
             shieldHdrTrack = false;
+            shieldFfvp9Track = false;
             shieldOutput = "V4 sortie codec ?";
             watchOutput(load);
         }
@@ -1148,10 +1302,22 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             if (SHIELD_HDR) {
                 Sent selected = v.get(o.getInt("v"));
                 shieldHdrTrack = !selected.eotf.isEmpty() && o.optJSONObject("drm") == null;
+                boolean isVp9 = selected.codecs.startsWith("vp9") || selected.codecs.startsWith("vp09");
+                boolean isPq = "smpte2084".equals(selected.eotf);
+                int mode = web.getContext() instanceof MainActivity ? ((MainActivity) web.getContext()).shieldRenderMode : 0;
                 selectTrial(shieldHdrTrack && selected.codecs.startsWith("vp"));
-                if (shieldHdrTrack && (selected.codecs.startsWith("vp9") || selected.codecs.startsWith("vp09")) && "smpte2084".equals(selected.eotf)
-                        && web.getContext() instanceof MainActivity && ((MainActivity)web.getContext()).shieldRenderMode == 3) startPq(selected.fps);
-                if (shieldHdrTrack) step("Shield HDR " + selected.eotf + " VP9 software requested");
+                if (shieldHdrTrack && isVp9 && isPq && mode == 4 && ShieldVp9Decoder.isAvailable()) {
+                    shieldFfvp9Track = true;
+                    startDirectPq(selected.fps, selected.width, selected.height);
+                    shieldOutput = "Codec: ffvp9 BT.2020 PQ 10b YUV420P10LE (GLES3 direct)";
+                    step("Shield HDR PQ ffvp9 direct requested");
+                } else if (shieldHdrTrack && isVp9 && isPq && (mode == 3 || mode == 4)) {
+                    shieldFfvp9Track = false;
+                    startPq(selected.fps, selected.width, selected.height);
+                    step("Shield HDR " + selected.eotf + " VP9 software requested");
+                } else {
+                    shieldFfvp9Track = false;
+                }
             }
             videos = v;
             audios = a;
