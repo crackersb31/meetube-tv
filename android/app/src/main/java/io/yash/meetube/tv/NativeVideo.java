@@ -135,6 +135,64 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     private static final boolean SHIELD_HDR = BuildConfig.APPLICATION_ID.endsWith(".shieldhdr");
     // Updated on the main thread before prepare, read by Media3's playback thread.
     private volatile boolean shieldHdrTrack;
+    // Decoder output reported by Media3, not the input Format or an HDMI measurement.
+    private String shieldOutput = "";
+    private static String outputField(android.media.MediaFormat out, String key) {
+        try {
+            if (out != null && out.containsKey(key)) return Integer.toString(out.getInteger(key));
+        } catch (RuntimeException ignored) { /* vendor field with another type */ }
+        return "?";
+    }
+
+    private static String describeOutput(android.media.MediaFormat out) {
+        if (out == null) return "V3 sortie codec inconnue";
+        String space = outputField(out, "color-standard");
+        if ("6".equals(space)) space = "BT.2020";
+        else if ("1".equals(space)) space = "BT.709";
+        else if ("2".equals(space) || "4".equals(space)) space = "BT.601";
+        String transfer = outputField(out, "color-transfer");
+        if ("6".equals(transfer)) transfer = "PQ";
+        else if ("7".equals(transfer)) transfer = "HLG";
+        else if ("3".equals(transfer)) transfer = "SDR";
+        String range = outputField(out, "color-range");
+        if ("1".equals(range)) range = "plein";
+        else if ("2".equals(range)) range = "limité";
+        String pixel = outputField(out, "color-format");
+        String depth = outputField(out, "bit-depth");
+        if ("54".equals(pixel)) {
+            pixel = "P010";
+            if ("?".equals(depth)) depth = "10";
+        } else if ("2130708361".equals(pixel)) pixel = "Surface";
+        else if ("2135033992".equals(pixel)) pixel = "YUV420Flexible";
+        else if ("19".equals(pixel)) pixel = "I420";
+        else if ("21".equals(pixel)) pixel = "YUV420SP";
+        return "V3 codec: espace=" + space + " transfert=" + transfer + " " + range
+                + " " + depth + "b " + pixel + " HDR-static " + (out.containsKey("hdr-static-info") ? "clé présente" : "?");
+    }
+
+    private void watchOutput(int generation) {
+        player.setVideoFrameMetadataListener(new androidx.media3.exoplayer.video.VideoFrameMetadataListener() {
+            private android.media.MediaFormat previous;
+            private boolean seen;
+            @Override
+            public void onVideoFrameAboutToBeRendered(long pts, long releaseNs,
+                    androidx.media3.common.Format input, android.media.MediaFormat output) {
+                if (load != generation || (seen && output == previous)) return;
+                previous = output;
+                seen = true;
+                String description = describeOutput(output);
+                main.post(() -> {
+                    if (generation == load && load != 0 && !gone && !description.equals(shieldOutput)) {
+                        shieldOutput = description;
+                        decoderTold = false;
+                        tell();
+                    }
+                });
+            }
+        });
+    }
+
+
 
     /** The video loaded: the page's number for the load (0: none), its formats */
     private volatile int load;
@@ -712,7 +770,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         // (the video decoder's name from this load's picture on: until then it may still be the last video's, which a
         // new codec replaces)
         if (decoder != null && !decoderTold && (steps == null || steps.indexOf("picture") >= 0)) {
-            s.append(",dec:").append(JSONObject.quote(decoder));
+            s.append(",dec:").append(JSONObject.quote(SHIELD_HDR ? decoder + "\n" + shieldOutput : decoder));
             decoderTold = true;
         }
         if (live != null) {
@@ -781,6 +839,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             player.stop();
             decoder = null;
             shieldHdrTrack = false;
+            shieldOutput = "V3 sortie codec ?";
+            watchOutput(load);
         }
         if (!SHIELD_HDR && !keeping) {
             keeping = true;
