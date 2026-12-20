@@ -316,13 +316,13 @@ public class MainActivity extends Activity {
             getWindow().getDecorView().post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 new android.app.AlertDialog.Builder(this)
-                        .setTitle("Shield HDR V7 • Rendu pour cette session")
+                        .setTitle("Shield HDR V8 • Rendu pour cette session")
                         .setItems(new String[] {
                             "Test HDR • Mire EGL 12 secondes",
-                            "D • Fenêtre HDR seule (essai)",
+                            "E • Vidéo EGL HDR (essai 1080p)",
                             "C • Rendu d’origine"
                         }, (dialog, index) -> {
-                            shieldRenderMode = index == 1 ? 2 : 0;
+                            shieldRenderMode = index == 1 ? 3 : 0;
                             if (index == 0) pqProbe();
                         })
                         .show();
