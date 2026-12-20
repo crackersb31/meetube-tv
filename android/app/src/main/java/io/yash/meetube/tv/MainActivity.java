@@ -178,7 +178,7 @@ public class MainActivity extends Activity {
     private void pqProbe() {
         android.app.Dialog test = new android.app.Dialog(this, android.R.style.Theme_Material_NoActionBar_Fullscreen);
         android.view.SurfaceView view = new android.view.SurfaceView(this);
-        view.getHolder().setFormat(android.graphics.PixelFormat.RGBA_1010102);
+        // Let EGL negotiate the native format for the selected window configuration.
         test.setContentView(view);
         java.util.concurrent.CountDownLatch end = new java.util.concurrent.CountDownLatch(1);
         java.util.concurrent.atomic.AtomicBoolean started = new java.util.concurrent.atomic.AtomicBoolean();
@@ -201,7 +201,7 @@ public class MainActivity extends Activity {
                         if (isFinishing() || isDestroyed()) return;
                         test.dismiss();
                         new android.app.AlertDialog.Builder(MainActivity.this)
-                                .setTitle("V6 • Test HDMI indirect")
+                                .setTitle("V7 • Test HDMI indirect")
                                 .setMessage(report + "\n\nSeule la TV peut confirmer ici le passage en HDR. Après OK, lecture en mode C.")
                                 .setPositiveButton("OK", null).show();
                     });
@@ -216,6 +216,11 @@ public class MainActivity extends Activity {
         return stage + " • EGL 0x" + Integer.toHexString(EGL14.eglGetError());
     }
 
+    private static int eglValue(android.opengl.EGLDisplay d, android.opengl.EGLConfig c, int key) {
+        int[] v = new int[1];
+        return EGL14.eglGetConfigAttrib(d,c,key,v,0) ? v[0] : -1;
+    }
+
     private static String drawPq(android.view.Surface target, java.util.concurrent.CountDownLatch end) {
         android.opengl.EGLDisplay display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY);
         int[] pair = new int[2];
@@ -227,30 +232,53 @@ public class MainActivity extends Activity {
             if (!extensions.contains(" EGL_EXT_gl_colorspace_bt2020_pq "))
                 return "Le pilote EGL ne déclare pas EGL_EXT_gl_colorspace_bt2020_pq. Mire non lancée.";
             int n = EGL14.EGL_NONE;
-            int[] attrs = {EGL14.EGL_SURFACE_TYPE, EGL14.EGL_WINDOW_BIT,
-                    EGL14.EGL_RENDERABLE_TYPE, EGL14.EGL_OPENGL_ES2_BIT,
-                    EGL14.EGL_RED_SIZE,10,EGL14.EGL_GREEN_SIZE,10,EGL14.EGL_BLUE_SIZE,10,EGL14.EGL_ALPHA_SIZE,2,n};
-            android.opengl.EGLConfig[] list = new android.opengl.EGLConfig[64];
-            if (!EGL14.eglChooseConfig(display, attrs, 0, list, 0, list.length, pair, 0))
-                return eglFailure("Recherche du format");
-            android.opengl.EGLConfig cfg = null;
+            if (!EGL14.eglGetConfigs(display,null,0,0,pair,0) || pair[0] <= 0)
+                return eglFailure("Inventaire EGL");
+            android.opengl.EGLConfig[] list = new android.opengl.EGLConfig[pair[0]];
+            if (!EGL14.eglGetConfigs(display,list,0,list.length,pair,0))
+                return eglFailure("Lecture des configurations");
             int count = pair[0];
-            for (int i=0; i<count; i++) {
-                if (EGL14.eglGetConfigAttrib(display,list[i],EGL14.EGL_NATIVE_VISUAL_ID,pair,0)
-                        && pair[0] == android.graphics.PixelFormat.RGBA_1010102) {
-                    cfg = list[i];
-                    break;
+            int[] totals = new int[3];
+            java.util.List<android.opengl.EGLConfig> candidates = new java.util.ArrayList<>();
+            for (int pass=0; pass<3; pass++) {
+                for (int i=0; i<count; i++) {
+                    android.opengl.EGLConfig c = list[i];
+                    int flags = eglValue(display,c,EGL14.EGL_SURFACE_TYPE);
+                    int api = eglValue(display,c,EGL14.EGL_RENDERABLE_TYPE);
+                    if (flags < 0 || api < 0 || (flags & EGL14.EGL_WINDOW_BIT)==0
+                            || (api & EGL14.EGL_OPENGL_ES2_BIT)==0) continue;
+                    int bits = Math.min(eglValue(display,c,EGL14.EGL_RED_SIZE),
+                            Math.min(eglValue(display,c,EGL14.EGL_GREEN_SIZE),eglValue(display,c,EGL14.EGL_BLUE_SIZE)));
+                    int rank = bits == 10 ? 0 : bits > 10 ? 1 : bits >= 8 ? 2 : -1;
+                    if (rank != pass) continue;
+                    totals[pass]++;
+                    candidates.add(c);
                 }
             }
-            if (cfg == null) return "Extension PQ présente, aucune configuration de fenêtre RGBA1010102 compatible trouvée.";
-            ctx = EGL14.eglCreateContext(display,cfg,EGL14.EGL_NO_CONTEXT,
-                    new int[]{EGL14.EGL_CONTEXT_CLIENT_VERSION,2,n},0);
-            if (ctx == EGL14.EGL_NO_CONTEXT) return eglFailure("Contexte ES2");
-            if (end.getCount() == 0 || !target.isValid()) return "Test interrompu.";
-            // EGL_GL_COLORSPACE_KHR, EGL_GL_COLORSPACE_BT2020_PQ_EXT
-            out = EGL14.eglCreateWindowSurface(display,cfg,target,new int[]{0x309D,0x3340,n},0);
-            if (out == EGL14.EGL_NO_SURFACE) return eglFailure("Surface PQ");
-            if (!EGL14.eglMakeCurrent(display,out,out,ctx)) return eglFailure("Activation PQ");
+            String inventory = "Fenêtres ES2 • 10 bits : " + totals[0] + " • >10 : " + totals[1]
+                    + " • 8–9 : " + totals[2] + "\n";
+            String chosen = "", failure = "Aucun format compatible.";
+            for (android.opengl.EGLConfig c : candidates) {
+                if (end.getCount() == 0 || !target.isValid()) return inventory + "Test interrompu.";
+                String label = "RGB " + eglValue(display,c,EGL14.EGL_RED_SIZE) + "/"
+                        + eglValue(display,c,EGL14.EGL_GREEN_SIZE) + "/" + eglValue(display,c,EGL14.EGL_BLUE_SIZE)
+                        + " • ID natif " + eglValue(display,c,EGL14.EGL_NATIVE_VISUAL_ID);
+                ctx = EGL14.eglCreateContext(display,c,EGL14.EGL_NO_CONTEXT,
+                        new int[]{EGL14.EGL_CONTEXT_CLIENT_VERSION,2,n},0);
+                if (ctx == EGL14.EGL_NO_CONTEXT) { failure = eglFailure("Contexte " + label); continue; }
+                out = EGL14.eglCreateWindowSurface(display,c,target,new int[]{0x309D,0x3340,n},0);
+                if (out != EGL14.EGL_NO_SURFACE) {
+                    chosen = label;
+                    if (eglValue(display,c,EGL14.EGL_RED_SIZE) < 10)
+                        chosen += " (test de signalisation uniquement)";
+                    break;
+                }
+                failure = eglFailure("Surface PQ " + label);
+                EGL14.eglDestroyContext(display,ctx);
+                ctx = EGL14.EGL_NO_CONTEXT;
+            }
+            if (out == EGL14.EGL_NO_SURFACE) return inventory + failure;
+            if (!EGL14.eglMakeCurrent(display,out,out,ctx)) return inventory + chosen + eglFailure(" Activation PQ");
             if (!EGL14.eglQuerySurface(display,out,EGL14.EGL_WIDTH,pair,0)
                     || !EGL14.eglQuerySurface(display,out,EGL14.EGL_HEIGHT,pair,1)) return eglFailure("Dimensions");
             int width = pair[0], height = pair[1];
@@ -269,7 +297,7 @@ public class MainActivity extends Activity {
             boolean verified = EGL14.eglQuerySurface(display,out,0x309D,pair,0) && pair[0] == 0x3340;
             try { end.await(12,java.util.concurrent.TimeUnit.SECONDS); }
             catch (InterruptedException interrupted) { Thread.currentThread().interrupt(); }
-            return "Mire envoyée à EGL • RGBA1010102 • " + (verified ? "BT.2020 PQ confirmé par EGL" : "PQ demandé, relecture non confirmée");
+            return inventory + chosen + "\nMire envoyée • " + (verified ? "BT.2020 PQ confirmé par EGL" : "PQ demandé, relecture non confirmée");
         } finally {
             EGL14.eglMakeCurrent(display,EGL14.EGL_NO_SURFACE,EGL14.EGL_NO_SURFACE,EGL14.EGL_NO_CONTEXT);
             if (out != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display,out);
@@ -288,7 +316,7 @@ public class MainActivity extends Activity {
             getWindow().getDecorView().post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 new android.app.AlertDialog.Builder(this)
-                        .setTitle("Shield HDR V6 • Rendu pour cette session")
+                        .setTitle("Shield HDR V7 • Rendu pour cette session")
                         .setItems(new String[] {
                             "Test HDR • Mire EGL 12 secondes",
                             "D • Fenêtre HDR seule (essai)",
