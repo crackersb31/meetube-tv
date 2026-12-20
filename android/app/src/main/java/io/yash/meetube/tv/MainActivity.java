@@ -307,7 +307,8 @@ public class MainActivity extends Activity {
         }
     }
 
-    int shieldRenderMode;
+    volatile int shieldRenderMode;
+    private volatile int shieldLines = 1080;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -316,14 +317,17 @@ public class MainActivity extends Activity {
             getWindow().getDecorView().post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 new android.app.AlertDialog.Builder(this)
-                        .setTitle("Shield HDR V9 • Rendu pour cette session")
+                        .setTitle("Shield HDR V10 • Rendu pour cette session")
                         .setItems(new String[] {
+                            "E • HDR 1080p (recommandé)",
+                            "E • HDR jusqu’à 1440p30 (essai)",
+                            "E • HDR jusqu’à 2160p24 (essai)",
                             "Test HDR • Mire EGL 12 secondes",
-                            "E • HDR Y410 corrigé (1080p)",
                             "C • Rendu d’origine"
                         }, (dialog, index) -> {
-                            shieldRenderMode = index == 1 ? 3 : 0;
-                            if (index == 0) pqProbe();
+                            shieldLines = index == 2 ? 2160 : index == 1 ? 1440 : 1080;
+                            shieldRenderMode = index <= 2 ? 3 : 0;
+                            if (index == 3) pqProbe();
                         })
                         .show();
             });
@@ -1781,18 +1785,24 @@ public class MainActivity extends Activity {
             return names.toString();
         }
 
-        /** Keep hardware first. The Shield test APK also checks Android software VP9 at up to 1080p30. */
+        /** Keep the original 1080p check. Higher software VP9 sizes are opt-in PQ trials. */
         @JavascriptInterface
         public boolean decodesHdr(String codec, String eotf, int width, int height, double fps) {
             String type = videoType(codec);
             int[] profiles = hdrProfiles(type, eotf);
             if (profiles == null) return false;
             if (decoder(type, true, profiles, width, height, fps, true)) return true;
-            return BuildConfig.APPLICATION_ID.endsWith(".shieldhdr")
-                    && "video/x-vnd.on2.vp9".equals(type)
-                    && width > 0 && height > 0 && Math.max(width, height) <= 1920
-                    && Math.min(width, height) <= 1080 && fps > 0 && fps <= 30
-                    && decoder(type, false, profiles, width, height, fps, false);
+            if (!BuildConfig.APPLICATION_ID.endsWith(".shieldhdr") || !"video/x-vnd.on2.vp9".equals(type)
+                    || width <= 0 || height <= 0 || !(fps > 0 && fps <= 30)) return false;
+            int shortSide = Math.min(width, height), longSide = Math.max(width, height);
+            if (shortSide <= 1080 && longSide <= 1920)
+                return decoder(type, false, profiles, width, height, fps, false);
+            if (shieldRenderMode != 3 || !"smpte2084".equals(eotf)) return false;
+            boolean trial = (shieldLines >= 1440 && shortSide <= 1440 && longSide <= 2560)
+                    || (shieldLines == 2160 && shortSide <= 2160 && longSide <= 3840 && fps <= 24);
+            // The profile is mandatory. The experiment explicitly tests sizes beyond
+            // the software codec's declared speed, without promising real-time playback.
+            return trial && decoder(type, false, profiles, 1920, 1080, 24, false);
         }
 
         /** Which build this is: "standard", or "with_legacy" (Legacy mode inside): api/update.ts */
