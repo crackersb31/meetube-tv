@@ -1626,15 +1626,18 @@ public class MainActivity extends Activity {
             return names.toString();
         }
 
-        /** Whether a decoder in hardware plays this video codec (vp9, vp09, av01) in HDR in range eotf (smpte2084,
-         * arib-std-b67): it names the codec's HDR profiles for the range (hdrProfiles), and takes the size at the
-         * frame rate (0: any), as decodes. Software decoders are left out: 10-bit 4K is too much for a TV box's
-         * processor */
+        /** Keep hardware first. The Shield test APK also checks Android software VP9 at up to 1080p30. */
         @JavascriptInterface
         public boolean decodesHdr(String codec, String eotf, int width, int height, double fps) {
             String type = videoType(codec);
             int[] profiles = hdrProfiles(type, eotf);
-            return profiles != null && decoder(type, true, profiles, width, height, fps, true);
+            if (profiles == null) return false;
+            if (decoder(type, true, profiles, width, height, fps, true)) return true;
+            return BuildConfig.APPLICATION_ID.endsWith(".shieldhdr")
+                    && "video/x-vnd.on2.vp9".equals(type)
+                    && width > 0 && height > 0 && Math.max(width, height) <= 1920
+                    && Math.min(width, height) <= 1080 && fps > 0 && fps <= 30
+                    && decoder(type, false, profiles, width, height, fps, false);
         }
 
         /** Which build this is: "standard", or "with_legacy" (Legacy mode inside): api/update.ts */
