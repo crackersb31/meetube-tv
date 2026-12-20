@@ -14,6 +14,8 @@
 // the screen or the web view's own player is to play.
 
 package io.yash.meetube.tv;
+import android.opengl.EGL14;
+import android.opengl.GLES20;
 
 import android.app.Activity;
 import android.content.Context;
@@ -136,6 +138,186 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     // Updated on the main thread before prepare, read by Media3's playback thread.
     private volatile boolean shieldHdrTrack;
     // Decoder output reported by Media3, not the input Format or an HDMI measurement.
+    // Independent producer/consumer pair: Media3 -> external texture -> PQ window.
+    private PqVideo pq;
+    private String pqNote = "";
+    private final class PqVideo implements android.view.SurfaceHolder.Callback {
+        final SurfaceView view = new SurfaceView(web.getContext());
+        final android.os.HandlerThread thread = new android.os.HandlerThread("Shield-PQ-video");
+        final Handler gl;
+        final float[] matrix = new float[16];
+        final java.nio.FloatBuffer quad = java.nio.ByteBuffer.allocateDirect(32)
+                .order(java.nio.ByteOrder.nativeOrder()).asFloatBuffer();
+        android.opengl.EGLDisplay display = EGL14.EGL_NO_DISPLAY;
+        android.opengl.EGLSurface window = EGL14.EGL_NO_SURFACE;
+        android.opengl.EGLContext context = EGL14.EGL_NO_CONTEXT;
+        android.graphics.SurfaceTexture texture;
+        android.view.Surface input;
+        volatile boolean closed;
+        volatile boolean sent;
+        int program, transform, sampler, position;
+        PqVideo() {
+            thread.start();
+            gl = new Handler(thread.getLooper());
+            quad.put(new float[]{-1,-1,1,-1,-1,1,1,1}).position(0);
+            view.getHolder().addCallback(this);
+        }
+        void check(boolean ok, String phase) {
+            if (!ok) throw new IllegalStateException(phase + " EGL " + Integer.toHexString(EGL14.eglGetError()));
+        }
+        int shader(int type, String src) {
+            int id = GLES20.glCreateShader(type);
+            GLES20.glShaderSource(id,src);
+            GLES20.glCompileShader(id);
+            int[] status = new int[1];
+            GLES20.glGetShaderiv(id,GLES20.GL_COMPILE_STATUS,status,0);
+            check(status[0]!=0,"shader");
+            return id;
+        }
+        @Override public void surfaceCreated(android.view.SurfaceHolder h) {
+            android.view.Surface target = h.getSurface();
+            gl.post(() -> {
+                if (closed) return;
+                try { init(target); } catch (RuntimeException ex) { fail(ex.getMessage()); }
+            });
+        }
+        @Override public void surfaceChanged(android.view.SurfaceHolder h,int f,int w,int height) {}
+        @Override public void surfaceDestroyed(android.view.SurfaceHolder h) { fail("surface fermée"); }
+        void init(android.view.Surface target) {
+            display = EGL14.eglGetDisplay(EGL14.EGL_DEFAULT_DISPLAY);
+            int[] n = new int[2];
+            check(EGL14.eglInitialize(display,n,0,n,1),"init");
+            check(EGL14.eglGetConfigs(display,null,0,0,n,0),"configs");
+            android.opengl.EGLConfig[] list = new android.opengl.EGLConfig[n[0]];
+            check(EGL14.eglGetConfigs(display,list,0,list.length,n,0),"liste");
+            for (android.opengl.EGLConfig c : list) {
+                if (closed) return;
+                if (c == null || !attr(c,EGL14.EGL_NATIVE_VISUAL_ID,22)
+                        || !attr(c,EGL14.EGL_RED_SIZE,16) || !attr(c,EGL14.EGL_GREEN_SIZE,16)
+                        || !attr(c,EGL14.EGL_BLUE_SIZE,16)) continue;
+                if (!EGL14.eglGetConfigAttrib(display,c,EGL14.EGL_SURFACE_TYPE,n,0)
+                        || (n[0]&EGL14.EGL_WINDOW_BIT)==0) continue;
+                context = EGL14.eglCreateContext(display,c,EGL14.EGL_NO_CONTEXT,
+                        new int[]{EGL14.EGL_CONTEXT_CLIENT_VERSION,2,EGL14.EGL_NONE},0);
+                if (context==EGL14.EGL_NO_CONTEXT) continue;
+                window = EGL14.eglCreateWindowSurface(display,c,target,new int[]{0x309D,0x3340,EGL14.EGL_NONE},0);
+                if (window!=EGL14.EGL_NO_SURFACE) break;
+                EGL14.eglDestroyContext(display,context);
+                context=EGL14.EGL_NO_CONTEXT;
+            }
+            check(window!=EGL14.EGL_NO_SURFACE,"RGB16");
+            check(EGL14.eglMakeCurrent(display,window,window,context),"context");
+            check(EGL14.eglQuerySurface(display,window,0x309D,n,0) && n[0]==0x3340,"PQ");
+            program=GLES20.glCreateProgram();
+            GLES20.glAttachShader(program,shader(GLES20.GL_VERTEX_SHADER,
+                    "attribute vec2 p; uniform mat4 m; varying highp vec2 uv; void main(){ gl_Position=vec4(p,0.,1.); uv=(m*vec4((p+1.)*.5,0.,1.)).xy; }"));
+            GLES20.glAttachShader(program,shader(GLES20.GL_FRAGMENT_SHADER,
+                    "#extension GL_OES_EGL_image_external : require\nprecision highp float; varying highp vec2 uv; uniform highp samplerExternalOES tex; void main(){ gl_FragColor=vec4(texture2D(tex,uv).rgb,1.); }"));
+            GLES20.glLinkProgram(program);
+            GLES20.glGetProgramiv(program,GLES20.GL_LINK_STATUS,n,0);
+            check(n[0]!=0,"link");
+            GLES20.glUseProgram(program);
+            position=GLES20.glGetAttribLocation(program,"p");
+            transform=GLES20.glGetUniformLocation(program,"m");
+            sampler=GLES20.glGetUniformLocation(program,"tex");
+            GLES20.glUniform1i(sampler,0);
+            GLES20.glEnableVertexAttribArray(position);
+            GLES20.glVertexAttribPointer(position,2,GLES20.GL_FLOAT,false,0,quad);
+            GLES20.glGenTextures(1,n,0);
+            int external=android.opengl.GLES11Ext.GL_TEXTURE_EXTERNAL_OES;
+            GLES20.glBindTexture(external,n[0]);
+            GLES20.glTexParameteri(external,GLES20.GL_TEXTURE_MIN_FILTER,GLES20.GL_LINEAR);
+            GLES20.glTexParameteri(external,GLES20.GL_TEXTURE_MAG_FILTER,GLES20.GL_LINEAR);
+            GLES20.glTexParameteri(external,GLES20.GL_TEXTURE_WRAP_S,GLES20.GL_CLAMP_TO_EDGE);
+            GLES20.glTexParameteri(external,GLES20.GL_TEXTURE_WRAP_T,GLES20.GL_CLAMP_TO_EDGE);
+            texture=new android.graphics.SurfaceTexture(n[0]);
+            input=new android.view.Surface(texture);
+            texture.setOnFrameAvailableListener(t -> {
+                if (closed) return;
+                try {
+                    t.updateTexImage();
+                    t.getTransformMatrix(matrix);
+                    GLES20.glUniformMatrix4fv(transform,1,false,matrix,0);
+                    check(EGL14.eglQuerySurface(display,window,EGL14.EGL_WIDTH,n,0)
+                            && EGL14.eglQuerySurface(display,window,EGL14.EGL_HEIGHT,n,1),"taille");
+                    GLES20.glViewport(0,0,n[0],n[1]);
+                    GLES20.glDrawArrays(GLES20.GL_TRIANGLE_STRIP,0,4);
+                    check(GLES20.glGetError()==0,"dessin");
+                    check(EGL14.eglSwapBuffers(display,window),"swap");
+                    if (!sent) {
+                        sent=true;
+                        main.post(() -> {
+                            if (pq!=this || gone) return;
+                            pqNote="E • EGL RGB16 BT.2020 PQ • image envoyée";
+                            decoderTold=false;
+                            tell();
+                        });
+                    }
+                } catch (RuntimeException ex) { fail(ex.getMessage()); }
+            },gl);
+            main.post(() -> {
+                if (pq!=this || gone || closed) return;
+                try { player.setVideoSurface(input); }
+                catch (RuntimeException e) { fail("connexion"); }
+            });
+        }
+        boolean attr(android.opengl.EGLConfig c,int key,int value) {
+            int[] result=new int[1];
+            return EGL14.eglGetConfigAttrib(display,c,key,result,0) && result[0]==value;
+        }
+        void fail(String why) {
+            if (closed) return;
+            main.post(() -> {
+                if (pq!=this || gone) return;
+                stopPq();
+                pqNote="C • échec E : " + why;
+                decoderTold=false;
+                tell();
+            });
+        }
+        void release() {
+            closed=true;
+            view.getHolder().removeCallback(this);
+            gl.post(() -> {
+                if (input!=null) input.release();
+                if (texture!=null) texture.release();
+                if (display!=EGL14.EGL_NO_DISPLAY) {
+                    EGL14.eglMakeCurrent(display,EGL14.EGL_NO_SURFACE,EGL14.EGL_NO_SURFACE,EGL14.EGL_NO_CONTEXT);
+                    if (window!=EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display,window);
+                    if (context!=EGL14.EGL_NO_CONTEXT) EGL14.eglDestroyContext(display,context);
+                    EGL14.eglTerminate(display);
+                }
+                EGL14.eglReleaseThread();
+                thread.quitSafely();
+            });
+        }
+    }
+
+    private void stopPq() {
+        PqVideo old=pq;
+        pq=null;
+        pqNote="";
+        if (old==null) return;
+        if (!gone && player!=null) {
+            surface.setVisibility(View.VISIBLE);
+            player.setVideoSurfaceView(surface);
+        }
+        old.release();
+        back.removeView(old.view);
+    }
+
+    private void startPq() {
+        PqVideo next=new PqVideo();
+        pq=next;
+        pqNote="E • initialisation";
+        main.postDelayed(() -> {
+            if (pq == next && !next.sent && !gone) next.fail("aucune image en 12 s");
+        }, 12000);
+        player.clearVideoSurfaceView(surface);
+        surface.setVisibility(View.INVISIBLE);
+        back.addView(next.view,1,new FrameLayout.LayoutParams((FrameLayout.LayoutParams)surface.getLayoutParams()));
+    }
+
     private int renderTrial;
     private int originalWindowMode;
     private String holderFormat = "?";
@@ -162,7 +344,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     }
 
     private String trialStatus() {
-        return "V5 " + (renderTrial == 2 ? "D" : "C")
+        if (!pqNote.isEmpty()) return "V8 " + pqNote;
+        return "V8 " + (renderTrial == 2 ? "D" : "C")
                 + " • SurfaceView " + holderFormat + " • fenêtre HDR demandée " + (renderTrial == 2 ? "oui" : "non");
     }
 
@@ -360,6 +543,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         player.clearMediaItems();
         close();
         videos = audios = Collections.emptyList();
+        stopPq();
         back.setVisibility(View.GONE);
         selectTrial(false);
         MainActivity.opaque(web);
@@ -406,6 +590,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             player.release();
             player = null;
         }
+        stopPq();
         effects.release();
         // (on a thread of its own: one being made holds its lock for the service's start)
         new Thread(() -> {
@@ -555,6 +740,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             @Override
             public void onPlayerError(PlaybackException error) {
                 loading.held = false;
+                if (pq != null) stopPq();
                 if (renderTrial != 0) {
                     ((MainActivity) web.getContext()).shieldRenderMode = 0;
                     selectTrial(false);
@@ -728,6 +914,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             at.leftMargin = left;
             at.topMargin = top;
             surface.setLayoutParams(at);
+            if (pq != null) pq.view.setLayoutParams(new FrameLayout.LayoutParams(at));
         }
         int dark = shown || pipped ? View.GONE : View.VISIBLE;
         if (curtain.getVisibility() != dark) {
@@ -883,6 +1070,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         if (SHIELD_HDR) {
             player.stop();
             decoder = null;
+            stopPq();
             shieldHdrTrack = false;
             shieldOutput = "V4 sortie codec ?";
             watchOutput(load);
@@ -932,6 +1120,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                 Sent selected = v.get(o.getInt("v"));
                 shieldHdrTrack = !selected.eotf.isEmpty() && o.optJSONObject("drm") == null;
                 selectTrial(shieldHdrTrack && selected.codecs.startsWith("vp"));
+                if (shieldHdrTrack && (selected.codecs.startsWith("vp9") || selected.codecs.startsWith("vp09")) && "smpte2084".equals(selected.eotf)
+                        && web.getContext() instanceof MainActivity && ((MainActivity)web.getContext()).shieldRenderMode == 3) startPq();
                 if (shieldHdrTrack) step("Shield HDR " + selected.eotf + " VP9 software requested");
             }
             videos = v;
