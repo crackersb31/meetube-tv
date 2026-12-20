@@ -173,6 +173,35 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        if (BuildConfig.APPLICATION_ID.endsWith(".shieldhdr") && state == null
+                && !getPreferences(MODE_PRIVATE).getBoolean("shieldReport", false)) {
+            getWindow().getDecorView().post(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                StringBuilder report = new StringBuilder();
+                try {
+                    for (MediaCodecInfo info : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) {
+                        if (info.isEncoder()) continue;
+                        for (String type : info.getSupportedTypes()) {
+                            if (!"video/x-vnd.on2.vp9".equalsIgnoreCase(type)) continue;
+                            report.append(info.getName()).append(inHardware(info) ? " (matériel)" : " (logiciel)");
+                            try {
+                                MediaCodecInfo.CodecCapabilities caps = info.getCapabilitiesForType(type);
+                                report.append("\nProfil 2 : ").append(names(caps, MediaCodecInfo.CodecProfileLevel.VP9Profile2) ? "oui" : "non");
+                                report.append(" • Profil 2 HDR : ").append(names(caps, MediaCodecInfo.CodecProfileLevel.VP9Profile2HDR) ? "oui" : "non");
+                            } catch (RuntimeException ignored) { report.append(" : profils inconnus"); }
+                            report.append("\n\n");
+                        }
+                    }
+                } catch (RuntimeException ignored) { report.append("Inventaire incomplet."); }
+                if (report.length() == 0) report.append("Aucun décodeur VP9 déclaré.\n");
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("Shield HDR • Décodeurs VP9")
+                        .setMessage(report + "Pour HDR10, MeeTube demande les deux profils sur un même décodeur. Vérifie aussi le signal HDR sur la TV.")
+                        .setPositiveButton("Continuer", (dialog, which) ->
+                                getPreferences(MODE_PRIVATE).edit().putBoolean("shieldReport", true).apply())
+                        .show();
+            });
+        }
         if (Mode.legacy(this)) {
             Mode.forward(this, getIntent());
             return;
