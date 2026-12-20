@@ -6777,6 +6777,51 @@ export class OwnPlayer {
     /** Quality on Auto follows the connection (AutoQuality): one step down or up in the playing codec, in place; a step
      * down with little buffered takes the lower quality from the end of what is loaded. Not in a video whose quality
      * the viewer chose in the player's settings (pickQuality): that one stays */
+    // Shield EGL only. Keep the saved quality and the normal SDR rate history intact.
+    private pqLimitGen = -1;
+    private pqSample: { gen: number; tag: number; at: number; total: number; lost: number; bad: number } | null = null;
+
+    private protectPq(unsteady: boolean): boolean {
+        var f = this.format;
+        var engine = this.engine;
+        var streams = this.streams;
+        var video = this.video;
+        if (!f || !streams || !engine || !engine.switchVideo || !engine.decoder ||
+                engine.decoder.indexOf('OMX.google.vp9.decoder') < 0 || engine.decoder.indexOf('Y410') < 0 ||
+                !hdrOf(f.mime) || f.height <= 1080 || unsteady || video.paused || video.playbackRate !== 1 ||
+                video.videoHeight !== f.height || video.readyState < 3) {
+            this.pqSample = null;
+            return false;
+        }
+        var counts = frameCounts(video as CountedVideo);
+        var now = Date.now();
+        var prev = this.pqSample;
+        if (!prev || prev.gen !== this.gen || prev.tag !== f.itag || counts[1] < prev.total || counts[0] < prev.lost) {
+            this.pqSample = { gen: this.gen, tag: f.itag, at: now, total: counts[1], lost: counts[0], bad: 0 };
+            return false;
+        }
+        var total = counts[1] - prev.total;
+        if (now - prev.at < 5000 || total < 80) return false;
+        var lost = counts[0] - prev.lost;
+        prev.at = now;
+        prev.lost = counts[0];
+        prev.total = counts[1];
+        prev.bad = lost * 20 > total ? prev.bad + 1 : 0;
+        if (prev.bad < 2) return false;
+        var kind = kindOf(f.mime);
+        var lower = streams.videos.filter(function (o) {
+            return o.height === 1080 && o.fps === f!.fps && kindOf(o.mime) === kind &&
+                (!engine!.switches || engine!.switches(o));
+        })[0];
+        if (!lower) return false;
+        note('Shield HDR', f.height + 'p -> 1080p HDR, drops ' + lost + '/' + total);
+        engine.switchVideo(lower);
+        this.format = lower;
+        this.pqLimitGen = this.gen;
+        this.pqSample = null;
+        return true;
+    }
+
     private autoStep(): void {
         var f = this.format;
         var s = this.streams;
@@ -6787,6 +6832,7 @@ export class OwnPlayer {
         }
         var kind = kindOf(f.mime);
         var lines = linesFor(s);
+        if (this.pqLimitGen === this.gen && hdrOf(f.mime)) lines = Math.min(lines, 1080);
         var list = s.videos.filter(function (v) { return kindOf(v.mime) === kind && reachOf(v) <= lines && (!engine!.switches || engine!.switches(v)) && paceFits(v); });
         var at = list.indexOf(f);
         if (at < 0) {
@@ -6819,6 +6865,7 @@ export class OwnPlayer {
      * no); else kept as played. A format kept as not played here goes down at once (a start made ready before its trial
      * ended). True: it stepped down (no Auto step this second) */
     private tryRate(unsteady: boolean): boolean {
+        if (this.protectPq(unsteady)) return true;
         var f = this.format;
         var engine = this.engine;
         var s = this.streams;
