@@ -211,8 +211,18 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             program=GLES20.glCreateProgram();
             GLES20.glAttachShader(program,shader(GLES20.GL_VERTEX_SHADER,
                     "attribute vec2 p; uniform mat4 m; varying highp vec2 uv; void main(){ gl_Position=vec4(p,0.,1.); uv=(m*vec4((p+1.)*.5,0.,1.)).xy; }"));
+            // Android 11 SoftwareRenderer packs Planar16 BT.2020 PQ as Y410 in
+            // RGBA1010102. The external texture exposes Cb, Y', Cr in R,G,B.
+            // Expand limited-range 10-bit codes before the BT.2020 NCL inverse.
+            // Keep PQ encoding: EGL already labels the resulting RGB as PQ.
             GLES20.glAttachShader(program,shader(GLES20.GL_FRAGMENT_SHADER,
-                    "#extension GL_OES_EGL_image_external : require\nprecision highp float; varying highp vec2 uv; uniform highp samplerExternalOES tex; void main(){ gl_FragColor=vec4(texture2D(tex,uv).rgb,1.); }"));
+                    "#extension GL_OES_EGL_image_external : require\nprecision highp float; varying highp vec2 uv; uniform highp samplerExternalOES tex; void main(){"
+                    + "vec3 code = texture2D(tex,uv).rgb * 1023.0;"
+                    + "float y = (code.g - 64.0) / 876.0;"
+                    + "float cb = (code.r - 512.0) / 896.0;"
+                    + "float cr = (code.b - 512.0) / 896.0;"
+                    + "vec3 rgb = vec3(y + 1.4746 * cr, y - 0.164553127 * cb - 0.571353127 * cr, y + 1.8814 * cb);"
+                    + "gl_FragColor = vec4(clamp(rgb,0.0,1.0),1.0); }"));
             GLES20.glLinkProgram(program);
             GLES20.glGetProgramiv(program,GLES20.GL_LINK_STATUS,n,0);
             check(n[0]!=0,"link");
@@ -248,7 +258,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                         sent=true;
                         main.post(() -> {
                             if (pq!=this || gone) return;
-                            pqNote="E • EGL RGB16 BT.2020 PQ • image envoyée";
+                            pqNote="E • Y410 → RGB16 • BT.2020 PQ";
                             decoderTold=false;
                             tell();
                         });
@@ -344,8 +354,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     }
 
     private String trialStatus() {
-        if (!pqNote.isEmpty()) return "V8 " + pqNote;
-        return "V8 " + (renderTrial == 2 ? "D" : "C")
+        if (!pqNote.isEmpty()) return "V9 " + pqNote;
+        return "V9 " + (renderTrial == 2 ? "D" : "C")
                 + " • SurfaceView " + holderFormat + " • fenêtre HDR demandée " + (renderTrial == 2 ? "oui" : "non");
     }
 
