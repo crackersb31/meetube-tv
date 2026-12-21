@@ -87,6 +87,33 @@ final class ShieldPqGl implements SurfaceHolder.Callback {
     private volatile int fixedWidth, fixedHeight;
     private volatile boolean closed;
     volatile boolean sent;
+    volatile long swaps;
+    volatile int replaced;
+    volatile String timing = "";
+    private long decodeTotal, glTotal, windowStart;
+    private int samples;
+
+    private void sample(long decodeNs, long started) {
+        long now = System.nanoTime();
+        swaps++;
+        if (windowStart == 0 || now - windowStart > 6000000000L) {
+            samples = 0;
+            windowStart = started;
+            decodeTotal = glTotal = 0;
+        }
+        samples++;
+        decodeTotal += decodeNs;
+        glTotal += now - started;
+        if (now - windowStart >= 2000000000L) {
+            timing = String.format(java.util.Locale.FRANCE,
+                    "FFmpeg %.1f ms • GL+swap %.1f ms • EGL %.1f i/s • remplacées %d",
+                    decodeTotal / (samples * 1e6), glTotal / (samples * 1e6),
+                    samples * 1e9 / (now - windowStart), replaced);
+            windowStart = now;
+            samples = 0;
+            decodeTotal = glTotal = 0;
+        }
+    }
 
     private final Object frameLock = new Object();
     private Frame pendingFrame;
@@ -159,6 +186,7 @@ final class ShieldPqGl implements SurfaceHolder.Callback {
                 dropped = frame;
             } else {
                 dropped = pendingFrame;
+                if (dropped != null) replaced++;
                 pendingFrame = frame;
                 pendingPtsNs = presentationTimeNs;
                 if (!drainScheduled) {
@@ -430,6 +458,9 @@ final class ShieldPqGl implements SurfaceHolder.Callback {
             return;
         }
 
+        long started = System.nanoTime();
+        long decodeNs = frame instanceof ShieldVp9Decoder.OutputBuffer
+                ? ((ShieldVp9Decoder.OutputBuffer) frame).decodeNs : 0;
         int fw = frame.width();
         int fh = frame.height();
         int uvw = (fw + 1) >> 1;
@@ -511,6 +542,7 @@ final class ShieldPqGl implements SurfaceHolder.Callback {
             EGLExt.eglPresentationTimeANDROID(display, window, ptsNs);
         }
         check(EGL14.eglSwapBuffers(display, window), "swap");
+        sample(decodeNs, started);
         if (!sent) {
             sent = true;
             String mode = useNorm16 ? "YUV10(R16)" : "YUV10(R16UI)";

@@ -139,7 +139,78 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     private volatile boolean shieldHdrTrack;
     private volatile boolean shieldFfvp9Track;
     private ShieldVp9Renderer shieldVp9Renderer;
-    private ShieldPqGl directPq;
+    private volatile ShieldPqGl directPq;
+    private String fallbackReason = "";
+    private float directFps;
+    private long watchEpoch;
+    private void recoverDirect(ShieldPqGl expected, String reason) {
+        if (gone || load == 0 || expected == null || directPq != expected) return;
+        android.util.Log.w("ShieldFFVP9", "Recovering F -> E: " + reason + " " + expected.timing);
+        web.getContext().getSharedPreferences("shield_playback", Context.MODE_PRIVATE).edit()
+                .putString("lastStop", "F → E • " + reason + " • EGL " + expected.swaps + " images\n" + expected.timing).apply();
+        long at = Math.max(0, player.getCurrentPosition());
+        shieldFfvp9Track = false;
+        player.stop();
+        stopPq();
+        fallbackReason = " • F → E (" + reason + ")";
+        decoder = null;
+        decoderTold = false;
+        shieldOutput = "";
+        startPq(directFps, width, height);
+        if (live == null) player.seekTo(at);
+        player.prepare();
+        tell();
+    }
+
+    // Independent of the UI and GL loop. Save only method names and counters
+    // locally, never the stream address, video ID, titles or account.
+    private void monitorDirect(ShieldPqGl target) {
+        android.content.SharedPreferences prefs = web.getContext()
+                .getSharedPreferences("shield_playback", Context.MODE_PRIVATE);
+        new Thread(() -> {
+            while (directPq == target) {
+                CountDownLatch ping = new CountDownLatch(1);
+                if (!main.post(ping::countDown)) return;
+                try {
+                    if (!ping.await(7, TimeUnit.SECONDS) && directPq == target) {
+                        StringBuilder trace = new StringBuilder("Interface sans réponse 7 s • F • EGL ")
+                                .append(target.swaps).append(" images");
+                        int count = 0;
+                        for (StackTraceElement e : main.getLooper().getThread().getStackTrace()) {
+                            String name = e.getClassName();
+                            trace.append("\n").append(name.substring(name.lastIndexOf('.') + 1))
+                                    .append('.').append(e.getMethodName()).append(" L").append(e.getLineNumber());
+                            if (++count == 4) break;
+                        }
+                        prefs.edit().putString("lastStop", trace.toString()).commit();
+                        return;
+                    }
+                    Thread.sleep(2500);
+                } catch (InterruptedException done) { return; }
+            }
+        }, "Shield-UI-watch").start();
+        main.postDelayed(new Runnable() {
+            long last = -1, since, epoch;
+            @Override public void run() {
+                if (gone || directPq != target || load == 0) return;
+                long now = SystemClock.uptimeMillis();
+                long count = target.swaps;
+                boolean running = player.isPlaying() || (player.getPlayWhenReady()
+                        && player.getPlaybackState() == Player.STATE_BUFFERING
+                        && player.getPlaybackSuppressionReason() == Player.PLAYBACK_SUPPRESSION_REASON_NONE
+                        && player.getTotalBufferedDuration() > 5000);
+                if (!running || last != count || epoch != watchEpoch) {
+                    since = now;
+                    last = count;
+                    epoch = watchEpoch;
+                } else if (now - since >= 12000) {
+                    recoverDirect(target, "12 s sans image");
+                    return;
+                }
+                main.postDelayed(this, 1000);
+            }
+        }, 1000);
+    }
     // Decoder output reported by Media3, not the input Format or an HDMI measurement.
     // Independent producer/consumer pair: Media3 -> external texture -> PQ window.
     private PqVideo pq;
@@ -405,23 +476,14 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             @Override
             public void onFailure(String reason) {
                 if (directPq != box[0] || gone) return;
-                stopPq();
-                pqNote = "E • échec F : " + reason;
-                decoderTold = false;
-                tell();
+                recoverDirect(box[0], reason);
             }
         });
         box[0] = next;
         directPq = next;
         pqNote = "F • ffvp9 initialisation";
-        main.postDelayed(() -> {
-            if (directPq == next && !next.sent && !gone) {
-                stopPq();
-                pqNote = "E • échec F : aucune image en 12 s";
-                decoderTold = false;
-                tell();
-            }
-        }, 12000);
+        directFps = fps;
+        monitorDirect(next);
         if (videoW > 0 && videoH > 0) {
             next.updateFixedSize(videoW, videoH);
         }
@@ -431,6 +493,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         if (shieldVp9Renderer != null) {
             androidx.media3.exoplayer.video.VideoDecoderOutputBufferRenderer sink = outputBuffer -> {
                 if (outputBuffer instanceof ShieldVp9Decoder.OutputBuffer) {
+                    ((ShieldVp9Decoder.OutputBuffer) outputBuffer).inGl = true;
                     next.submitFrame((ShieldVp9Decoder.OutputBuffer) outputBuffer, System.nanoTime());
                 } else {
                     outputBuffer.release();
@@ -497,8 +560,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     }
 
     private String trialStatus() {
-        if (!pqNote.isEmpty()) return "V13 " + pqNote;
-        return "V13 " + (renderTrial == 2 ? "D" : "C")
+        if (!pqNote.isEmpty()) return "V13.1 " + pqNote + fallbackReason;
+        return "V13.1 " + (renderTrial == 2 ? "D" : "C")
                 + " • SurfaceView " + holderFormat + " • fenêtre HDR demandée " + (renderTrial == 2 ? "oui" : "non");
     }
 
@@ -883,6 +946,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
 
             @Override
             public void onIsPlayingChanged(boolean playing) {
+                watchEpoch++;
                 tell();
             }
 
@@ -903,6 +967,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
 
             @Override
             public void onPositionDiscontinuity(Player.PositionInfo from, Player.PositionInfo to, int reason) {
+                watchEpoch++;
                 tell();
             }
 
@@ -921,6 +986,11 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             @Override
             public void onPlayerError(PlaybackException error) {
                 loading.held = false;
+                if (directPq != null && Net.cause(error, ShieldVp9Decoder.Vp9Exception.class) != null) {
+                    ShieldPqGl failed = directPq;
+                    main.post(() -> recoverDirect(failed, "erreur ffvp9"));
+                    return;
+                }
                 if (pq != null || directPq != null) stopPq();
                 if (renderTrial != 0) {
                     ((MainActivity) web.getContext()).shieldRenderMode = 0;
@@ -1149,7 +1219,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         DecoderCounters frames = player.getVideoDecoderCounters();
         if (frames != null) {
             frames.ensureUpdated();
-            s.append(",dr:").append(frames.droppedBufferCount).append(",fr:")
+            int replaced = directPq == null ? 0 : Math.min(directPq.replaced, frames.renderedOutputBufferCount);
+            s.append(",dr:").append(frames.droppedBufferCount + replaced).append(",fr:")
                     .append(frames.renderedOutputBufferCount + frames.droppedBufferCount + frames.skippedOutputBufferCount);
         } else {
             s.append(",dr:0,fr:0");
@@ -1183,8 +1254,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         }
         // (the video decoder's name from this load's picture on: until then it may still be the last video's, which a
         // new codec replaces)
-        if (decoder != null && !decoderTold && (steps == null || steps.indexOf("picture") >= 0)) {
-            s.append(",dec:").append(JSONObject.quote(SHIELD_HDR ? decoder + "\n" + trialStatus() + "\n" + shieldOutput : decoder));
+        if (decoder != null && (!decoderTold || directPq != null) && (steps == null || steps.indexOf("picture") >= 0)) {
+            s.append(",dec:").append(JSONObject.quote(SHIELD_HDR ? decoder + "\n" + trialStatus() + "\n" + (directPq != null && !directPq.timing.isEmpty() ? directPq.timing : shieldOutput) : decoder));
             decoderTold = true;
         }
         if (live != null) {
@@ -1255,7 +1326,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             stopPq();
             shieldHdrTrack = false;
             shieldFfvp9Track = false;
-            shieldOutput = "V4 sortie codec ?";
+            fallbackReason = "";
+            shieldOutput = "sortie codec ?";
             watchOutput(load);
         }
         if (!SHIELD_HDR && !keeping) {

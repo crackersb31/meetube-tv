@@ -23,7 +23,7 @@ final class ShieldVp9Decoder implements Decoder<DecoderInputBuffer, ShieldVp9Dec
 
     private static final String TAG = "ShieldFFVP9";
     private static final int NUM_INPUT_BUFFERS = 8;
-    private static final int NUM_OUTPUT_BUFFERS = 8;
+    private static final int NUM_OUTPUT_BUFFERS = 5;
 
     private static final boolean AVAILABLE;
 
@@ -50,6 +50,8 @@ final class ShieldVp9Decoder implements Decoder<DecoderInputBuffer, ShieldVp9Dec
 
     static final class OutputBuffer extends VideoDecoderOutputBuffer implements ShieldPqGl.Frame {
         private final AtomicLong nativeFrame = new AtomicLong(0);
+        volatile boolean inGl;
+        long decodeNs;
         int bitDepth;
         boolean fullRange;
         int strideY;
@@ -167,8 +169,10 @@ final class ShieldVp9Decoder implements Decoder<DecoderInputBuffer, ShieldVp9Dec
     private DecoderInputBuffer dequeuedInput;
     @Nullable
     private Vp9Exception exception;
-    private boolean flushRequested;
-    private boolean released;
+    private volatile boolean flushRequested;
+    private volatile boolean released;
+    private boolean finished;
+    private long busyNs;
     private volatile long outputStartTimeUs = C.TIME_UNSET;
 
     ShieldVp9Decoder(int threads) throws Vp9Exception {
@@ -243,9 +247,10 @@ final class ShieldVp9Decoder implements Decoder<DecoderInputBuffer, ShieldVp9Dec
 
     private void releaseOutputBufferInternal(VideoDecoderOutputBuffer buffer) {
         OutputBuffer out = (OutputBuffer) buffer;
-        out.freeNative();
         synchronized (lock) {
-            availableOutputs.addLast(out);
+            out.freeNative();
+            out.inGl = false;
+            if (!released) availableOutputs.addLast(out);
             lock.notifyAll();
         }
     }
@@ -270,15 +275,20 @@ final class ShieldVp9Decoder implements Decoder<DecoderInputBuffer, ShieldVp9Dec
             }
             flushRequested = true;
             lock.notifyAll();
-            while (flushRequested && !released) {
-                try {
-                    lock.wait(50);
-                } catch (InterruptedException e) {
-                    Thread.currentThread().interrupt();
-                    break;
-                }
-            }
+            // The worker serializes flushes before taking another packet. Never
+            // block Media3 on native code (or on a worker that has already died).
         }
+    }
+
+    // Only after both playback and the decoder are done. GL owns its borrowed
+    // AVFrame references until glTex(Sub)Image2D returns, even across a seek.
+    private void cleanupLocked() {
+        if (!finished || !released) return;
+        for (OutputBuffer out : allOutputs) {
+            if (!out.inGl) out.freeNative();
+        }
+        queuedOutputs.clear();
+        queuedInputs.clear();
     }
 
     @Override
@@ -286,23 +296,8 @@ final class ShieldVp9Decoder implements Decoder<DecoderInputBuffer, ShieldVp9Dec
         synchronized (lock) {
             released = true;
             lock.notifyAll();
+            cleanupLocked();
         }
-        try {
-            decodeThread.join(2000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
-        synchronized (lock) {
-            while (!queuedOutputs.isEmpty()) {
-                queuedOutputs.removeFirst().freeNative();
-            }
-            for (OutputBuffer out : allOutputs) {
-                if (out != null) {
-                    out.freeNative();
-                }
-            }
-        }
-        nativeDestroy(nativeHandle);
     }
 
     private void maybeThrowException() throws Vp9Exception {
@@ -325,13 +320,13 @@ final class ShieldVp9Decoder implements Decoder<DecoderInputBuffer, ShieldVp9Dec
                     if (released) {
                         return;
                     }
-                    if (flushRequested) {
-                        nativeFlush(nativeHandle);
-                        flushRequested = false;
-                        lock.notifyAll();
-                        continue;
-                    }
-                    input = queuedInputs.removeFirst();
+                    input = flushRequested ? null : queuedInputs.removeFirst();
+                    flushRequested = false;
+                }
+                if (input == null) {
+                    nativeFlush(nativeHandle);
+                    busyNs = 0;
+                    continue;
                 }
 
                 try {
@@ -360,7 +355,9 @@ final class ShieldVp9Decoder implements Decoder<DecoderInputBuffer, ShieldVp9Dec
                         if (size > 0) {
                             long ptsUs = input.timeUs;
                             while (!released && !flushRequested) {
+                                long start = System.nanoTime();
                                 int status = nativeSendPacket(nativeHandle, data, offset, size, ptsUs);
+                                busyNs += System.nanoTime() - start;
                                 if (status == 0) {
                                     while (drainOneFrame(meta, planes)) {
                                         // Drain all ready frames (handles VP9 superframes too).
@@ -372,7 +369,8 @@ final class ShieldVp9Decoder implements Decoder<DecoderInputBuffer, ShieldVp9Dec
                                         break;
                                     }
                                 } else {
-                                    Log.w(TAG, "ffvp9 packet error: " + status);
+                                    if (!flushRequested && !released)
+                                        throw new IllegalStateException("ffvp9 packet " + status);
                                     break;
                                 }
                             }
@@ -388,11 +386,20 @@ final class ShieldVp9Decoder implements Decoder<DecoderInputBuffer, ShieldVp9Dec
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-        } catch (RuntimeException e) {
+        } catch (RuntimeException | OutOfMemoryError e) {
+            Log.e(TAG, "Decode stopped", e);
             synchronized (lock) {
                 exception = new Vp9Exception("ffvp9 runtime error: " + e.getMessage());
+            }
+        } finally {
+            synchronized (lock) {
+                finished = true;
+                if (!released && exception == null) exception = new Vp9Exception("ffvp9 stopped");
+                cleanupLocked();
                 lock.notifyAll();
             }
+            // Never destroy a context still being used by a slow native call.
+            nativeDestroy(nativeHandle);
         }
     }
 
@@ -415,7 +422,11 @@ final class ShieldVp9Decoder implements Decoder<DecoderInputBuffer, ShieldVp9Dec
             return false;
         }
         planes[0] = planes[1] = planes[2] = null;
+        long start = System.nanoTime();
         int status = nativeReceiveFrame(nativeHandle, meta, planes);
+        busyNs += System.nanoTime() - start;
+        if (status < 0 && !flushRequested && !released)
+            throw new IllegalStateException("ffvp9 output " + status);
         if (status != 0) {
             synchronized (lock) {
                 availableOutputs.addLast(out);
@@ -424,6 +435,8 @@ final class ShieldVp9Decoder implements Decoder<DecoderInputBuffer, ShieldVp9Dec
             return false;
         }
 
+        out.decodeNs = busyNs;
+        busyNs = 0;
         long framePtr = meta[0];
         long ptsUs = meta[7];
         long minStart = outputStartTimeUs;

@@ -333,10 +333,12 @@ public class MainActivity extends Activity {
         if (BuildConfig.APPLICATION_ID.endsWith(".shieldhdr") && android.os.Build.VERSION.SDK_INT >= 26) {
             getWindow().getDecorView().post(() -> {
                 if (isFinishing() || isDestroyed()) return;
+                android.content.SharedPreferences diagnostics = getSharedPreferences("shield_playback", MODE_PRIVATE);
+                String lastStop = diagnostics.getString("lastStop", "");
                 boolean ffReady = ShieldVp9Decoder.isAvailable();
                 String ffTag = ffReady ? "F • ffvp9" : "E • OMX (ffvp9 absent)";
                 new android.app.AlertDialog.Builder(this)
-                        .setTitle("Shield HDR V13 • Mode pour cette session")
+                        .setTitle("Shield HDR V13.1 • Mode pour cette session")
                         .setItems(new String[] {
                             ffTag + " • 1080p60 / 1440p30 HDR (recommandé)",
                             ffTag + " • 1440p HDR jusqu’à 60 i/s (essai)",
@@ -361,6 +363,13 @@ public class MainActivity extends Activity {
                             }
                         })
                         .show();
+                if (!lastStop.isEmpty()) {
+                    new android.app.AlertDialog.Builder(this)
+                            .setTitle("V13.1 • Dernier incident du lecteur")
+                            .setMessage(lastStop)
+                            .setPositiveButton("OK", (d, i) -> diagnostics.edit().remove("lastStop").apply())
+                            .show();
+                }
             });
         }
         if (Mode.legacy(this)) {
