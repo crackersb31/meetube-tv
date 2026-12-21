@@ -6341,11 +6341,29 @@ export class OwnPlayer {
 
     /** One line per height and frame rate, under it the codec and bitrate of the format pickQuality plays for it
      * (issue #42: "1080p60 · VP9 · 4.2 Mbps") */
+    private shieldChoices(): Format[] {
+        var streams = this.streams;
+        if (!streams) return [];
+        return shieldAuto() ? startable(streams) : menuFormats(streams.videos, this.format);
+    }
+
     private qualityLines(): PanelLine[] {
         var self = this;
         var lines: PanelLine[] = [];
         var seen: { [name: string]: boolean } = {};
-        var all = menuFormats(this.streams ? this.streams.videos : [], this.format);
+        var all = this.shieldChoices();
+        var adaptive = shieldAuto();
+        if (adaptive && all.length) {
+            lines.push({ label: 'Auto • Shield', chosen: !!this.want && !this.want.picked, back: true, action: function () {
+                if (!self.streams || !self.want) return;
+                self.want.picked = undefined;
+                self.pqSample = null;
+                self.pqLimitGen = -1;
+                self.auto.reset(Date.now());
+                var start = startFormats(self.streams);
+                if (start && start.video !== self.format) self.playSoon(start.video);
+            } });
+        }
         all.forEach(function (f) {
             var name = qualityName(f);
             if (!seen[name]) {
@@ -6353,7 +6371,8 @@ export class OwnPlayer {
                 var picked = self.format && kindOf(f.mime) !== kindOf(self.format.mime) && all.filter(function (o) {
                     return qualityName(o) === name && kindOf(o.mime) === kindOf(self.format!.mime);
                 })[0] || f;
-                lines.push({ label: name, under: formatLine(picked), chosen: !!self.format && qualityName(self.format) === name, back: true,
+                lines.push({ label: name + (adaptive && !hdrOf(picked.mime) ? ' SDR' : ''), under: formatLine(picked),
+                    chosen: !!self.format && qualityName(self.format) === name && (!adaptive || !!(self.want && self.want.picked)), back: true,
                     action: function () { self.pickQuality(name); } });
             }
         });
@@ -6364,11 +6383,12 @@ export class OwnPlayer {
      * allows), else (another codec, SABR) restart at the current position in the new format */
     private pickQuality(name: string): void {
         var playing = this.format;
-        var list = menuFormats(this.streams ? this.streams.videos : [], playing).filter(function (f) { return qualityName(f) === name; });
+        var list = this.shieldChoices().filter(function (f) { return qualityName(f) === name; });
         var same = playing ? list.filter(function (f) { return kindOf(f.mime) === kindOf(playing!.mime); })[0] : null;
         var f = same || list[0];
         if (f && this.want) {
             this.pqSample = null;
+            this.pqLimitGen = -1;
             this.want.picked = f.itag;
             // (the account's fuller list waiting for a busy engine, fullerLater: not over a quality picked by hand)
             if (this.prepared && this.prepared.then) {
@@ -6785,10 +6805,12 @@ export class OwnPlayer {
         var engine = this.engine;
         var streams = this.streams;
         var video = this.video;
-        var isShieldPq = !!engine && !!engine.decoder && (
+        var adaptive = shieldAuto();
+        var isShieldPq = adaptive || !!engine && !!engine.decoder && (
                 engine.decoder.indexOf('OMX.google.vp9.decoder') >= 0 && engine.decoder.indexOf('Y410') >= 0 ||
                 engine.decoder.indexOf('ffvp9') >= 0 && engine.decoder.indexOf('YUV10') >= 0);
         if (!f || !streams || !engine || !engine.switchVideo || !isShieldPq ||
+            !this.want || this.want.picked === f.itag || this.soonFrom || this.held || video.seeking ||
                 hdrOf(f.mime) !== 'smpte2084' || (linesOf(f) <= 1080 && f.fps <= 30) ||
                 unsteady || video.paused || video.playbackRate !== 1 ||
                 video.videoHeight !== f.height || video.readyState < 3) {
@@ -6810,8 +6832,20 @@ export class OwnPlayer {
         prev.total = counts[1];
         prev.bad = lost * 20 > total ? prev.bad + 1 : 0;
         if (prev.bad < 2) return false;
-        // Skip over 1440p after a 4K overload. At high frame rates the next
-        // window can then drop from 1080p to 720p. Never switch HDR to SDR here.
+        if (adaptive) {
+            var next = shieldFallback(f, pacedVideos(startable(streams)), linesFor(streams));
+            if (next) {
+                this.pqSample = null;
+                this.pqLimitGen = this.gen;
+                this.pqLimitLines = reachOf(next);
+                this.auto.reset(now);
+                note('Shield Auto', qualityName(f) + ' -> ' + qualityName(next) + ', drops ' + lost + '/' + total);
+                // Recreate the decoder and surface on range changes.
+                if (!this.switchInPlace(next, kindOf(next.mime) === kindOf(f.mime))) this.playSoon(next);
+                return true;
+            }
+        }
+        // Older trials, or no usable SDR track: keep the HDR-only safety net.
         var kind = kindOf(f.mime);
         var ceiling = linesOf(f) > 1080 ? 1080 : linesOf(f) > 720 ? 720 : linesOf(f) - 1;
         var lower: Format | null = null;
@@ -6878,6 +6912,7 @@ export class OwnPlayer {
      * ended). True: it stepped down (no Auto step this second) */
     private tryRate(unsteady: boolean): boolean {
         if (this.protectPq(unsteady)) return true;
+        if (shieldAuto() && this.want && this.format && this.want.picked === this.format.itag) return true;
         var f = this.format;
         var engine = this.engine;
         var s = this.streams;
@@ -7666,6 +7701,7 @@ export class OwnPlayer {
         }
         clearInterval(this.stallTimer);
         this.stallTimer = 0;
+        this.pqSample = null;
         this.rateTrial = null;
         var now = Date.now();
         this.stalls.note(false, now);
@@ -8013,6 +8049,28 @@ function framesDecoded(v: HTMLVideoElement): number {
     var q = v.getVideoPlaybackQuality ? v.getVideoPlaybackQuality() : null;
     var n = q ? q.totalVideoFrames : (v as CountedVideo).webkitDecodedFrameCount;
     return typeof n === 'number' ? n : -1;
+}
+
+function shieldAuto(): boolean {
+    var shell = typeof window === 'undefined' ? null : android();
+    return !!(shell && shell.shieldAdaptive && shell.shieldAdaptive());
+}
+
+function shieldFallback(current: Format, videos: Format[], limit: number): Format | null {
+    var pq: Format | null = null;
+    var sdr: Format | null = null;
+    for (var i = 0; i < videos.length; i++) {
+        var candidate = videos[i];
+        if (reachOf(candidate) > Math.min(limit || 2160, 2160)) continue;
+        if (linesOf(current) > 1440 && linesOf(candidate) === 1440 &&
+            kindOf(candidate.mime) === kindOf(current.mime)) {
+            if (!pq || candidate.fps < pq.fps) pq = candidate;
+        }
+        if (!hdrOf(candidate.mime) && (!sdr || linesOf(candidate) > linesOf(sdr) ||
+            linesOf(candidate) === linesOf(sdr) && kindOf(candidate.mime) === 'video/webm vp9' &&
+            kindOf(sdr.mime) !== 'video/webm vp9')) sdr = candidate;
+    }
+    return pq || sdr;
 }
 
 /** The formats a start plays (preloaded ahead): the Settings quality (Auto and Highest: the TV's max, 4K) in the

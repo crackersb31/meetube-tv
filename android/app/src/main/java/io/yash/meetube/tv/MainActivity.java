@@ -308,6 +308,7 @@ public class MainActivity extends Activity {
     }
 
     volatile int shieldRenderMode;
+    private volatile boolean adaptiveShield;
     // Zero retains the proven 1080p30 path. Other values opt in for this Activity only.
     private volatile int shieldTrialLines;
     // Max fps allowed above 1080p (30 = 1080p60 + 1440p30; 60 = 1440p60 / 4K60 trials).
@@ -354,7 +355,7 @@ public class MainActivity extends Activity {
                     runOnUiThread(() -> {
                         if (!isFinishing() && !isDestroyed()) {
                             new android.app.AlertDialog.Builder(this)
-                                    .setTitle("V13.2 • Dernier arrêt signalé par Android")
+                                    .setTitle("V14 • Dernier arrêt signalé par Android")
                                     .setMessage(detail).setPositiveButton("OK", null).show();
                         }
                     });
@@ -378,9 +379,10 @@ public class MainActivity extends Activity {
                 boolean ffReady = ShieldVp9Decoder.isAvailable();
                 String ffTag = ffReady ? "F • ffvp9" : "E • OMX (ffvp9 absent)";
                 new android.app.AlertDialog.Builder(this)
-                        .setTitle("Shield HDR V13.2 • Mode pour cette session")
+                        .setTitle("Shield HDR V14 • Mode pour cette session")
                         .setItems(new String[] {
-                            ffTag + " • 1080p60 / 1440p30 HDR (recommandé)",
+                            ffReady ? "Auto • 4K HDR → 1440p HDR → 4K SDR" : "Auto indisponible • E 1080p HDR",
+                            ffTag + " • 1080p60 / 1440p30 HDR",
                             ffTag + " • 1440p HDR jusqu’à 60 i/s (essai)",
                             ffTag + " • 4K HDR jusqu’à 60 i/s (essai)",
                             "E • OMX Y410 • 1080p HDR • 30 i/s (repli sûr)",
@@ -388,9 +390,10 @@ public class MainActivity extends Activity {
                             "Test HDR • Mire EGL 12 secondes",
                             "C • Rendu d’origine"
                         }, (dialog, index) -> {
-                            int[] modes = { ffReady ? 4 : 3, ffReady ? 4 : 3, ffReady ? 4 : 3, 3, 3 };
-                            int[] limits = { 1440, 1440, 2160, 0, 1080 };
-                            int[] highFps = { 30, 60, 60, 30, 60 };
+                            adaptiveShield = index == 0 && ffReady;
+                            int[] modes = { ffReady ? 4 : 3, ffReady ? 4 : 3, ffReady ? 4 : 3, ffReady ? 4 : 3, 3, 3 };
+                            int[] limits = { ffReady ? 2160 : 0, 1440, 1440, 2160, 0, 1080 };
+                            int[] highFps = { 60, 30, 60, 60, 30, 60 };
                             if (index < limits.length) {
                                 shieldRenderMode = modes[index];
                                 shieldTrialLines = limits[index];
@@ -405,7 +408,7 @@ public class MainActivity extends Activity {
                         .show();
                 if (!lastStop.isEmpty()) {
                     new android.app.AlertDialog.Builder(this)
-                            .setTitle("V13.2 • Dernier incident du lecteur")
+                            .setTitle("V14 • Dernier incident du lecteur")
                             .setMessage(lastStop)
                             .setPositiveButton("OK", (d, i) -> diagnostics.edit().remove("lastStop").apply())
                             .show();
@@ -1863,6 +1866,11 @@ public class MainActivity extends Activity {
                 }
             }
             return names.toString();
+        }
+
+        @JavascriptInterface
+        public boolean shieldAdaptive() {
+            return adaptiveShield && shieldRenderMode == 4;
         }
 
         /** Nonzero only when the viewer chose one of the Shield PQ trials. */

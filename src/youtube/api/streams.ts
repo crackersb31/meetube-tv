@@ -2875,6 +2875,17 @@ export function preferred(videos: Format[]): Format[] {
         var pq = candidates.filter(function (v) {
             return kindOf(v.mime) === 'video/webm vp9 smpte2084' && reachOf(v) <= cap;
         });
+        if (shell && shell.shieldAdaptive && shell.shieldAdaptive()) {
+            // Prefer a high-resolution SDR copy over a low-resolution HDR copy.
+            // Keep every playable format for manual picks and constrained networks.
+            var high = pq.filter(function (v) { return linesOf(v) >= 1440; });
+            var uhd = candidates.filter(function (v) {
+                return !hdrOf(v.mime) && linesOf(v) >= 2160 && reachOf(v) <= cap;
+            });
+            return high.concat(uhd, candidates.filter(function (v) {
+                return high.indexOf(v) < 0 && uhd.indexOf(v) < 0;
+            }));
+        }
         if (pq.length) return pq.concat(ordered.filter(function (v) { return pq.indexOf(v) < 0; }));
     }
     return ordered;

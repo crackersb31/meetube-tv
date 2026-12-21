@@ -568,8 +568,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     }
 
     private String trialStatus() {
-        if (!pqNote.isEmpty()) return "V13.2 " + pqNote + fallbackReason;
-        return "V13.2 " + (renderTrial == 2 ? "D" : "C")
+        if (!pqNote.isEmpty()) return "V14 " + pqNote + fallbackReason;
+        return "V14 " + (renderTrial == 2 ? "D" : "C")
                 + " • SurfaceView " + holderFormat + " • fenêtre HDR demandée " + (renderTrial == 2 ? "oui" : "non");
     }
 
@@ -884,6 +884,17 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
                 List<androidx.media3.exoplayer.mediacodec.MediaCodecInfo> available =
                         androidx.media3.exoplayer.mediacodec.MediaCodecSelector.DEFAULT
                                 .getDecoderInfos(mime, secure, tunnel);
+                if (!shieldHdrTrack && !secure && !tunnel && "video/x-vnd.on2.vp9".equals(mime)) {
+                    for (androidx.media3.exoplayer.mediacodec.MediaCodecInfo candidate : available) {
+                        if ("OMX.Nvidia.vp9.decode".equalsIgnoreCase(candidate.name)) {
+                            List<androidx.media3.exoplayer.mediacodec.MediaCodecInfo> ordered =
+                                    new java.util.ArrayList<>(available);
+                            ordered.remove(candidate);
+                            ordered.add(0, candidate);
+                            return ordered;
+                        }
+                    }
+                }
                 if (shieldHdrTrack && !secure && !tunnel && "video/x-vnd.on2.vp9".equals(mime)) {
                     for (androidx.media3.exoplayer.mediacodec.MediaCodecInfo candidate : available) {
                         if ("OMX.google.vp9.decoder".equalsIgnoreCase(candidate.name)) {

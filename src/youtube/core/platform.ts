@@ -66,6 +66,7 @@ export interface AndroidShell {
     screenHeight?(): number;
     /** Shield HDR test APK only. Zero outside the optional 60 fps trials. */
     shieldPqTrial?(): number;
+    shieldAdaptive?(): boolean;
     /** Whether this device accepts the video codec (vp9, av01) in HDR, in range eotf (smpte2084: HDR10,
      * arib-std-b67: HLG; its 10-bit profile for that range), at this size and frame rate (0: any). Missing in shells
      * built before it */
