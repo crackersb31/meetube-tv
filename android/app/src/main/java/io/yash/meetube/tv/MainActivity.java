@@ -327,6 +327,45 @@ public class MainActivity extends Activity {
         }
     }
 
+    @android.annotation.TargetApi(30)
+    private void reportShieldExit(android.content.SharedPreferences prefs) {
+        long now = System.currentTimeMillis();
+        long previous = prefs.getLong("shieldStart", 0);
+        prefs.edit().putLong("shieldStart", now).apply();
+        if (previous <= 0 || previous >= now) return;
+        new Thread(() -> {
+            try {
+                android.app.ActivityManager am = getSystemService(android.app.ActivityManager.class);
+                for (android.app.ApplicationExitInfo exit :
+                        am.getHistoricalProcessExitReasons(getPackageName(), 0, 8)) {
+                    if (!getPackageName().equals(exit.getProcessName())) continue;
+                    if (exit.getTimestamp() < previous || exit.getTimestamp() >= now) return;
+                    String why;
+                    switch (exit.getReason()) {
+                        case android.app.ApplicationExitInfo.REASON_CRASH: why = "Exception Java"; break;
+                        case android.app.ApplicationExitInfo.REASON_CRASH_NATIVE: why = "Crash natif"; break;
+                        case android.app.ApplicationExitInfo.REASON_ANR: why = "Application sans réponse"; break;
+                        case android.app.ApplicationExitInfo.REASON_LOW_MEMORY: why = "Mémoire insuffisante"; break;
+                        case android.app.ApplicationExitInfo.REASON_SIGNALED: why = "Signal système"; break;
+                        default: return;
+                    }
+                    String detail = why + " • statut " + exit.getStatus() + " • "
+                            + android.text.format.DateFormat.format("dd/MM HH:mm:ss", exit.getTimestamp());
+                    runOnUiThread(() -> {
+                        if (!isFinishing() && !isDestroyed()) {
+                            new android.app.AlertDialog.Builder(this)
+                                    .setTitle("V13.2 • Dernier arrêt signalé par Android")
+                                    .setMessage(detail).setPositiveButton("OK", null).show();
+                        }
+                    });
+                    return;
+                }
+            } catch (RuntimeException unavailable) {
+                android.util.Log.w("ShieldFFVP9", "Exit history unavailable");
+            }
+        }, "Shield-exit-history").start();
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -334,11 +373,12 @@ public class MainActivity extends Activity {
             getWindow().getDecorView().post(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 android.content.SharedPreferences diagnostics = getSharedPreferences("shield_playback", MODE_PRIVATE);
+                if (android.os.Build.VERSION.SDK_INT >= 30) reportShieldExit(diagnostics);
                 String lastStop = diagnostics.getString("lastStop", "");
                 boolean ffReady = ShieldVp9Decoder.isAvailable();
                 String ffTag = ffReady ? "F • ffvp9" : "E • OMX (ffvp9 absent)";
                 new android.app.AlertDialog.Builder(this)
-                        .setTitle("Shield HDR V13.1 • Mode pour cette session")
+                        .setTitle("Shield HDR V13.2 • Mode pour cette session")
                         .setItems(new String[] {
                             ffTag + " • 1080p60 / 1440p30 HDR (recommandé)",
                             ffTag + " • 1440p HDR jusqu’à 60 i/s (essai)",
@@ -365,7 +405,7 @@ public class MainActivity extends Activity {
                         .show();
                 if (!lastStop.isEmpty()) {
                     new android.app.AlertDialog.Builder(this)
-                            .setTitle("V13.1 • Dernier incident du lecteur")
+                            .setTitle("V13.2 • Dernier incident du lecteur")
                             .setMessage(lastStop)
                             .setPositiveButton("OK", (d, i) -> diagnostics.edit().remove("lastStop").apply())
                             .show();

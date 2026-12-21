@@ -230,7 +230,21 @@ final class ShieldPqGl implements SurfaceHolder.Callback {
 
     @Override
     public void surfaceDestroyed(SurfaceHolder holder) {
-        fail("surface fermée");
+        // Normal Back removes the view only after EGL is detached. Android can
+        // also take it away independently (Home, screen off, activity teardown).
+        if (!closed) {
+            stopGl();
+            main.post(() -> {
+                if (listener != null) listener.onFailure("surface fermée");
+            });
+        }
+        try {
+            if (!detached.await(500, java.util.concurrent.TimeUnit.MILLISECONDS)) {
+                android.util.Log.w("ShieldFFVP9", "EGL detach timeout on surface destruction");
+            }
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     private void check(boolean ok, String phase) {
@@ -492,6 +506,7 @@ final class ShieldPqGl implements SurfaceHolder.Callback {
             // return AVFrame to FFmpeg immediately so decoding never stalls on swap.
             frame.release();
         }
+        if (closed) return;
         texW = fw;
         texH = fh;
         texBitDepth = depth;
@@ -538,6 +553,7 @@ final class ShieldPqGl implements SurfaceHolder.Callback {
         if (!sent) {
             check(GLES20.glGetError() == GLES20.GL_NO_ERROR, "dessin");
         }
+        if (closed) return;
         if (ptsNs > 0) {
             EGLExt.eglPresentationTimeANDROID(display, window, ptsNs);
         }
@@ -566,9 +582,23 @@ final class ShieldPqGl implements SurfaceHolder.Callback {
         });
     }
 
-    void release() {
+    private final java.util.concurrent.CountDownLatch detached = new java.util.concurrent.CountDownLatch(1);
+    private Runnable onDetached;
+    private boolean finished;
+
+    // Main thread only. The GL thread never waits for the UI.
+    void release(Runnable afterDetach) {
+        if (finished) {
+            main.post(afterDetach);
+            return;
+        }
+        onDetached = afterDetach;
+        stopGl();
+    }
+
+    private void stopGl() {
+        if (closed) return;
         closed = true;
-        view.getHolder().removeCallback(this);
         Frame leftover;
         synchronized (frameLock) {
             leftover = pendingFrame;
@@ -578,33 +608,33 @@ final class ShieldPqGl implements SurfaceHolder.Callback {
             leftover.release();
         }
         gl.post(() -> {
-            ready = false;
-            if (display != EGL14.EGL_NO_DISPLAY) {
-                if (context != EGL14.EGL_NO_CONTEXT && window != EGL14.EGL_NO_SURFACE) {
-                    EGL14.eglMakeCurrent(display, window, window, context);
-                    if (textures[0] != 0) {
-                        GLES30.glDeleteTextures(3, textures, 0);
-                        textures[0] = textures[1] = textures[2] = 0;
-                    }
-                    if (program != 0) {
-                        GLES30.glDeleteProgram(program);
-                        program = 0;
-                    }
-                }
-                EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT);
-                if (window != EGL14.EGL_NO_SURFACE) {
-                    EGL14.eglDestroySurface(display, window);
-                    window = EGL14.EGL_NO_SURFACE;
-                }
-                if (context != EGL14.EGL_NO_CONTEXT) {
-                    EGL14.eglDestroyContext(display, context);
-                    context = EGL14.EGL_NO_CONTEXT;
-                }
-                EGL14.eglTerminate(display);
-                display = EGL14.EGL_NO_DISPLAY;
+            try {
+                disposeEgl();
+            } catch (RuntimeException error) {
+                android.util.Log.w("ShieldFFVP9", "EGL teardown", error);
+            } finally {
+                detached.countDown();
+                main.post(() -> {
+                    finished = true;
+                    view.getHolder().removeCallback(this);
+                    if (onDetached != null) onDetached.run();
+                    onDetached = null;
+                });
+                thread.quitSafely();
             }
-            EGL14.eglReleaseThread();
-            thread.quitSafely();
         });
+    }
+
+    private void disposeEgl() {
+        ready = false;
+        // The unshared context owns the textures and program. Never bind a
+        // disappearing window again just to delete its resources.
+        if (display != EGL14.EGL_NO_DISPLAY) {
+            EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT);
+            if (window != EGL14.EGL_NO_SURFACE) EGL14.eglDestroySurface(display, window);
+            if (context != EGL14.EGL_NO_CONTEXT) EGL14.eglDestroyContext(display, context);
+            EGL14.eglTerminate(display);
+        }
+        EGL14.eglReleaseThread();
     }
 }

@@ -443,6 +443,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         }
     }
 
+    private int closingDirect;
+
     private void stopDirectPq() {
         ShieldPqGl old = directPq;
         directPq = null;
@@ -457,8 +459,14 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
             surface.setVisibility(View.VISIBLE);
             player.setVideoSurfaceView(surface);
         }
-        old.release();
-        if (back != null) back.removeView(old.view);
+        closingDirect++;
+        old.release(() -> {
+            closingDirect--;
+            if (back == null) return;
+            if (old.view.getParent() == back) back.removeView(old.view);
+            // A new video or preview may already be using the same parent.
+            if (!gone && load == 0 && closingDirect == 0) back.setVisibility(View.GONE);
+        });
     }
 
     private void startDirectPq(float fps, int videoW, int videoH) {
@@ -560,8 +568,8 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
     }
 
     private String trialStatus() {
-        if (!pqNote.isEmpty()) return "V13.1 " + pqNote + fallbackReason;
-        return "V13.1 " + (renderTrial == 2 ? "D" : "C")
+        if (!pqNote.isEmpty()) return "V13.2 " + pqNote + fallbackReason;
+        return "V13.2 " + (renderTrial == 2 ? "D" : "C")
                 + " • SurfaceView " + holderFormat + " • fenêtre HDR demandée " + (renderTrial == 2 ? "oui" : "non");
     }
 
@@ -762,7 +770,7 @@ public final class NativeVideo implements MainActivity.Extra, Ranged.Table {
         close();
         videos = audios = Collections.emptyList();
         stopPq();
-        back.setVisibility(View.GONE);
+        if (closingDirect == 0) back.setVisibility(View.GONE);
         selectTrial(false);
         MainActivity.opaque(web);
     }
